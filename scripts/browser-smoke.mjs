@@ -303,6 +303,25 @@ try {
     });
   }
 
+  // Pricing is a commercial-model preview. Keep its claims factual until real customer data exists.
+  await page.goto(`${baseUrl}#plans`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Make room for your next record.', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('heading', { name: 'Straightforward plans', exact: true }).waitFor({ state: 'visible' });
+  assert.equal(await page.getByText('Most popular', { exact: true }).count(), 0,
+    'Pricing must not imply a popularity ranking without observed customer data');
+  await page.getByText('Illustrative launch pricing in euros. Final limits and VAT presentation should be confirmed before launch.', { exact: true }).waitFor({ state: 'visible' });
+  await page.getByText('Prices are proposed, not yet live offers. Confirm applicable VAT and terms before taking payments.', { exact: true }).waitFor({ state: 'visible' });
+  await page.getByText('Plan differences currently apply to connected AI usage only.', { exact: false }).waitFor({ state: 'visible' });
+  const planSection = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Straightforward plans', exact: true }) });
+  assert.equal(await planSection.locator('article').count(), 4, 'The pricing preview should show the four documented plans');
+  const creatorCard = planSection.locator('article').filter({ has: page.getByRole('heading', { name: 'Creator', exact: true }) });
+  const annualCreatorPrice = await creatorCard.locator('.text-3xl').innerText();
+  await page.getByRole('button', { name: 'Monthly', exact: true }).click();
+  const monthlyCreatorPrice = await creatorCard.locator('.text-3xl').innerText();
+  assert.notEqual(annualCreatorPrice, monthlyCreatorPrice, 'Monthly and yearly price views should show their respective proposal values');
+  await page.getByRole('button', { name: 'Yearly · 2 months free', exact: true }).click();
+  await page.screenshot({ path: `${artifactDir}/plans-desktop.png`, fullPage: true });
+
   for (const width of [768, 1024, 1280, 1440]) {
     const height = width === 768 ? 1024 : width === 1280 ? 800 : 1000;
     await page.setViewportSize({ width, height });
