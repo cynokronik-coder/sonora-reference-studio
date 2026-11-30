@@ -77,18 +77,21 @@ The frame-capture virtual clock was also not used: a deterministic marketing vid
 
 ## Sonora changes and preservation
 
-Only `scripts/browser-smoke.mjs` changed for this resource. The app code, styling, routes, state, audio engine, DSP algorithms, project data, export behavior, pricing/billing, fonts, assets and Render configuration remain unchanged. The test-only commits:
-- `f9a8499` — wait for Pricing heading after mobile navigation (cross-browser synchronization repair, originating in the prior pricing screenshot test);
+Only browser-test/workflow files changed for this resource. The app code, styling, routes, state, audio engine, DSP algorithms, project data, export behavior, pricing/billing, fonts, assets and Render configuration remain unchanged. The test/workflow commits:
+- `f9a8499` — wait for Pricing heading after mobile navigation;
 - `ee1a911` — initial reduced-motion assertion;
-- `0c9b722` — unit-aware 0.01ms reduced-motion assertion.
+- `0c9b722` — unit-aware 0.01ms reduced-motion assertion;
+- `bef31be` — install and run Chromium before installing WebKit, avoiding a long combined browser-download step;
+- `2a9832f` — explicitly reset `main.scrollTop = 0` before the mobile Pricing heading wait; WebKit had preserved the desktop card scroll position across viewport resize.
 
 The existing browser workflow is the only browser runtime used. No new packages or upstream tool scripts were installed.
 
 ## Validation
 
-- **CI:** run `46515372824` — PASS. 43 test files, 376 tests; TypeScript and Vite production build passed.
-- **Chromium/WebKit:** combined workflow run `46515373132` was still reported in progress at the last status read and did not reach a final browser result. A new documentation checkpoint is being pushed to retrigger the workflow and release the stale runner. Do not interpret that in-progress job as a pass.
-- **Screenshots:** the final run should include both `artifacts/browser` and `artifacts/browser-webkit`; these will be inspected after the workflow completes.
+- **CI:** run `46517010905` — PASS. 43 test files, 376 tests; API syntax, TypeScript and Vite production build passed.
+- **Chromium:** run `46517010908` — PASS; complete existing smoke suite, including reduced-motion, pricing and responsive assertions.
+- **WebKit:** run `46517010908` — PASS; same complete smoke suite. The first run failed because WebKit retained the desktop `main` scroll position after resizing to mobile. Added explicit scroll reset before resolving the mobile Pricing heading; the final WebKit run passed.
+- **Screenshot artifact:** `15424283541` downloaded and inspected. WebKit Pricing card screenshot at 1440×1000 shows four aligned cards and equal treatment; mobile 390×844 shows the Free card in the one-column stack with readable price, credit allowance, feature list and CTA. Chromium and WebKit artifact folders include the rest of the route/screenshots and mobile/touch evidence.
 - **Live Render:** not available; CI browser captures are not Render-preview evidence.
 
-**Status at this checkpoint: applied; CI passed; cross-browser validation pending a fresh run. No merge, Render change or deployment.**
+**Status: Resource 17 complete as a methodology-only adaptation. No merge, Render change or deployment.**
