@@ -9,7 +9,15 @@ import { Icon } from './Icon';
 import { LevelMeter, useMeters } from './viz';
 
 export function TransportBar() {
-  const { transport, togglePlay, stop, setLoop, undo, redo, monitorDb, setMonitorDb, project } = useApp();
+  const transport = useApp((state) => state.transport);
+  const togglePlay = useApp((state) => state.togglePlay);
+  const stop = useApp((state) => state.stop);
+  const setLoop = useApp((state) => state.setLoop);
+  const undo = useApp((state) => state.undo);
+  const redo = useApp((state) => state.redo);
+  const monitorDb = useApp((state) => state.monitorDb);
+  const setMonitorDb = useApp((state) => state.setMonitorDb);
+  const project = useApp((state) => state.project);
   const [loopStart, setLoopStart] = useState(transport.loopStart);
   const [loopEnd, setLoopEnd] = useState(transport.loopEnd);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -412,18 +420,16 @@ function MasterStrip({ selected, onSelect }: { selected: boolean; onSelect: () =
 }
 
 export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClose?: () => void; onExpand?: () => void; draggable?: boolean } = {}) {
-  const {
-    project,
-    chat,
-    assistantProposal,
-    assistantScope,
-    setAssistantScope,
-    sendAssistantMessage,
-    applyAssistantProposal,
-    rejectAssistantProposal,
-    selectedTrackId,
-    busy,
-  } = useApp();
+  const project = useApp((state) => state.project);
+  const chat = useApp((state) => state.chat);
+  const assistantProposal = useApp((state) => state.assistantProposal);
+  const assistantScope = useApp((state) => state.assistantScope);
+  const setAssistantScope = useApp((state) => state.setAssistantScope);
+  const sendAssistantMessage = useApp((state) => state.sendAssistantMessage);
+  const applyAssistantProposal = useApp((state) => state.applyAssistantProposal);
+  const rejectAssistantProposal = useApp((state) => state.rejectAssistantProposal);
+  const selectedTrackId = useApp((state) => state.selectedTrackId);
+  const busy = useApp((state) => state.busy);
   const [input, setInput] = useState('');
   const [aiStatus, setAiStatus] = useState<SonoraAiStatus | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);

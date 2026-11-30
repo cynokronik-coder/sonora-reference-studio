@@ -33,31 +33,29 @@ function automaticSectionLabel(section: MatchSettings['targetSection']): string 
 }
 
 export default function ReferenceMatch() {
-  const {
-    project,
-    assets,
-    assetBuffers,
-    analyses,
-    matchPlan,
-    matchAudition,
-    prepareMatchAudition,
-    setMatchAuditionMode,
-    setMatchAuditionLoudnessMatch,
-    clearMatchAudition,
-    setLoop,
-    seek,
-    transport,
-    importFiles,
-    analyzeProjectAssets,
-    removeReference,
-    updateMatchSettings,
-    generateMatch,
-    applyMatchPlan,
-    verifyMaster,
-    lastRenderStats,
-    busy,
-    updateTrack,
-  } = useApp();
+  const project = useApp((state) => state.project);
+  const assets = useApp((state) => state.assets);
+  const assetBuffers = useApp((state) => state.assetBuffers);
+  const analyses = useApp((state) => state.analyses);
+  const matchPlan = useApp((state) => state.matchPlan);
+  const matchAudition = useApp((state) => state.matchAudition);
+  const prepareMatchAudition = useApp((state) => state.prepareMatchAudition);
+  const setMatchAuditionMode = useApp((state) => state.setMatchAuditionMode);
+  const setMatchAuditionLoudnessMatch = useApp((state) => state.setMatchAuditionLoudnessMatch);
+  const clearMatchAudition = useApp((state) => state.clearMatchAudition);
+  const setLoop = useApp((state) => state.setLoop);
+  const seek = useApp((state) => state.seek);
+  const transport = useApp((state) => state.transport);
+  const importFiles = useApp((state) => state.importFiles);
+  const analyzeProjectAssets = useApp((state) => state.analyzeProjectAssets);
+  const removeReference = useApp((state) => state.removeReference);
+  const updateMatchSettings = useApp((state) => state.updateMatchSettings);
+  const generateMatch = useApp((state) => state.generateMatch);
+  const applyMatchPlan = useApp((state) => state.applyMatchPlan);
+  const verifyMaster = useApp((state) => state.verifyMaster);
+  const lastRenderStats = useApp((state) => state.lastRenderStats);
+  const busy = useApp((state) => state.busy);
+  const updateTrack = useApp((state) => state.updateTrack);
   const picker = useFilePicker();
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [auditionPerformance, setAuditionPerformance] = useState<AuditionPerformance | null>(null);

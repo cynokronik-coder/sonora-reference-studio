@@ -52,7 +52,10 @@ export function Rack({
   const [addOpen, setAddOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const { addProcessor, moveProcessor, mode, project } = useApp();
+  const addProcessor = useApp((state) => state.addProcessor);
+  const moveProcessor = useApp((state) => state.moveProcessor);
+  const mode = useApp((state) => state.mode);
+  const project = useApp((state) => state.project);
   const selected = processors.find((p) => p.id === selectedId) ?? null;
 
   const visibleDefinitions = useMemo(

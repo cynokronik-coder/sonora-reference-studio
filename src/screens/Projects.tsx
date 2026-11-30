@@ -3,7 +3,12 @@ import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, Panel, useFilePicker } from '../ui/Primitives';
 
 export default function Projects() {
-  const { projects, createProject, openProject, deleteProjectById, duplicateProjectById, importFiles } = useApp();
+  const projects = useApp((state) => state.projects);
+  const createProject = useApp((state) => state.createProject);
+  const openProject = useApp((state) => state.openProject);
+  const deleteProjectById = useApp((state) => state.deleteProjectById);
+  const duplicateProjectById = useApp((state) => state.duplicateProjectById);
+  const importFiles = useApp((state) => state.importFiles);
   const picker = useFilePicker();
   const [search, setSearch] = useState('');
   const importSong = () => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'));

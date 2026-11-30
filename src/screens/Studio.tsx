@@ -35,7 +35,12 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
   const audioMemory = useMemo(() => project
     ? estimateProjectAudioMemory(allAssetIds(project), assetBuffers)
     : null, [project, assetBuffers]);
-  const { selectedTrackId, selectTrack, importFiles, updateTrack, removeTrack, addTrack } = useApp();
+  const selectedTrackId = useApp((state) => state.selectedTrackId);
+  const selectTrack = useApp((state) => state.selectTrack);
+  const importFiles = useApp((state) => state.importFiles);
+  const updateTrack = useApp((state) => state.updateTrack);
+  const removeTrack = useApp((state) => state.removeTrack);
+  const addTrack = useApp((state) => state.addTrack);
   const picker = useFilePicker();
   const [focus, setFocus] = useState<Focus>({ scope: 'master', id: null });
   const [workspace, setWorkspace] = useState<Workspace>('arrangement');

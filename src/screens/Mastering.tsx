@@ -16,32 +16,30 @@ const DELIVERY_TARGETS = [
 ];
 
 export default function Mastering() {
-  const {
-    project,
-    assets,
-    assetBuffers,
-    presets,
-    importFiles,
-    applyPreset,
-    verifyMaster,
-    lastRenderStats,
-    busy,
-    abSlots,
-    captureSlot,
-    recallSlot,
-    deleteSlot,
-    activeSlot,
-    workingMix,
-    restoreWorkingMix,
-    loudnessMatch,
-    setLoudnessMatch,
-    comparisonDb,
-    setTargets,
-    setScreen,
-    selectedProcessorId,
-    selectProcessor,
-    analyses,
-  } = useApp();
+  const project = useApp((state) => state.project);
+  const assets = useApp((state) => state.assets);
+  const assetBuffers = useApp((state) => state.assetBuffers);
+  const presets = useApp((state) => state.presets);
+  const importFiles = useApp((state) => state.importFiles);
+  const applyPreset = useApp((state) => state.applyPreset);
+  const verifyMaster = useApp((state) => state.verifyMaster);
+  const lastRenderStats = useApp((state) => state.lastRenderStats);
+  const busy = useApp((state) => state.busy);
+  const abSlots = useApp((state) => state.abSlots);
+  const captureSlot = useApp((state) => state.captureSlot);
+  const recallSlot = useApp((state) => state.recallSlot);
+  const deleteSlot = useApp((state) => state.deleteSlot);
+  const activeSlot = useApp((state) => state.activeSlot);
+  const workingMix = useApp((state) => state.workingMix);
+  const restoreWorkingMix = useApp((state) => state.restoreWorkingMix);
+  const loudnessMatch = useApp((state) => state.loudnessMatch);
+  const setLoudnessMatch = useApp((state) => state.setLoudnessMatch);
+  const comparisonDb = useApp((state) => state.comparisonDb);
+  const setTargets = useApp((state) => state.setTargets);
+  const setScreen = useApp((state) => state.setScreen);
+  const selectedProcessorId = useApp((state) => state.selectedProcessorId);
+  const selectProcessor = useApp((state) => state.selectProcessor);
+  const analyses = useApp((state) => state.analyses);
   const meters = useMeters();
   const picker = useFilePicker();
   const [targetPreset, setTargetPreset] = useState('streaming');

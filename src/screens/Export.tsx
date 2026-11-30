@@ -9,7 +9,14 @@ import * as db from '../lib/db';
 import { verifyEncodedBlob } from '../state/store';
 
 export default function Export() {
-  const { project, exports, exportMix, busy, lastRenderStats, downloadExport, deleteExportById, refreshExports } = useApp();
+  const project = useApp((state) => state.project);
+  const exports = useApp((state) => state.exports);
+  const exportMix = useApp((state) => state.exportMix);
+  const busy = useApp((state) => state.busy);
+  const lastRenderStats = useApp((state) => state.lastRenderStats);
+  const downloadExport = useApp((state) => state.downloadExport);
+  const deleteExportById = useApp((state) => state.deleteExportById);
+  const refreshExports = useApp((state) => state.refreshExports);
   const [settings, setSettings] = useState<ExportSettings>({
     format: 'wav',
     bitDepth: 24,

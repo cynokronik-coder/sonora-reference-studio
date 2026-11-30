@@ -38,7 +38,20 @@ const NAV: { screen: Screen; requiresProject?: boolean }[] = [
 
 
 export default function App() {
-  const { screen, setScreen, project, init, mode, setMode, busy, toast, setToast, undo, redo, saveNow, engineError, storageError } = useApp();
+  const screen = useApp((state) => state.screen);
+  const setScreen = useApp((state) => state.setScreen);
+  const project = useApp((state) => state.project);
+  const init = useApp((state) => state.init);
+  const mode = useApp((state) => state.mode);
+  const setMode = useApp((state) => state.setMode);
+  const busy = useApp((state) => state.busy);
+  const toast = useApp((state) => state.toast);
+  const setToast = useApp((state) => state.setToast);
+  const undo = useApp((state) => state.undo);
+  const redo = useApp((state) => state.redo);
+  const saveNow = useApp((state) => state.saveNow);
+  const engineError = useApp((state) => state.engineError);
+  const storageError = useApp((state) => state.storageError);
   const [showLanding, setShowLanding] = useState(() => {
     const hash = window.location.hash;
     const route = hash.slice(1) as Screen;

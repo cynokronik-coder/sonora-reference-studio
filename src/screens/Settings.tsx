@@ -17,20 +17,18 @@ const NOT_IMPLEMENTED = [
 ];
 
 export default function Settings() {
-  const {
-    project,
-    mode,
-    setMode,
-    mutate,
-    clearAllData,
-    engineError,
-    storageError,
-    projects,
-    assets,
-    exports,
-    analyses,
-    saveNow,
-  } = useApp();
+  const project = useApp((state) => state.project);
+  const mode = useApp((state) => state.mode);
+  const setMode = useApp((state) => state.setMode);
+  const mutate = useApp((state) => state.mutate);
+  const clearAllData = useApp((state) => state.clearAllData);
+  const engineError = useApp((state) => state.engineError);
+  const storageError = useApp((state) => state.storageError);
+  const projects = useApp((state) => state.projects);
+  const assets = useApp((state) => state.assets);
+  const exports = useApp((state) => state.exports);
+  const analyses = useApp((state) => state.analyses);
+  const saveNow = useApp((state) => state.saveNow);
   const [section, setSection] = useState<SettingsSection>('ai');
   const [confirmClear, setConfirmClear] = useState(false);
   const [aiStatus, setAiStatus] = useState<SonoraAiStatus | null>(null);

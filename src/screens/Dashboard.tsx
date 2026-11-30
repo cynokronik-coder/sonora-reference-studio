@@ -37,17 +37,15 @@ const FEATURES = [
 ];
 
 export default function Dashboard() {
-  const {
-    projects,
-    project,
-    exports,
-    createProject,
-    openProject,
-    importFiles,
-    analyses,
-    mode,
-    lastRenderStats,
-  } = useApp();
+  const projects = useApp((state) => state.projects);
+  const project = useApp((state) => state.project);
+  const exports = useApp((state) => state.exports);
+  const createProject = useApp((state) => state.createProject);
+  const openProject = useApp((state) => state.openProject);
+  const importFiles = useApp((state) => state.importFiles);
+  const analyses = useApp((state) => state.analyses);
+  const mode = useApp((state) => state.mode);
+  const lastRenderStats = useApp((state) => state.lastRenderStats);
   const picker = useFilePicker();
   const analyzed = Object.keys(analyses).length;
   const hasTarget = Boolean(project?.targetAssetIds.length);
