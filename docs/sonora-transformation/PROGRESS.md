@@ -11,7 +11,7 @@ Last updated: 2026-11-24
 - [ ] Phase 4: sequential implementation. **In progress:** implemented and tested the first-project flow (direct audio import or blank project), accessible project search, responsive landing navigation, shared touch targets, and Studio/workspace navigation. Continue through Dashboard → Studio → Reference Match → Mastering/Export screen audits.
 
 Latest validation: Sonora CI PASS (`45443330760`); Playwright browser smoke PASS (`45443330839`); responsive screenshot artifact `14944997220`. Earlier project-onboarding validation also passed (`45442776805` / `45442776952`).
-- [ ] Phase 5: final design polish. **Partially advanced:** Projects onboarding received a screenshot-based review at 375, 768, and 1280px; the rest of the product remains to be reviewed.
+- [ ] Phase 5: final design polish. **Partially advanced:** Projects onboarding was screenshot-reviewed at 375, 768, and 1280px; Landing was screenshot-reviewed at 1440, 390 and 360px. Tablet Landing and other product screens remain to be reviewed.
 - [ ] Phase 6: full browser QA and regression. **Partially advanced:** feature-scoped Playwright and screenshot QA works; full product/Render-preview QA still requires branch-preview or connected-browser access.
 - [ ] Phase 7: final report. Not ready.
 
@@ -78,9 +78,9 @@ CI:
 
 ## Next actions
 
-1. Continue with repository 7: `elayadesign/ai-design-skills`; inspect and apply one exact relevant skill at a time.
-2. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews.
-3. Request a connected browser or branch-specific non-production preview for full product QA; the current Playwright runner covers only its scripted scenarios.
+1. Continue with repository 8 in the master roadmap: `ancoleman/ai-design-components`; inspect its exact skill, source and license, then apply one compatible component-assembly improvement at a time.
+2. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews in the existing design system.
+3. Capture the missing 768px Landing screenshot and request a connected browser or branch-specific non-production preview for full product QA; the current Playwright runner covers only its scripted scenarios.
 
 
 ## Work performed in this session
