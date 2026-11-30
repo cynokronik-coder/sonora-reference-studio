@@ -626,6 +626,17 @@ try {
   // Review the core production workspaces at tablet and phone widths.
   // Keep the existing desktop screenshots above; this matrix checks the screens
   // that previously had desktop-only evidence and verifies their primary controls stay on-screen.
+  // The preceding desktop route audit ends on Projects. Explicitly open a
+  // saved project again before testing project-gated workspace routes.
+  const savedProjectOpen = page.getByRole('button', { name: 'Open', exact: true }).first();
+  if (await savedProjectOpen.count()) {
+    await savedProjectOpen.click();
+  } else {
+    await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
+  }
+  await page.getByRole('heading', { name: 'Sonora', exact: true, level: 1 })
+    .waitFor({ state: 'visible' });
+
   const responsiveWorkspaceAudit = [
     {
       route: 'studio',
