@@ -635,6 +635,21 @@ try {
   } else {
     await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   }
+  // Capture the route and visible content before entering the responsive matrix.
+  // This diagnostic helps distinguish an app-state/storage failure from a locator issue.
+  const projectBootstrapDiagnostics = await page.evaluate(() => ({
+    hash: window.location.hash,
+    headings: Array.from(document.querySelectorAll('h1')).map((element) => ({
+      text: element.textContent?.trim(),
+      visible: element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0,
+    })),
+    mainText: document.querySelector('main')?.innerText.slice(0, 1800) ?? '',
+    statusText: document.querySelector('[role="status"]')?.textContent?.trim() ?? null,
+    alertText: document.querySelector('[role="alert"]')?.textContent?.trim() ?? null,
+  }));
+  console.log('Responsive project bootstrap diagnostics:', JSON.stringify(projectBootstrapDiagnostics));
+  await page.screenshot({ path: `${artifactDir}/responsive-project-bootstrap.png`, fullPage: true });
+
   await page.getByRole('heading', { name: 'Sonora', exact: true, level: 1 })
     .waitFor({ state: 'visible' });
 
