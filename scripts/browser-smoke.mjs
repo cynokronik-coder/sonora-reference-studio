@@ -121,7 +121,11 @@ try {
   assert.equal((await page.getByRole('heading', { level: 1 }).innerText()).replace(/\s+/g, ' ').trim(), 'Mix with a reference. Stay in control.');
   assert.equal(await page.locator('#capabilities article').count(), 5, 'The landing page should group related analysis and reference features into five clear capabilities');
   await page.getByText('Free plan includes local audio tools, analysis and exports. No payment required.', { exact: true }).waitFor({ state: 'visible' });
-  await page.getByText('16 BUILT-IN PROCESSORS', { exact: true }).waitFor({ state: 'visible' });
+  await page.getByText('16 built-in processors', { exact: true }).waitFor({ state: 'visible' });
+  assert.equal(await page.locator('main .section-label').count(), 0,
+    'Landing headings should not repeat their meaning in tracked-cap eyebrow labels');
+  assert.equal(await page.getByText('SESSION OVERVIEW', { exact: true }).count(), 0,
+    'The illustrative product preview should use readable sentence-case labels');
   await checkNoHorizontalOverflow(page, 1440);
   await revealLandingTagline(page);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -202,6 +206,14 @@ try {
   const dashboardTitle = page.getByRole('heading', { name: 'Your studio', exact: true });
   const dashboardWorkflowHeading = page.getByRole('heading', { name: 'From first upload to final export', exact: true });
   await dashboardTitle.waitFor({ state: 'visible' });
+  const dashboardProgress = page.getByRole('progressbar', { name: 'Project progress' });
+  await dashboardProgress.waitFor({ state: 'visible' });
+  assert.equal(await dashboardProgress.getAttribute('aria-valuemin'), '0');
+  assert.equal(await dashboardProgress.getAttribute('aria-valuemax'), '4');
+  assert.equal(await dashboardProgress.getAttribute('aria-valuenow'), '0');
+  assert.equal(await dashboardProgress.getAttribute('aria-valuetext'), '0 of 4 milestones completed');
+  assert.equal(await page.locator('main .section-label').count(), 0,
+    'Dashboard headings should not repeat their meaning in tracked-cap eyebrow labels');
   assert.equal(await page.getByText('Spectral signature', { exact: true }).count(), 0,
     'The in-app Dashboard should not show a decorative spectrum that is not tied to the open project');
   const dashboardImportBounds = await page.getByRole('button', { name: 'Import your song', exact: true }).boundingBox();
@@ -593,6 +605,17 @@ try {
   assert.ok(touchTrackSettingsSize.width >= 44,
     `Touch tablet track-settings target is ${touchTrackSettingsSize.width}px; expected at least 44px`);
   await touchPage.screenshot({ path: `${artifactDir}/studio-touch-tablet.png`, fullPage: true });
+
+  await touchPage.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
+  const projectSearch = touchPage.getByRole('searchbox', { name: 'Search projects' });
+  await projectSearch.waitFor({ state: 'visible' });
+  await projectSearch.fill('no-project-with-this-name');
+  await touchPage.getByText('No matching projects', { exact: true }).waitFor({ state: 'visible' });
+  const clearSearch = touchPage.getByRole('button', { name: 'Clear search', exact: true });
+  await clearSearch.waitFor({ state: 'visible' });
+  await clearSearch.click();
+  assert.equal(await projectSearch.inputValue(), '', 'Clear search should reset the current query');
+  await touchPage.getByText('Untitled project', { exact: true }).waitFor({ state: 'visible' });
   await touchPage.close();
 
   assert.deepEqual(pageErrors, [], `Browser page errors: ${pageErrors.join('; ')}`);

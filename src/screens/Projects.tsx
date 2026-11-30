@@ -14,8 +14,7 @@ export default function Projects() {
     <div className="mx-auto max-w-[1400px] space-y-5 p-5 sm:p-6 lg:p-7">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="section-label">Workspace</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink-100">Projects</h1>
+          <h1 className="text-2xl font-semibold text-ink-100">Projects</h1>
           <p className="mt-1 text-sm text-ink-400">Stored locally in this browser, including the original audio files.</p>
         </div>
         {projects.length > 0 && (
@@ -47,8 +46,8 @@ export default function Projects() {
             }
             action={
               projects.length ? (
-                <Button size="sm" variant="primary" onClick={() => void createProject()}>
-                  Create project
+                <Button size="sm" variant="primary" onClick={() => setSearch('')}>
+                  Clear search
                 </Button>
               ) : (
                 <div data-tour={projects.length === 0 ? "projects-create" : undefined} className="flex flex-wrap items-center justify-center gap-2">
@@ -71,8 +70,9 @@ export default function Projects() {
                     <span className="truncate text-xs text-ink-100">{entry.name}</span>
                     {entry.hasReference && <Badge tone="info">reference</Badge>}
                   </div>
-                  <div className="mt-0.5 font-mono text-2xs text-ink-500">
-                    edited {new Date(entry.updatedAt).toLocaleString()} · {entry.trackCount} tracks
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink-400">
+                    <span>Edited {new Date(entry.updatedAt).toLocaleDateString()}</span>
+                    <span>{entry.trackCount} tracks</span>
                   </div>
                 </button>
                 <div className="flex gap-1.5">

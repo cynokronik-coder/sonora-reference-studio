@@ -5,28 +5,24 @@ import { Icon, type SonoraIconName } from '../ui/Icon';
 
 const FLOW = [
   {
-    number: '01',
     title: 'Import your song',
     text: 'Bring in the stereo mix you want to improve, or import separate stems when you want to mix individual parts.',
     action: 'Import song',
     destination: 'target' as const,
   },
   {
-    number: '02',
     title: 'Add a reference',
     text: 'Choose a released track whose tonal balance, punch or stereo image you want to learn from.',
     action: 'Add reference',
     destination: 'reference' as const,
   },
   {
-    number: '03',
     title: 'Match and refine',
     text: 'Review the measured differences, generate an editable processor chain, then refine it in Studio.',
     action: 'Build your match',
     destination: 'match' as const,
   },
   {
-    number: '04',
     title: 'Verify and export',
     text: 'Check loudness and true peak in Mastering, then render your finished file in Export.',
     action: 'Review master',
@@ -69,8 +65,7 @@ export default function Dashboard() {
     <div className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-7 lg:p-8">
       <header className="flex flex-col gap-3 border-b border-ink-700/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="section-label">Workspace</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-[-.025em] text-ink-100">Your studio</h1>
+              <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Your studio</h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-300">
             Pick up a project or start with a mix. Your original audio stays untouched.
           </p>
@@ -78,7 +73,7 @@ export default function Dashboard() {
         <div data-tour="dashboard-import" className="flex flex-wrap gap-2">
           <Button variant="primary" onClick={importTarget}><Icon name="upload" size={15} /> Import your song</Button>
           <Button onClick={() => void createProject()}>Create blank project</Button>
-          {project && <Button variant="ghost" onClick={() => go('studio')}>Continue session →</Button>}
+          {project && <Button variant="ghost" onClick={() => go('studio')}>Continue session</Button>}
         </div>
       </header>
 
@@ -110,8 +105,7 @@ export default function Dashboard() {
       <section data-tour="dashboard-workflow" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="section-label">Your workflow</div>
-            <h2 className="mt-1 text-lg font-medium tracking-tight text-ink-100">From first upload to final export</h2>
+            <h2 className="text-lg font-medium tracking-tight text-ink-100">From first upload to final export</h2>
             <p className="mt-1 text-[13px] leading-5 text-ink-400">Follow the steps in order, or open a workspace whenever you’re ready.</p>
           </div>
           <div className="flex items-center gap-2">
@@ -132,15 +126,14 @@ export default function Dashboard() {
                   ? () => go('reference')
                   : () => go('mastering');
             return (
-              <article key={step.number} className="group rounded-xl border border-ink-700 bg-gradient-to-br from-ink-800/80 to-ink-900/80 p-4 transition-colors hover:border-ink-500">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] tracking-wider text-accent">{step.number}</span>
-                  {done ? <Badge tone="accent">Ready</Badge> : <span className="text-2xs text-ink-600">NEXT STEP</span>}
+              <article key={step.title} className="group rounded-xl border border-ink-700 bg-gradient-to-br from-ink-800/80 to-ink-900/80 p-4 transition-colors hover:border-ink-500">
+                <div className="flex min-h-5 items-center justify-end">
+                  {done ? <Badge tone="accent">Ready</Badge> : <span className="text-xs text-ink-400">Next step</span>}
                 </div>
                 <h3 className="mt-4 text-sm font-semibold text-ink-100">{step.title}</h3>
                 <p className="mt-2 min-h-[54px] text-[13px] leading-5 text-ink-300">{step.text}</p>
                 <div className="mt-4 flex items-center justify-between">
-                  <Button size="sm" variant={done ? 'ghost' : 'secondary'} onClick={action}>{step.action} →</Button>
+                  <Button size="sm" variant={done ? 'ghost' : 'secondary'} onClick={action}>{step.action}</Button>
                   {index === 2 && <HelpTip title="What does the match do?">Sonora compares measured frequency balance, loudness, dynamics and stereo behaviour, then proposes real processors you can edit or remove.</HelpTip>}
                 </div>
               </article>
@@ -153,8 +146,7 @@ export default function Dashboard() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <div className="section-label">Production spaces</div>
-              <h2 className="mt-1 text-lg font-medium text-ink-100">Choose what you want to work on</h2>
+              <h2 className="text-lg font-medium text-ink-100">Choose what you want to work on</h2>
             </div>
             <HelpTip title="Which workspace should I use?" steps={['Mixing Studio: balance multiple tracks, edit clips and build track effects.', 'Reference Match: compare your song with a professional release.', 'Mastering: process the complete mix and verify its final loudness.']}>
               Each workspace has a different job. You do not need to understand every control before getting started.
@@ -169,10 +161,12 @@ export default function Dashboard() {
                 onClick={() => go(feature.screen)}
                 className="group rounded-xl border border-ink-700 bg-ink-900/80 p-4 text-left transition-[background-color,border-color] hover:border-ink-500 hover:bg-ink-800/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/20 text-accent"><Icon name={feature.icon} size={18} /></span>
-                <span className="mt-4 block text-sm font-semibold text-ink-100">{feature.title}</span>
+                <span className="flex items-center gap-3 text-ink-100">
+                  <Icon name={feature.icon} size={18} />
+                  <span className="text-sm font-semibold">{feature.title}</span>
+                </span>
                 <span className="mt-1 block text-xs leading-5 text-ink-400">{feature.subtitle}</span>
-                <span className="mt-4 block text-2xs text-ink-300 group-hover:text-accent">{project ? 'Open workspace ↗' : 'Create a project first'}</span>
+                <span className="mt-4 block text-2xs text-ink-300 group-hover:text-accent">{project ? 'Open workspace' : 'Create a project first'}</span>
               </button>
             ))}
           </div>
@@ -181,10 +175,9 @@ export default function Dashboard() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <div className="section-label">Workspace library</div>
-              <h2 className="mt-1 text-lg font-medium text-ink-100">Recent projects</h2>
+              <h2 className="text-lg font-medium text-ink-100">Recent projects</h2>
             </div>
-            <Button size="sm" variant="ghost" onClick={() => useApp.getState().setScreen('projects')}>All projects ↗</Button>
+            <Button size="sm" variant="ghost" onClick={() => useApp.getState().setScreen('projects')}>All projects</Button>
           </div>
           <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-4">
             {projects.length === 0 ? (
@@ -204,7 +197,10 @@ export default function Dashboard() {
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-xs font-medium text-ink-100">{entry.name}</span>
-                      <span className="mt-0.5 block font-mono text-2xs text-ink-500">{new Date(entry.updatedAt).toLocaleDateString()} · {entry.trackCount} tracks</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink-400">
+                        <span>Edited {new Date(entry.updatedAt).toLocaleDateString()}</span>
+                        <span>{entry.trackCount} tracks</span>
+                      </span>
                     </span>
                     {entry.hasReference ? <Badge tone="info">Reference</Badge> : <span className="text-ink-600">↗</span>}
                   </button>
@@ -223,7 +219,7 @@ export default function Dashboard() {
                     <span className="shrink-0 font-mono text-2xs text-ink-500">{record.lufs !== null ? `${record.lufs.toFixed(1)} LUFS` : '—'}</span>
                   </div>
                 ))}
-                <Button size="sm" variant="ghost" onClick={() => go('export')}>Open export center →</Button>
+                <Button size="sm" variant="ghost" onClick={() => go('export')}>Open export center</Button>
               </div>
             )}
           </Panel>
@@ -241,10 +237,11 @@ export default function Dashboard() {
             Every suggestion can be auditioned, changed or rejected.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" variant="primary" disabled={!project} onClick={() => go('reference')}>Start guided matching</Button>
+            <Button size="sm" variant="primary" title={!project ? 'Open a project first' : undefined} disabled={!project} onClick={() => go('reference')}>Start guided matching</Button>
             <HelpTip title="What should I listen for?" steps={['Is the vocal clear and easy to understand?', 'Does the bass feel controlled rather than boomy?', 'Can you hear the kick and snare clearly?', 'Does the master stay clean when it gets loud?']}>
               Compare at a similar listening volume. A louder version is not automatically a better mix.
             </HelpTip>
+            {!project && <p className="mt-2 text-xs text-ink-400">Open a project first to start guided matching.</p>}
           </div>
         </div>
         <div className="rounded-2xl border border-ink-700 bg-ink-900/60 p-5">
@@ -252,8 +249,16 @@ export default function Dashboard() {
             <div className="text-xs font-semibold text-ink-100">Your progress</div>
             <span className="font-mono text-2xs text-ink-500">{completed}/4 milestones</span>
           </div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-700">
-            <div className="h-full rounded-full bg-gradient-to-r from-accent to-signal-cyan transition-[width]" style={{ width: `${completed * 25}%` }} />
+          <div
+            role="progressbar"
+            aria-label="Project progress"
+            aria-valuemin={0}
+            aria-valuemax={4}
+            aria-valuenow={completed}
+            aria-valuetext={`${completed} of 4 milestones completed`}
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-700"
+          >
+            <div className="h-full w-full origin-left rounded-full bg-accent transition-transform" style={{ transform: `scaleX(${completed / 4})` }} />
           </div>
           <div className="mt-3 grid grid-cols-4 gap-1 text-center">
             {[
@@ -264,7 +269,7 @@ export default function Dashboard() {
             ].map(([label, done]) => (
               <div key={String(label)} className="rounded-lg bg-ink-850/70 px-1 py-2">
                 <div className={`text-sm ${done ? 'text-accent' : 'text-ink-600'}`}>{done ? '✓' : '○'}</div>
-                <div className="mt-1 text-[9px] text-ink-500">{String(label)}</div>
+                <div className="mt-1 text-[11px] text-ink-400">{String(label)}</div>
               </div>
             ))}
           </div>
