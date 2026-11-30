@@ -98,17 +98,16 @@ function TaglineReveal({ text, className }: { text: string; className: string })
 function StudioPreview() {
   return (
     <div className="relative mx-auto w-full max-w-[610px]">
-      <div className="absolute -inset-8 rounded-full bg-accent/[.07] blur-3xl" />
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b0e12] shadow-[0_30px_100px_rgba(0,0,0,.55)]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b0e12]">
         <div className="flex items-center justify-between border-b border-white/[.08] px-4 py-3">
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-accent/25 bg-accent/10 font-mono text-sm text-accent">≋</div>
             <div>
               <div className="text-[11px] font-semibold tracking-[.16em] text-white">SONORA</div>
-              <div className="font-mono text-[8px] uppercase tracking-[.17em] text-ink-500">Reference Studio</div>
+              <div className="text-[11px] text-ink-400">Reference Studio</div>
             </div>
           </div>
-          <span className="rounded-full border border-accent/20 bg-accent/[.07] px-2.5 py-1 text-[10px] text-accent">Session overview</span>
+          <span className="rounded-full border border-accent/20 bg-accent/[.07] px-2.5 py-1 text-[11px] text-accent">Session overview</span>
         </div>
         <div className="grid gap-3 p-4 sm:grid-cols-[1.15fr_.85fr]">
           <div className="rounded-xl border border-white/[.08] bg-black/25 p-3">
@@ -118,11 +117,11 @@ function StudioPreview() {
             </div>
             <div className="relative mt-4 h-[150px] overflow-hidden rounded-lg border border-white/[.06] bg-[#090b0e] px-3 pb-3 pt-4">
               <div className="absolute inset-0 opacity-60" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)', backgroundSize: '100% 25%, 12.5% 100%' }} />
-              <div className="absolute inset-x-3 top-2 flex justify-between text-[9px] text-ink-400"><span>Low</span><span>Mid</span><span>High</span></div>
+              <div className="absolute inset-x-3 top-2 flex justify-between text-[11px] text-ink-400"><span>Low</span><span>Mid</span><span>High</span></div>
               <div className="relative flex h-full items-end gap-[3px] pt-3">
                 {BAR_HEIGHTS.map((height, i) => (
                   <div key={i} className="flex h-full min-w-0 flex-1 items-end">
-                    <span className="w-full rounded-t-[2px] bg-gradient-to-t from-accent/20 to-accent/90" style={{ height: String(height) + '%' }} />
+                    <span className="w-full rounded-t-[2px] bg-accent/75" style={{ height: String(height) + '%' }} />
                   </div>
                 ))}
               </div>
@@ -130,7 +129,7 @@ function StudioPreview() {
                 <path d="M0 103 C28 93 35 79 58 83 S91 93 112 72 S145 42 168 58 S201 74 224 49 S260 45 282 31 S305 28 320 22" fill="none" stroke="#a78bfa" strokeWidth="2" strokeDasharray="5 4" opacity=".9" />
               </svg>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[9px] text-ink-400">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-ink-400">
               <span className="flex items-center gap-1.5"><i className="h-1.5 w-4 rounded-full bg-accent" /> Your mix</span>
               <span className="flex items-center gap-1.5"><i className="h-[2px] w-4 border-t-2 border-dashed border-violet-400" /> Reference profile</span>
             </div>
@@ -146,8 +145,8 @@ function StudioPreview() {
                   ['Stereo', 'Width & compatibility'],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between gap-2 border-b border-white/[.05] pb-2 last:border-0 last:pb-0">
-                    <span className="text-[10px] font-medium text-ink-400">{label}</span>
-                    <span className="text-right text-[9px] text-ink-200">{value}</span>
+                    <span className="text-[11px] font-medium text-ink-400">{label}</span>
+                    <span className="text-right text-[11px] text-ink-200">{value}</span>
                   </div>
                 ))}
               </div>
@@ -155,24 +154,24 @@ function StudioPreview() {
             <div className="rounded-xl border border-accent/20 bg-accent/[.055] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-medium text-accent">Suggested chain</span>
-                <span className="text-[10px] text-accent/80">Editable</span>
+                <span className="text-[11px] text-accent/80">Editable</span>
               </div>
               <div className="mt-3 space-y-1.5">
                 {['Parametric EQ', 'Bus Compressor', 'Stereo Imaging', 'True-Peak Limiter'].map((name, i) => (
                   <div key={name} className="flex items-center gap-2 rounded-md border border-white/[.07] bg-black/20 px-2 py-1.5">
-                    <span className="font-mono text-[9px] text-ink-400">{i + 1}</span>
-                    <span className="flex-1 text-[9px] text-ink-200">{name}</span>
+                    <span className="font-mono text-[11px] text-ink-400">{i + 1}</span>
+                    <span className="flex-1 text-[11px] text-ink-200">{name}</span>
                     <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[8px] leading-relaxed text-ink-500">A visual example of the workflow — not a reading from a live session.</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-ink-400">A visual example of the workflow — not a reading from a live session.</p>
             </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[.08] bg-white/[.02] px-4 py-3">
-          <span className="text-[10px] text-ink-400">Measure, compare, refine and render</span>
-          <span className="text-[9px] text-ink-400">Your decisions stay editable.</span>
+          <span className="text-[11px] text-ink-400">Measure, compare, refine and render</span>
+          <span className="text-[11px] text-ink-400">Your decisions stay editable.</span>
         </div>
       </div>
     </div>
@@ -182,11 +181,10 @@ function StudioPreview() {
 export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }: LandingProps) {
   return (
     <div className="min-h-screen overflow-hidden bg-[#080a0d] text-ink-100">
-      <div className="pointer-events-none fixed inset-0 opacity-[.18]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px)', backgroundSize: '72px 72px' }} />
-      <header className="relative z-10 border-b border-white/[.07] bg-[#090c10]/85 backdrop-blur-xl">
+            <header className="relative z-10 border-b border-white/[.07] bg-[#090c10]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-5 py-4 sm:gap-4 sm:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Sonora home">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent shadow-[0_0_28px_rgba(200,241,105,.08)] sm:h-10 sm:w-10">≋</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent  sm:h-10 sm:w-10">≋</span>
             <span className="min-w-0">
               <span className="block text-xs font-semibold tracking-[.18em] text-white sm:text-sm">SONORA</span>
               <span className="mt-0.5 hidden text-[10px] text-ink-400 sm:block">Reference Studio</span>
@@ -217,7 +215,7 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
                 <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); onOpenAccount(); }} className="inline-flex min-h-11 w-full items-center rounded-lg px-3 text-left text-xs text-ink-300 transition hover:bg-white/[.05] hover:text-white">Account</button>
               </div>
             </details>
-            <button type="button" onClick={onEnterStudio} className="group inline-flex min-h-11 items-center rounded-lg border border-accent/40 bg-accent px-3 py-2.5 text-xs font-semibold text-[#10150a] shadow-[0_0_28px_rgba(200,241,105,.12)] transition hover:-translate-y-0.5 hover:bg-[#d5fa7a] sm:px-4">
+            <button type="button" onClick={onEnterStudio} className="group inline-flex min-h-11 items-center rounded-lg border border-accent/40 bg-accent px-3 py-2.5 text-xs font-semibold text-[#10150a]  transition-colors hover:bg-[#d5fa7a] sm:px-4">
               <span className="sm:hidden">Studio</span>
               <span className="hidden sm:inline">Open the studio</span>
             </button>
@@ -235,7 +233,7 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
               Sonora brings mixing, mastering and reference matching into your browser for independent artists and producers. Compare your mix, inspect measured differences, and shape every processing decision yourself.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={onEnterStudio} className="group min-h-12 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-[#10150a] transition hover:-translate-y-0.5 hover:bg-[#d5fa7a]">
+              <button type="button" onClick={onEnterStudio} className="group min-h-12 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-[#10150a] transition-colors hover:bg-[#d5fa7a]">
                 Open the studio
               </button>
               <a href="#workflow" className="min-h-12 rounded-lg border border-white/10 px-5 py-3.5 text-sm font-medium text-ink-200 transition hover:border-white/25 hover:bg-white/[.04]">
@@ -282,7 +280,7 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
                 <li className="flex gap-2"><span className="text-accent">✓</span><span>Render and measure again before you call it finished.</span></li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-accent/20 bg-gradient-to-br from-accent/[.08] to-transparent p-5">
+            <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-5">
               
               <h3 className="mt-0 text-lg font-semibold text-white">Guidance when you need it. Detail when you want it.</h3>
               <p className="mt-4 text-sm leading-6 text-ink-300">Start in Beginner mode and follow the guided workflow. Switch to Engineer mode when you want full processor parameters, routing and deeper control.</p>
@@ -323,7 +321,7 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
             <div className="max-w-md">
               <h2 className="mt-0 text-3xl font-semibold leading-tight tracking-[-.04em] text-white sm:text-4xl">Four steps. No mystery chain.</h2>
               <p className="mt-5 text-sm leading-7 text-ink-400">Use Sonora as a guided workflow or dive directly into the tools. You choose how much help you want along the way.</p>
-              <button type="button" onClick={onEnterStudio} className="group mt-7 min-h-12 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-[#10150a] transition hover:-translate-y-0.5 hover:bg-[#d5fa7a]">Start with your own track </button>
+              <button type="button" onClick={onEnterStudio} className="group mt-7 min-h-12 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-[#10150a] transition-colors hover:bg-[#d5fa7a]">Start with your own track </button>
             </div>
             <ol className="list-inside list-decimal space-y-3 marker:font-mono marker:text-accent">
               {STEPS.map(([title, description]) => (
@@ -377,11 +375,11 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
 
         <section className="px-5 pb-20 sm:px-8 lg:pb-28">
           <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-accent/20 bg-[#111711] px-6 py-12 text-center sm:px-12 sm:py-16">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(200,241,105,.13),transparent_60%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-white/[.015]" />
             <div className="relative mx-auto max-w-2xl">
               <h2 className="mt-0 text-3xl font-semibold tracking-[-.05em] text-white sm:text-5xl">Make decisions you can hear — and understand.</h2>
               <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-ink-300">Bring in a track, choose a reference, and start shaping your sound with tools that stay in your hands.</p>
-              <button type="button" onClick={onEnterStudio} className="group mt-8 min-h-12 rounded-lg bg-accent px-6 py-3.5 text-sm font-semibold text-[#10150a] transition hover:-translate-y-0.5 hover:bg-[#d5fa7a]">Open the studio </button>
+              <button type="button" onClick={onEnterStudio} className="group mt-8 min-h-12 rounded-lg bg-accent px-6 py-3.5 text-sm font-semibold text-[#10150a] transition-colors hover:bg-[#d5fa7a]">Open the studio </button>
             </div>
           </div>
         </section>

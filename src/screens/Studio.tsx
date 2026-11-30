@@ -172,9 +172,9 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
-      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B]/92 px-6 shadow-[0_8px_28px_rgba(0,0,0,.16)] backdrop-blur-xl sm:px-8">
+      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/35 bg-gradient-to-br from-[#8957FF]/25 to-[#7545EA]/10 text-[#C4A2FF] shadow-violet-soft">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </div>
           <div className="min-w-0">
@@ -196,7 +196,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
         <nav aria-label="Studio navigation" className="no-scrollbar flex min-w-0 items-center justify-center gap-0.5 overflow-x-auto px-1">
           <button type="button" onClick={() => setWorkspace('arrangement')} aria-current="page" className="relative flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#8957FF]/15 px-4 text-xs font-medium text-white transition-colors sm:px-5 sm:text-sm">
             <Icon name="waveform" size={15} className="text-[#C4A2FF]" /> Studio
-            <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-gradient-to-r from-[#8957FF] to-[#C4A2FF]" />
+            <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />
           </button>
           <button type="button" onClick={() => useApp.getState().setScreen('reference')} className="focus-ring flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:px-5 sm:text-sm">
             <Icon name="audio-lines" size={15} className="text-ink-500" /> Reference
@@ -222,7 +222,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <button type="button" onClick={() => useApp.getState().setScreen('settings')} aria-label="Settings" title="Settings" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#1D1D30] text-ink-300 transition-colors hover:border-[#A77AFF]/50 hover:text-white sm:inline-flex">
             <Icon name="sliders" size={17} />
           </button>
-          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-[#A77AFF]/40 bg-gradient-to-br from-[#8957FF]/35 to-[#7545EA]/15 text-[11px] font-semibold text-white transition hover:border-[#A77AFF]/70 hover:brightness-110 sm:flex">S</button>
+          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] hover:text-white sm:flex">S</button>
         </div>
       </header>
 
@@ -320,7 +320,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <div className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/[.07] bg-[#11111F] px-5">
             <div className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
               {(['arrangement', 'mixer', 'processing'] as Workspace[]).map((tab) => (
-                <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={`rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors ${workspace === tab ? 'bg-[#8957FF]/20 text-[#C4A2FF] shadow-violet-soft' : 'text-ink-500 hover:text-ink-200'}`}>
+                <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={`rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors ${workspace === tab ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'}`}>
                   {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
                 </button>
               ))}
@@ -383,7 +383,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                 { id: 'dynamics', label: 'Dynamics', icon: 'activity' as const, action: () => { setWorkspace('processing'); setProcessingCategory('dynamics'); }, active: workspace === 'processing' && processingCategory === 'dynamics' },
                 { id: 'export', label: 'Export', icon: 'download' as const, action: () => useApp.getState().setScreen('export'), active: false },
               ].map((item) => (
-                <button key={item.id} type="button" onClick={item.action} aria-pressed={item.active} className={`group flex h-[76px] flex-col items-center justify-center gap-2 rounded-2xl border transition-colors duration-150 sm:h-[84px] sm:gap-2.5 ${item.active ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-white shadow-violet-soft' : 'border-white/[.055] bg-[#171727]/70 text-ink-400 hover:border-white/[.14] hover:bg-[#1D1D30] hover:text-ink-100'}`}>
+                <button key={item.id} type="button" onClick={item.action} aria-pressed={item.active} className={`group flex h-[76px] flex-col items-center justify-center gap-2 rounded-2xl border transition-colors duration-150 sm:h-[84px] sm:gap-2.5 ${item.active ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-white' : 'border-white/[.055] bg-[#171727]/70 text-ink-400 hover:border-white/[.14] hover:bg-[#1D1D30] hover:text-ink-100'}`}>
                   <Icon name={item.icon} size={24} className={item.active ? 'text-[#C4A2FF]' : 'text-ink-400 group-hover:text-ink-100'} />
                   <span className="text-xs font-semibold sm:text-sm">{item.label}</span>
                 </button>

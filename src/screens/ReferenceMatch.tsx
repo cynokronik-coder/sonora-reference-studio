@@ -240,10 +240,10 @@ export default function ReferenceMatch() {
             </div>
           </div>
           <div className="text-center">
-            <p className="text-[9px] font-semibold uppercase tracking-[.12em] text-ink-300">Analysis ready</p>
-            <p className="mt-1 text-[9px] text-ink-500">{readyReports}/2 reports</p>
+            <p className="text-xs font-medium text-ink-300">Analysis ready</p>
+            <p className="mt-1 text-[11px] text-ink-400">{readyReports}/2 reports</p>
           </div>
-          <span className={`mt-1 rounded-full border px-2 py-0.5 text-[9px] ${ready ? 'border-signal-green/25 bg-signal-green/10 text-signal-green' : 'border-white/[.08] text-ink-500'}`}>
+          <span className={`mt-1 rounded-full border px-2 py-1 text-[11px] ${ready ? 'border-signal-green/25 bg-signal-green/10 text-signal-green' : 'border-white/[.08] text-ink-500'}`}>
             {ready ? 'Ready to compare' : hasStaleSectionReports ? 'Analysis update needed' : 'Awaiting analysis'}
           </span>
         </div>
@@ -291,12 +291,12 @@ export default function ReferenceMatch() {
           )}
           {references.length > 1 && (
             <div className="mt-3 border-t border-white/[.06] pt-2">
-              <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[.12em] text-ink-500">Additional references</p>
+              <p className="mb-2 text-xs font-medium text-ink-400">Additional references</p>
               <div className="space-y-1.5">
                 {references.filter((reference) => reference.id !== primaryReference?.id).map((reference) => (
                   <div key={reference.id} className="flex items-center gap-2 rounded-lg border border-white/[.06] bg-[#0D0D1B]/60 px-2 py-1.5">
                     <span className="min-w-0 flex-1 truncate text-2xs text-ink-300">{reference.meta?.name ?? 'Reference'}</span>
-                    <span className="text-[9px] text-ink-500">{reference.report ? 'Analysed' : 'Pending'}</span>
+                    <span className="text-[11px] text-ink-400">{reference.report ? 'Analysed' : 'Pending'}</span>
                     <button type="button" title="Remove reference" onClick={() => removeReference(reference.id)} className="text-ink-600 transition-colors hover:text-signal-red">×</button>
                   </div>
                 ))}
@@ -639,7 +639,7 @@ export default function ReferenceMatch() {
               {matchAudition && auditionPerformance && (
                 <div className="mt-3 rounded-lg border border-white/[.07] bg-[#0D0D1B]/55 px-3 py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-2xs font-semibold uppercase tracking-wide text-ink-400">Live DSP block budget</p>
+                    <p className="text-xs font-medium text-ink-400">Live DSP block budget</p>
                     <span className={`font-mono text-2xs ${auditionPerformance.utilizationPercent >= 90 ? 'text-signal-amber' : 'text-ink-300'}`}>
                       {auditionPerformance.utilizationPercent.toFixed(0)}% of real-time budget
                     </span>

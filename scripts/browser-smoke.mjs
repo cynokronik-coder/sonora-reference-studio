@@ -113,7 +113,16 @@ try {
   await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible', timeout: 15_000 });
   assert.match(await page.title(), /Sonora/i);
   assert.match(await page.getByRole('heading', { level: 1 }).innerText(), /Mix with a reference/i);
-  await page.locator('header').getByRole('button', { name: /Open the studio/ }).waitFor({ state: 'visible' });
+  const landingStudioButton = page.locator('header').getByRole('button', { name: /Open the studio/ });
+  await landingStudioButton.waitFor({ state: 'visible' });
+  const landingButtonSurface = await landingStudioButton.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { backgroundImage: style.backgroundImage, boxShadow: style.boxShadow };
+  });
+  assert.equal(landingButtonSurface.boxShadow, 'none', 'Landing primary actions should not glow');
+  assert.equal(await page.getByText('Illustrative view', { exact: true }).evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize) >= 11),
+    true, 'The product preview disclosure should be readable at normal viewport sizes');
   const landingBodyCopy = page.locator('#capabilities p.text-sm.leading-6').first();
   await landingBodyCopy.waitFor({ state: 'visible' });
   const landingBodyFontSize = await landingBodyCopy.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
@@ -216,7 +225,14 @@ try {
     'Dashboard headings should not repeat their meaning in tracked-cap eyebrow labels');
   assert.equal(await page.getByText('Spectral signature', { exact: true }).count(), 0,
     'The in-app Dashboard should not show a decorative spectrum that is not tied to the open project');
-  const dashboardImportBounds = await page.getByRole('button', { name: 'Import your song', exact: true }).boundingBox();
+  const dashboardImport = page.getByRole('button', { name: 'Import your song', exact: true });
+  const dashboardImportBounds = await dashboardImport.boundingBox();
+  const importSurface = await dashboardImport.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { backgroundImage: style.backgroundImage, boxShadow: style.boxShadow };
+  });
+  assert.equal(importSurface.backgroundImage, 'none', 'Primary buttons should use a solid Sonora accent surface');
+  assert.equal(importSurface.boxShadow, 'none', 'Primary buttons should not glow on dark surfaces');
   const dashboardWorkflowBounds = await dashboardWorkflowHeading.boundingBox();
   assert.ok(dashboardImportBounds && dashboardImportBounds.height >= 44,
     'The primary Dashboard import action should remain a comfortable touch target');

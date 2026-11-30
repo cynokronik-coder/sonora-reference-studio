@@ -58,7 +58,7 @@ export function Button({
     'sonora-button-motion inline-flex items-center justify-center gap-2 rounded-control border font-semibold tracking-[.005em] focus-ring disabled:cursor-not-allowed disabled:opacity-40';
   const sizes = size === 'sm' ? 'min-h-11 px-5 py-2.5 text-sm' : 'min-h-13 px-7 py-3 text-base';
   const variants: Record<string, string> = {
-    primary: 'border-[#A77AFF]/55 bg-gradient-to-br from-[#8957FF] to-[#7545EA] text-white shadow-violet hover:brightness-110 hover:shadow-violet-soft',
+    primary: 'border-[#A77AFF]/45 bg-[#7545EA] text-white hover:bg-[#6A3BD3]',
     secondary: 'border-white/[.09] bg-[#1D1D30]/90 text-ink-100 shadow-[0_1px_0_rgba(255,255,255,.035)_inset] hover:border-white/[.16] hover:bg-[#252538]',
     ghost: 'border-transparent bg-transparent text-ink-300 hover:border-white/[.07] hover:bg-white/[.045] hover:text-ink-100',
     danger: 'border-signal-red/35 bg-signal-red/10 text-signal-red hover:border-signal-red/55 hover:bg-signal-red/15',
@@ -100,7 +100,7 @@ export function IconButton({
       disabled={disabled}
       className={`sonora-icon-button focus-ring inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow] duration-180 disabled:opacity-40 ${
         active
-          ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-[#C4A2FF] shadow-violet-soft'
+          ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-[#C4A2FF]'
           : 'border-white/[.08] bg-[#171727] text-ink-300 hover:border-white/[.16] hover:bg-[#252538] hover:text-ink-100'
       } ${className}`}
     >
@@ -340,7 +340,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium tracking-wide ${tones[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -360,8 +360,8 @@ export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 
     >
       <div
         aria-hidden="true"
-        className={`h-full rounded-full transition-[width] duration-180 ${tone === 'accent' ? 'bg-gradient-to-r from-[#7545EA] to-[#A77AFF]' : 'bg-signal-red'}`}
-        style={{ width: `${percentage}%` }}
+        className={`h-full w-full origin-left rounded-full transition-transform duration-180 ${tone === 'accent' ? 'bg-[#A77AFF]' : 'bg-signal-red'}`}
+        style={{ transform: `scaleX(${percentage / 100})` }}
       />
     </div>
   );
@@ -503,7 +503,7 @@ export function Tabs<T extends string>({
           onClick={() => onChange(tab.value)}
           className={`focus-ring whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow] duration-180 ${
             value === tab.value
-              ? 'border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF] shadow-violet-soft'
+              ? 'border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]'
               : 'border border-transparent text-ink-400 hover:bg-white/[.04] hover:text-ink-200'
           }`}
         >

@@ -148,7 +148,7 @@ export default function TopNavigation({
   };
 
   return (
-    <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-4 border-b border-white/[.07] bg-[#0D0D1B]/88 px-6 shadow-[0_8px_30px_rgba(0,0,0,.14)] backdrop-blur-xl sm:px-8 lg:px-10">
+    <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-4 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8 lg:px-10">
       <div className="flex min-w-0 shrink-0 items-center gap-2.5">
         <button
           type="button"
@@ -156,12 +156,12 @@ export default function TopNavigation({
           aria-label="Sonora home"
           className="group flex items-center gap-2.5 rounded-lg text-left focus-ring"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/30 bg-gradient-to-br from-[#8957FF]/25 to-[#7545EA]/10 text-[#C4A2FF] shadow-violet-soft">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </span>
           <span className="hidden min-w-0 sm:block">
             <span className="block text-base font-semibold tracking-[-.025em] text-white">Sonora</span>
-            <span className="block text-[10px] font-medium uppercase tracking-[.18em] text-ink-500">Reference Studio</span>
+            <span className="block text-[11px] font-medium text-ink-400">Reference Studio</span>
           </span>
         </button>
       </div>
@@ -185,7 +185,7 @@ export default function TopNavigation({
               aria-current={selected ? 'page' : undefined}
               className={`relative flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-semibold transition-colors duration-180 disabled:cursor-not-allowed disabled:opacity-35 sm:px-3 sm:text-sm ${
                 selected
-                  ? 'bg-[#8957FF]/15 text-white shadow-[0_4px_18px_rgba(117,69,234,.12)]'
+                  ? 'bg-[#8957FF]/15 text-white'
                   : 'text-ink-400 hover:bg-white/[.04] hover:text-ink-100'
               }`}
             >
@@ -194,7 +194,7 @@ export default function TopNavigation({
               {index === 2 && <Icon name="audio-lines" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 3 && <Icon name="sparkles" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               <span>{item.label}</span>
-              {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-gradient-to-r from-[#8957FF] to-[#C4A2FF]" />}
+              {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />}
             </button>
           );
         })}
@@ -216,7 +216,7 @@ export default function TopNavigation({
           </button>
           {moreOpen && (
             <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="More workspace navigation" onKeyDown={handleMoreMenuKeyDown} className="absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl">
-              <div className="px-3 pb-2 pt-2.5 text-[10px] font-semibold uppercase tracking-[.16em] text-ink-500">Workspace</div>
+              <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">Workspace</div>
               {SECONDARY_LINKS.map((item) => {
                 const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
                 return (
@@ -240,7 +240,7 @@ export default function TopNavigation({
                 );
               })}
               <div className="mt-1 border-t border-white/[.07] px-2.5 pb-1 pt-2">
-                <div className="mb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-ink-500">Interface mode</div>
+                <div className="mb-2 text-xs font-medium text-ink-400">Interface mode</div>
                 <div role="group" aria-label="Interface mode" className="flex rounded-lg border border-white/[.08] bg-black/20 p-1">
                   {(['beginner', 'advanced'] as const).map((option) => (
                     <button
@@ -308,7 +308,7 @@ export default function TopNavigation({
         }`}>
           <Icon name="sliders" size={17} />
         </button>
-        <button type="button" onClick={() => navigate('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-[#A77AFF]/40 bg-gradient-to-br from-[#8957FF]/35 to-[#7545EA]/15 text-[11px] font-semibold text-white transition hover:border-[#A77AFF]/70 hover:brightness-110 sm:flex">S</button>
+        <button type="button" onClick={() => navigate('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] hover:text-white sm:flex">S</button>
       </div>
     </header>
   );

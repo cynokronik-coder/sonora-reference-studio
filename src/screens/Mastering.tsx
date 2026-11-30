@@ -161,7 +161,7 @@ export default function Mastering() {
                       type="button"
                       onClick={() => setSelectedStyle(preset.id)}
                       aria-pressed={active}
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-[background-color,border-color,box-shadow] duration-180 ${active ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.12] shadow-violet-soft' : 'border-white/[.07] bg-[#0D0D1B]/55 hover:border-white/[.15] hover:bg-white/[.035]'}`}
+                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-[background-color,border-color] duration-180 ${active ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.12]' : 'border-white/[.07] bg-[#0D0D1B]/55 hover:border-white/[.15] hover:bg-white/[.035]'}`}
                     >
                       <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg border border-white/[.06] bg-black/20 text-[#C4A2FF]">
                         <Icon name="audio-lines" size={22} />
@@ -240,14 +240,14 @@ export default function Mastering() {
                           <span className="font-mono text-sm font-semibold text-ink-100">{label}</span>
                           {slot ? (
                             <button type="button" aria-label={`Delete version ${label}`} disabled={busy?.kind === 'render'} className="text-xs text-ink-500 hover:text-signal-red disabled:opacity-40" onClick={() => deleteSlot(slot.id)}>×</button>
-                          ) : <span className="text-[9px] uppercase tracking-wide text-ink-600">empty</span>}
+                          ) : <span className="text-[11px] text-ink-400">Empty</span>}
                         </div>
                         {slot ? (
                           <>
                             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-ink-400">
                               <div>{slot.lufs !== null ? `${slot.lufs.toFixed(1)} LUFS` : 'LUFS —'}</div>
                               <div>{slot.truePeakDb !== null ? `${slot.truePeakDb.toFixed(1)} dBTP` : 'Peak —'}</div>
-                              {slot.stale && <div className="font-sans text-[9px] text-amber-300">Mix changed · recapture</div>}
+                              {slot.stale && <div className="font-sans text-[11px] text-amber-300">Mix changed · recapture</div>}
                             </div>
                             <Button size="sm" variant={selected ? 'primary' : 'secondary'} className="mt-2 w-full" disabled={busy?.kind === 'render'} onClick={() => recallSlot(slot.id)}>{selected ? 'Selected' : 'Audition'}</Button>
                             <Button size="sm" variant="ghost" className="mt-1 w-full" disabled={busy?.kind === 'render'} onClick={() => void captureSlot(label)}>Replace</Button>
