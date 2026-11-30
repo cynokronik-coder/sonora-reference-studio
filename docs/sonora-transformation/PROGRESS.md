@@ -79,8 +79,8 @@ CI:
 ## Next actions
 
 1. Resource 8 validation was confirmed complete by the user; detailed command output was not accessible to this session.
-2. Continue with Resource 11: `tw93/Waza`; inspect its UI and engineering-review guidance, identify one concrete Sonora target, and require screenshot-grounded evidence before visual changes.
-3. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews in the existing design system; capture the missing 768px Landing screenshot and request a connected browser or branch-specific non-production preview for full product QA.
+2. Finish Resource 11 validation before advancing: run `npm test`, `npm run build`, and the existing Playwright browser-smoke workflow on the transformation branch; inspect the new no-project Dashboard screenshot at 1440px and verify the prerequisite labels in both navigation menus.
+3. After Resource 11 passes, continue with Resource 12: `oil-oil/oil-ui`; use its visual north-star guidance only after the current Sonora screenshot evidence is available. Continue the remaining Studio → Reference Match → Mastering/Export browser reviews.
 
 
 ## Work performed in this session
