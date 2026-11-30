@@ -179,6 +179,8 @@ export default function TopNavigation({
               key={item.label}
               type="button"
               disabled={disabled}
+              title={disabled ? 'Open a project first' : undefined}
+              aria-label={disabled ? `${item.label}, open a project first` : undefined}
               onClick={() => { if (item.label === 'AI Assistant') { onOpenAssistant(); setMoreOpen(false); } else navigate(item.screen); }}
               aria-current={selected ? 'page' : undefined}
               className={`relative flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-semibold transition-colors duration-180 disabled:cursor-not-allowed disabled:opacity-35 sm:px-3 sm:text-sm ${
@@ -225,6 +227,8 @@ export default function TopNavigation({
                     tabIndex={-1}
                     aria-current={screen === item.screen ? 'page' : undefined}
                     disabled={disabled}
+                    title={disabled ? 'Open a project first' : undefined}
+                    aria-label={disabled ? `${item.label}, open a project first` : undefined}
                     onClick={() => navigate(item.screen)}
                     className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-xs font-medium transition-colors sm:px-4 sm:text-sm disabled:cursor-not-allowed disabled:opacity-35 ${
                       screen === item.screen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-300 hover:bg-white/[.05] hover:text-white'
