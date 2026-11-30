@@ -335,6 +335,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await checkNoHorizontalOverflow(page, 390);
   await page.goto(`${baseUrl}#plans`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Straightforward plans', exact: true }).waitFor({ state: 'visible' });
   const mobilePlanSection = page.locator('section').filter({
     has: page.getByRole('heading', { name: 'Straightforward plans', exact: true }),
   });
