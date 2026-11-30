@@ -78,9 +78,9 @@ CI:
 
 ## Next actions
 
-1. Continue with repository 8 in the master roadmap: `ancoleman/ai-design-components`; inspect its exact skill, source and license, then apply one compatible component-assembly improvement at a time.
-2. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews in the existing design system.
-3. Capture the missing 768px Landing screenshot and request a connected browser or branch-specific non-production preview for full product QA; the current Playwright runner covers only its scripted scenarios.
+1. Validate Resource 8's commit `78f4e42`: confirm GitHub Actions quality/build and browser-smoke results, then inspect the post-change Mastering screenshot. Do not mark Resource 8 complete or proceed while validation is pending.
+2. After Resource 8 passes, resume Resource 9: `ancoleman/ai-design-components`; its preliminary compatibility notes are in `.design/component-assembly/RESOURCE-REVIEW.md`, but process it formally only after Resource 8 closes.
+3. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews in the existing design system; capture the missing 768px Landing screenshot and request a connected browser or branch-specific non-production preview for full product QA.
 
 
 ## Work performed in this session
