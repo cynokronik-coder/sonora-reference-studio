@@ -662,7 +662,9 @@ try {
   ]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     for (const item of responsiveWorkspaceAudit) {
-      await page.goto(`${baseUrl}#${item.route}`, { waitUntil: 'domcontentloaded' });
+      // Navigate through the app hash instead of reloading the document.
+      // A full reload clears the current in-memory project and correctly gates Studio routes.
+      await page.evaluate((route) => { window.location.hash = route; }, item.route);
       await page.getByRole('heading', { name: item.heading, exact: true, level: 1 })
         .waitFor({ state: 'visible' });
       await page.evaluate(() => {
