@@ -79,7 +79,7 @@ CI:
 ## Next actions
 
 1. Resource 8 validation was confirmed complete by the user; detailed command output was not accessible to this session.
-2. Continue with Resource 10: `cosmicstack-labs/mercury-agent-skills`; inspect its React, responsive-design and performance skills individually, review the license, then apply only recommendations that fit Sonora's existing architecture.
+2. Continue with Resource 11: `tw93/Waza`; inspect its UI and engineering-review guidance, identify one concrete Sonora target, and require screenshot-grounded evidence before visual changes.
 3. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews in the existing design system; capture the missing 768px Landing screenshot and request a connected browser or branch-specific non-production preview for full product QA.
 
 
