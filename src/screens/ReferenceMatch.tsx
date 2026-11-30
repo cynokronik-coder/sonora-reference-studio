@@ -45,7 +45,9 @@ export default function ReferenceMatch() {
   const clearMatchAudition = useApp((state) => state.clearMatchAudition);
   const setLoop = useApp((state) => state.setLoop);
   const seek = useApp((state) => state.seek);
-  const transport = useApp((state) => state.transport);
+  const loopEnabled = useApp((state) => state.transport.loopEnabled);
+  const loopStart = useApp((state) => state.transport.loopStart);
+  const loopEnd = useApp((state) => state.transport.loopEnd);
   const importFiles = useApp((state) => state.importFiles);
   const analyzeProjectAssets = useApp((state) => state.analyzeProjectAssets);
   const removeReference = useApp((state) => state.removeReference);
@@ -132,9 +134,9 @@ export default function ReferenceMatch() {
     targetComparisonSection.end > targetComparisonSection.start
     ? { start: targetComparisonSection.start, end: targetComparisonSection.end }
     : null;
-  const selectedSectionLoopActive = Boolean(selectedSectionRange && transport.loopEnabled &&
-    Math.abs(transport.loopStart - selectedSectionRange.start) < 0.01 &&
-    Math.abs(transport.loopEnd - selectedSectionRange.end) < 0.01);
+  const selectedSectionLoopActive = Boolean(selectedSectionRange && loopEnabled &&
+    Math.abs(loopStart - selectedSectionRange.start) < 0.01 &&
+    Math.abs(loopEnd - selectedSectionRange.end) < 0.01);
   const referenceLraFallback = Boolean(dynamicsReference?.metricFallbacks.includes('LRA'));
   const comparison = targetReport && targetSectionMetrics && loudnessReference && dynamicsReference && stereoReference
     ? [
