@@ -75,3 +75,9 @@ Reason: at 375px the desktop header controls overlapped and the More button inte
 Decision: use the Clean skill's legibility, whitespace, token consistency, explicit-state, keyboard and reduced-motion criteria, but do not replace Sonora's palette, fonts, or component system with the upstream defaults.
 
 Reason: the Clean skill's example palette and typography are generic starting values. Sonora's active MASTER design system already establishes a cohesive dark audio-workstation identity. Only the Mastering preset metadata label with visibly undersized, low-contrast text was increased; broader token and typography audits remain in Batch B.
+
+## 2026-11-30 — Retain Sonora's existing component assembly
+
+Decision: do not introduce the AI Design Components scaffold, separate `tokens.css`, a light/dark ThemeProvider, generated barrel exports, or its validators unchanged.
+
+Reason: Sonora already has a single token stylesheet, corresponding Tailwind mappings, an existing dark-only product direction, shared typed UI primitives/icons/visualizations and direct screen imports. The upstream scripts assume the library's token names and file conventions; one validator only scans CSS and misses Tailwind utility styling in TSX. No demonstrated import defect warrants adding indirection.
