@@ -118,3 +118,16 @@ Changes: solid deep-violet primary buttons; no decorative colored glow on shared
 Source attribution: Unslop by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, CC BY 4.0. The source's audit principles were adapted; no upstream code, examples, images, fonts or story assets were copied.
 
 Validation: CI `46490965003` PASS (43 test files / 376 tests; TypeScript and Vite build, 111 modules); Playwright `46490964876` PASS; screenshot artifact `15411857646` inspected at desktop and mobile sizes. Live Render validation remains outstanding; no merge or deployment.
+
+
+## 2026-11-30 — Make Sonora's commercial preview evidence-based
+
+Decision: keep all proposed plan and pack amounts, allowances, marketplace prices and partner rates unchanged; remove only the unsupported Pro “Most popular” assertion and its visual preference.
+
+Reason: the business-skills guidance requires an offer to distinguish verified product capability from proposed packaging and proof. Sonora's current backend enforces monthly AI limits of 10 / 100 / 400 / 1,200 for Free / Creator / Pro / Studio. Local audio DSP, analysis, project editing and offline export remain common to every plan. The main paid-plan distinction is the number of connected-AI assistant requests. The product copy already identifies the plan prices and marketplace/team/partner services as proposals.
+
+Positioning kept evidence-based: Sonora is a local-first audio production/reference-matching workspace for independent artists and producers who want to compare measurable sound characteristics, inspect and edit the processing chain, and keep control before offline render/export. No claim of market leadership, exact reference copying, guaranteed outcome or popularity is supported by repository evidence.
+
+Launch risk: the UI's euro prices are static proposals; `server/index.mjs` sends customers to the Stripe Price ID configured server-side, while `/api/billing/status` exposes configuration flags but not actual price amounts. `.env.example` keeps `SONORA_BILLING_ENABLED=false`. Before enabling payments, verify all six plan Price IDs and three credit-pack Price IDs against the displayed price, currency and interval, and confirm VAT/terms. No live Render environment was inspected.
+
+Validation: CI `46494255948` PASS (43 test files / 376 tests; TypeScript/Vite build); Playwright `46494255973` PASS; desktop and mobile Pricing card screenshots inspected from artifact `15411484943`. No pricing numbers or billing settings changed; no merge/deployment.
