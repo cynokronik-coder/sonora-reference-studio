@@ -154,6 +154,15 @@ try {
     const words = Array.from(document.querySelectorAll('#difference [data-tagline-word]'));
     return words.length > 0 && words.every((word) => word.classList.contains('is-visible'));
   }, null, { timeout: 5000 });
+  assert.equal(
+    await reducedMotionPage.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+    true,
+    'The reduced-motion test page must actually emulate the visitor preference',
+  );
+  const reducedMotionTransition = await reducedMotionPage.locator('#difference [data-tagline-word]').first()
+    .evaluate((element) => getComputedStyle(element).transitionDuration);
+  assert.equal(reducedMotionTransition, '0s',
+    'The Landing tagline should not animate when reduced motion is requested');
   await reducedMotionPage.close();
 
   await page.setViewportSize({ width: 390, height: 844 });
