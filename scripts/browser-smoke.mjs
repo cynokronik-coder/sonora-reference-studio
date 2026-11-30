@@ -181,6 +181,11 @@ try {
   await page.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
   await primaryNavigation.waitFor({ state: 'visible' });
+  const disabledStudioLink = primaryNavigation.locator('button:disabled').filter({ hasText: 'Studio' });
+  assert.equal(await disabledStudioLink.getAttribute('title'), 'Open a project first',
+    'Disabled primary destinations should explain the missing project prerequisite');
+  assert.equal(await disabledStudioLink.getAttribute('aria-label'), 'Studio, open a project first',
+    'Disabled primary destinations should expose the prerequisite to assistive technology');
   const scrollableLinks = primaryNavigation.locator('.sonora-primary-nav');
   const primaryNavBounds = await scrollableLinks.boundingBox();
   const firstPrimaryLink = scrollableLinks.locator('button').first();
@@ -221,6 +226,11 @@ try {
   await moreButton.click();
   const moreMenu = page.getByRole('menu', { name: 'More workspace navigation' });
   await moreMenu.waitFor({ state: 'visible' });
+  const disabledPresetLink = moreMenu.locator('button:disabled').filter({ hasText: 'Preset Library' });
+  assert.equal(await disabledPresetLink.getAttribute('title'), 'Open a project first',
+    'Disabled More-menu destinations should explain the missing project prerequisite');
+  assert.equal(await disabledPresetLink.getAttribute('aria-label'), 'Preset Library, open a project first',
+    'Disabled More-menu destinations should expose the prerequisite to assistive technology');
   const menuItems = moreMenu.locator('[role^="menuitem"]:not(:disabled)');
   assert.ok(await menuItems.count() > 1, 'More menu should contain multiple keyboard-accessible items');
   await page.keyboard.press('ArrowDown');
