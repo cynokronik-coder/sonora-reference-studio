@@ -79,7 +79,7 @@ CI:
 ## Next actions
 
 1. Resource 8 validation was confirmed complete by the user; detailed command output was not accessible to this session.
-2. Continue with Resource 9: `ancoleman/ai-design-components`; inspect the exact skill, current source, scripts and license, then document and apply only compatible component-assembly guidance.
+2. Continue with Resource 10: `cosmicstack-labs/mercury-agent-skills`; inspect its React, responsive-design and performance skills individually, review the license, then apply only recommendations that fit Sonora's existing architecture.
 3. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews in the existing design system; capture the missing 768px Landing screenshot and request a connected browser or branch-specific non-production preview for full product QA.
 
 
