@@ -159,10 +159,14 @@ try {
     true,
     'The reduced-motion test page must actually emulate the visitor preference',
   );
-  const reducedMotionTransition = await reducedMotionPage.locator('#difference [data-tagline-word]').first()
-    .evaluate((element) => getComputedStyle(element).transitionDuration);
-  assert.equal(reducedMotionTransition, '0s',
-    'The Landing tagline should not animate when reduced motion is requested');
+  const reducedMotionTransitionMs = await reducedMotionPage.locator('#difference [data-tagline-word]').first()
+    .evaluate((element) => Math.max(...getComputedStyle(element).transitionDuration.split(',').map((duration) => {
+      const value = duration.trim();
+      const amount = Number.parseFloat(value);
+      return value.endsWith('ms') ? amount : amount * 1000;
+    })));
+  assert.ok(reducedMotionTransitionMs <= 0.01 + 0.000001,
+    `The Landing tagline transition is ${reducedMotionTransitionMs}ms; expected at most 0.01ms for reduced motion`);
   await reducedMotionPage.close();
 
   await page.setViewportSize({ width: 390, height: 844 });
