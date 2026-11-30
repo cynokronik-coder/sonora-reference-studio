@@ -65,7 +65,7 @@ export default function Dashboard() {
     <div className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-7 lg:p-8">
       <header className="flex flex-col gap-3 border-b border-ink-700/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-              <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Your studio</h1>
+          <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Your studio</h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-300">
             Pick up a project or start with a mix. Your original audio stays untouched.
           </p>
@@ -241,8 +241,8 @@ export default function Dashboard() {
             <HelpTip title="What should I listen for?" steps={['Is the vocal clear and easy to understand?', 'Does the bass feel controlled rather than boomy?', 'Can you hear the kick and snare clearly?', 'Does the master stay clean when it gets loud?']}>
               Compare at a similar listening volume. A louder version is not automatically a better mix.
             </HelpTip>
-            {!project && <p className="mt-2 text-xs text-ink-400">Open a project first to start guided matching.</p>}
           </div>
+          {!project && <p className="mt-2 text-xs text-ink-400">Open a project first to start guided matching.</p>}
         </div>
         <div className="rounded-2xl border border-ink-700 bg-ink-900/60 p-5">
           <div className="flex items-center justify-between gap-3">

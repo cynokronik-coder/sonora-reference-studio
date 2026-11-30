@@ -220,7 +220,6 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
             <button type="button" onClick={onEnterStudio} className="group inline-flex min-h-11 items-center rounded-lg border border-accent/40 bg-accent px-3 py-2.5 text-xs font-semibold text-[#10150a] shadow-[0_0_28px_rgba(200,241,105,.12)] transition hover:-translate-y-0.5 hover:bg-[#d5fa7a] sm:px-4">
               <span className="sm:hidden">Studio</span>
               <span className="hidden sm:inline">Open the studio</span>
-              
             </button>
           </div>
         </div>
@@ -237,7 +236,7 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button type="button" onClick={onEnterStudio} className="group min-h-12 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-[#10150a] transition hover:-translate-y-0.5 hover:bg-[#d5fa7a]">
-                Open the studio 
+                Open the studio
               </button>
               <a href="#workflow" className="min-h-12 rounded-lg border border-white/10 px-5 py-3.5 text-sm font-medium text-ink-200 transition hover:border-white/25 hover:bg-white/[.04]">
                 See how it works

@@ -615,7 +615,7 @@ try {
   await clearSearch.waitFor({ state: 'visible' });
   await clearSearch.click();
   assert.equal(await projectSearch.inputValue(), '', 'Clear search should reset the current query');
-  await touchPage.getByText('Untitled project', { exact: true }).waitFor({ state: 'visible' });
+  await touchPage.locator('main').getByText('Untitled project', { exact: true }).waitFor({ state: 'visible' });
   await touchPage.close();
 
   assert.deepEqual(pageErrors, [], `Browser page errors: ${pageErrors.join('; ')}`);
