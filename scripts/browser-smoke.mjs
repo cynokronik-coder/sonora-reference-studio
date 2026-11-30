@@ -2,12 +2,17 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const baseUrl = process.env.SONORA_BASE_URL || 'http://127.0.0.1:3000';
 const artifactDir = process.env.SONORA_BROWSER_ARTIFACT_DIR || 'artifacts/browser';
-const designScreenshotDir = '.design/projects-onboarding/screenshots';
-const landingScreenshotDir = '.design/landing-page/screenshots';
+const designScreenshotDir = process.env.SONORA_DESIGN_SCREENSHOT_DIR || '.design/projects-onboarding/screenshots';
+const landingScreenshotDir = process.env.SONORA_LANDING_SCREENSHOT_DIR || '.design/landing-page/screenshots';
+const browserName = process.env.SONORA_BROWSER || 'chromium';
+if (!['chromium', 'webkit'].includes(browserName)) {
+  throw new Error(`Unsupported SONORA_BROWSER ${browserName}; use chromium or webkit.`);
+}
+const browserType = browserName === 'webkit' ? webkit : chromium;
 const server = spawn(process.execPath, ['scripts/dev.mjs'], {
   stdio: 'inherit',
   env: {
@@ -91,7 +96,8 @@ try {
   await mkdir(artifactDir, { recursive: true });
   await mkdir(designScreenshotDir, { recursive: true });
   await mkdir(landingScreenshotDir, { recursive: true });
-  browser = await chromium.launch({ headless: true });
+  console.log(`Starting Sonora browser smoke checks in ${browserName}.`);
+  browser = await browserType.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -672,7 +678,7 @@ try {
   assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);
   assert.deepEqual(failedRequests, [], `Failed browser requests: ${JSON.stringify(failedRequests)}`);
 
-  console.log('Sonora browser smoke checks passed.');
+  console.log(`Sonora browser smoke checks passed in ${browserName}.`);
   console.log('Screenshots: landing desktop 1440, tablet 768, mobile 390; Projects onboarding desktop/tablet/mobile.');
 } finally {
   if (browser) await browser.close();
