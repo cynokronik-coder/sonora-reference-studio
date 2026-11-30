@@ -1,6 +1,6 @@
 # Visual-first Sonora browser workflow
 
-Status: repository configuration is ready; the first interactive connection requires approval in the local Claude Code session.
+Status: repository configuration is ready for VS Code / GitHub Copilot. The first interactive connection requires approval in the Copilot session.
 
 ## Why two browser layers
 
@@ -9,11 +9,17 @@ Status: repository configuration is ready; the first interactive connection requ
 
 CI screenshots and passing tests are useful evidence, but they do not replace interactive visual review. Never mark a visual review complete from a successful build or smoke run alone.
 
-## One-time setup in the Codespace
+## One-time setup in GitHub Codespaces / VS Code
 
-This repository includes a project-scoped Playwright MCP entry in `.mcp.json`. Claude Code should prompt you to review and approve the project server when the repository is opened. Verify it with `/mcp` inside Claude Code or `claude mcp list` in the terminal.
+This repository includes a portable, workspace-root `.mcp.json` configuration for GitHub Copilot in VS Code. It uses the shared `mcpServers` format with an explicit `stdio` transport, so it is suitable for the Copilot agent host. When VS Code offers to start the workspace Playwright server, review the command and approve it.
 
-The MCP server uses Node.js 20+ and downloads its browser on first use. It runs headless and with an isolated browser context: screenshots and browser interactions remain available, but your personal browser cookies are not reused.
+To verify the connection, open Copilot Chat in Agent mode and inspect the available tools, or use **MCP: List Servers** from the Command Palette in the VS Code MCP manager. In Copilot's newer agent runtime, confirm the server is available to the active Copilot session, not only listed in the editor-managed server panel.
+
+The Playwright MCP server uses Node.js 18+ and downloads its browser on first use. It runs headless and with an isolated browser context: screenshots and browser interactions remain available, but your personal browser cookies are not reused.
+
+### Claude Code is optional
+
+Claude Code itself is not included in Claude Free; Anthropic currently lists it under paid plans. You do not need Claude Code or a paid Claude subscription for this workflow. The same Playwright MCP server can be used by supported MCP clients, including VS Code with GitHub Copilot.
 
 ## Start local Sonora
 
