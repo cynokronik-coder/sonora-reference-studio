@@ -69,3 +69,9 @@ Reason: the empty state has nothing to search, and a duplicate header creation a
 Decision: hide the standalone Tour button below the `sm` breakpoint and expose `Start guided tour` as a More-menu item. Restore focus to the More trigger before opening the dialog.
 
 Reason: at 375px the desktop header controls overlapped and the More button intercepted the Tour button. The mobile menu provides a reachable, non-overlapping entry while preserving focus restoration.
+
+## 2026-11-30 — Preserve Sonora's visual identity during Clean-style review
+
+Decision: use the Clean skill's legibility, whitespace, token consistency, explicit-state, keyboard and reduced-motion criteria, but do not replace Sonora's palette, fonts, or component system with the upstream defaults.
+
+Reason: the Clean skill's example palette and typography are generic starting values. Sonora's active MASTER design system already establishes a cohesive dark audio-workstation identity. Only the Mastering preset metadata label with visibly undersized, low-contrast text was increased; broader token and typography audits remain in Batch B.
