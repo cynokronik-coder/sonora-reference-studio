@@ -168,3 +168,18 @@ Reason: Sonora is a React/TypeScript web application using Zustand; SwiftUI wrap
 Changes: replaced broad whole-store `useApp()` subscriptions with individual Zustand field selectors across 13 React files: App, Analysis, Dashboard, Export, Learn, Mastering, Presets, Projects, ReferenceMatch, Settings, Studio, Mixer and Rack. A follow-up refinement narrowed ReferenceMatch to `transport.loopEnabled`, `loopStart` and `loopEnd`, because it uses those values for its selected-section loop indicator but does not render transport position. TransportBar and timeline consumers retain playhead subscriptions they visibly require. No store action, state write or realtime audio callback was changed.
 
 Validation: CI `46518560479` PASS (43 files / 376 tests; TypeScript/Vite build, 111 modules); Chromium + WebKit browser smoke `46518560296` PASS; screenshot artifact `15426268785` uploaded. No React Profiler, before/after timing benchmark or Instruments trace was captured, so no quantified performance gain is claimed. No merge or deployment.
+
+
+## 2026-11-30 — Do not add a second backend through CloudBase AI Toolkit
+
+Decision: no CloudBase SDK, plugin, MCP server, account/environment binding, database, authentication provider, functions, storage, hosting or deployment integration is added to Sonora. Treat Resource 19 as a provider-compatibility review and a deliberate no-op for application code.
+
+Reason: the Toolkit is a Tencent CloudBase management integration whose MCP can query/change provider resources and deploy services. Sonora already has a working React/Vite application and an existing backend/deployment path; `package.json` contains no CloudBase SDK/MCP dependency, and the task did not request a backend migration. A parallel provider would create competing auth, database, credentials, operations and deployment surfaces without improving the audio product.
+
+UI guidance: CloudBase `ui-design` classifies surfaces as Persuade/Operate/Read. Sonora's public Landing is Persuade, while the actual workstation screens are Operate. Operate surfaces should stay predictable and stable. The skill also has default exclusions for violet and Inter, but explicitly permits a documented existing brand override; Sonora's `design-system/sonora/MASTER.md` is the authoritative approved brand and requires violet, Inter and JetBrains Mono. No re-theme or font change is warranted.
+
+Web guidance: follow existing React/Vite routing and state patterns, keep focused changes, do not add CloudBase SDK imports to the browser or a second framework, and validate user-visible work in a browser. Sonora already has a Chromium/WebKit Playwright workflow; CloudBase's separate `agent-browser` instructions were not invoked because that tool is not available here and no CloudBase-specific browser call exists.
+
+Safety guidance: if CloudBase were introduced in a future, explicitly approved task, apply its change-safety protocol, user confirmation before non-trivial provider/data/security changes, deployment gate before exposure, and runtime credential protection (never return `x-cloudbase-context`, full headers or environment). No such runtime currently exists, so its provider-specific lint rule is not claimed to have been applied.
+
+Validation: this was a documentation-only compatibility decision. No code, UI, backend, Supabase, Render, billing or production data changed. No provider credentials or external MCP/CLI commands were used. The Resource 18 application validation remains CI `46518560479` and Chromium/WebKit `46518560296`; the documentation commit is subject to the repository's normal CI/browser workflows. No merge or deployment.
