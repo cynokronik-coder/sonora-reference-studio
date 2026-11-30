@@ -90,3 +90,8 @@ The existing Master Roadmap remains the resource index, so no duplicate catalog 
 - Documentation commit will be validated by the existing Sonora CI and Playwright workflows; no app-specific browser change is expected.
 
 **Status: Resource 16 complete as a documentation-only method adaptation. No merge, Render change or deployment.**
+
+
+## Follow-up verification note
+
+The first post-template browser run on the documentation checkpoint exposed a Playwright race in the mobile Pricing screenshot path: the test navigated to `#plans` and attempted to resolve the first plan card before waiting for React to render the Pricing heading. Commit `f9a8499` adds the missing heading wait. A later reduced-motion check initially compared `transitionDuration` to the literal string `0s`; Chromium normalizes the app's intended `0.01ms` CSS duration as `1e-05s`. Commit `0c9b722` parses the computed duration numerically and asserts the documented ≤0.01ms threshold. These were test synchronization/serialization issues; the application and its pricing/reduced-motion behavior did not require a code change. The latest CI run `46515372824` passed 43 test files / 376 tests and the production build. The next combined Chromium/WebKit run is being retriggered on the updated documentation checkpoint.

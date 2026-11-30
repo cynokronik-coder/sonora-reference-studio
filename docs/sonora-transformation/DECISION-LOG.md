@@ -144,3 +144,16 @@ The useful transferable pattern is curated knowledge plus separately referenced 
 Security decision: all scraped/external material remains untrusted data. The upstream prompt-injection workflow is a detection prompt, not a security boundary or guarantee; no external content instructions are executed. Version/count discrepancies in the upstream repository are explicitly recorded and not treated as verified totals.
 
 Validation: docs-only change; no Sonora runtime or audio code changed. Resource 15 CI/Playwright remains the last application validation; the new documentation commit will trigger the repository's normal CI/browser workflows for consistency. No merge or deployment.
+
+
+## 2026-11-30 — Use Open 3D Skills for browser QA, not as a 3D redesign brief
+
+Decision: retain Sonora's existing restrained, audio-first interface. Do not add three.js, WebGL scenes, scroll films, transparent video, cursor-rig characters, exploded 3D diagrams, promotional reels or generated motion assets.
+
+Reason: the repo's visual techniques target 3D marketing pages and product reels. Sonora's primary experience is a music workstation with interactive audio tools; adding large canvases, video, GPU render loops or Python/OpenCV/FFmpeg processing would introduce weight and failure modes without improving editing, reference analysis or mastering. The `motion-assets` cost-planning discipline is retained as a future guardrail: any later requested image/video production must have an explicit asset list, prompt, model/cost estimate, style reference, reduced-motion/phone fallback and user approval before spending. No such assets are currently required.
+
+Applied `site-check`'s relevant browser principles to the existing Playwright workflow. Sonora already runs the same smoke in Chromium and WebKit and records console/page/network failures, key screen screenshots, route states and horizontal overflow at responsive widths. Added an explicit reduced-motion assertion that checks the preference is actually active and the Landing tagline transition is ≤0.01ms; this matches the app CSS's reduced-motion fallback. The mobile Pricing locator now waits for the heading after navigation before capturing its cards, preventing a WebKit race.
+
+The 3D-only metrics (draw calls, triangles, WebGL context, frame time on a real GPU, loop/seam scores) were not added because Sonora has no relevant three.js renderer or generated video. The upstream Python scripts and dependencies were not installed or run. The first browser assertion compared a serialized CSS duration string rather than its numeric value; Chromium returned `1e-05s` for the expected 0.01ms. Replaced with a unit-aware millisecond comparison at the same strict threshold.
+
+Validation checkpoint: CI `46515372824` PASS (43 test files / 376 tests; TypeScript/Vite build). Browser run `46515373132` remained in the browser-install step without returning a result; the documentation checkpoint triggers a fresh Chromium/WebKit run. No app, audio/DSP, billing, project data or Render changes; no merge/deployment.
