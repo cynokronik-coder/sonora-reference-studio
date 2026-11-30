@@ -62,6 +62,15 @@ async function checkNoHorizontalOverflow(page, width) {
   );
 }
 
+async function assertControlInsideViewport(page, locator, label, width) {
+  await locator.waitFor({ state: 'visible' });
+  const bounds = await locator.boundingBox();
+  assert.ok(bounds && bounds.width > 0 && bounds.height > 0,
+    `${label} should have a measurable visible target at ${width}px`);
+  assert.ok(bounds.x >= -1 && bounds.x + bounds.width <= width + 1,
+    `${label} is clipped horizontally at ${width}px: x=${bounds.x}, width=${bounds.width}`);
+}
+
 async function revealLandingTagline(page) {
   await page.locator('#difference h2').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
@@ -613,6 +622,74 @@ try {
     await checkNoHorizontalOverflow(page, 1440);
     await page.screenshot({ path: `${artifactDir}/${item.artifact}`, fullPage: true });
   }
+
+  // Review the core production workspaces at tablet and phone widths.
+  // Keep the existing desktop screenshots above; this matrix checks the screens
+  // that previously had desktop-only evidence and verifies their primary controls stay on-screen.
+  const responsiveWorkspaceAudit = [
+    {
+      route: 'studio',
+      heading: 'Sonora',
+      controls: [{ role: 'button', name: 'Add audio' }],
+      artifact: 'studio',
+    },
+    {
+      route: 'reference',
+      heading: 'Reference Match',
+      controls: [{ role: 'button', name: 'Upload reference' }],
+      artifact: 'reference-match',
+    },
+    {
+      route: 'mastering',
+      heading: 'Mastering',
+      controls: [
+        { role: 'button', name: 'Start mastering' },
+        { role: 'button', name: 'Export' },
+      ],
+      artifact: 'mastering',
+    },
+    {
+      route: 'export',
+      heading: 'Export',
+      controls: [{ role: 'combobox', name: 'Format' }],
+      artifact: 'export',
+    },
+  ];
+
+  for (const viewport of [
+    { width: 768, height: 1024, suffix: 'tablet-768' },
+    { width: 390, height: 844, suffix: 'mobile-390' },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    for (const item of responsiveWorkspaceAudit) {
+      await page.goto(`${baseUrl}#${item.route}`, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('heading', { name: item.heading, exact: true, level: 1 })
+        .waitFor({ state: 'visible' });
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        const main = document.querySelector('main');
+        if (main) main.scrollTop = 0;
+      });
+      await checkNoHorizontalOverflow(page, viewport.width);
+
+      for (const control of item.controls) {
+        const locator = page.getByRole(control.role, { name: control.name, exact: true });
+        await assertControlInsideViewport(
+          page,
+          locator,
+          `${item.route} primary control "${control.name}"`,
+          viewport.width,
+        );
+      }
+
+      await page.screenshot({
+        path: `${artifactDir}/${item.artifact}-${viewport.suffix}.png`,
+        fullPage: true,
+      });
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
 
   // Exercise pointer:coarse sizing at a tablet-width viewport. This catches
   // breakpoint-only sizing that accidentally shrinks controls on touch tablets.
