@@ -96,3 +96,12 @@ Decision: replace the Dashboard's promotional hero and decorative spectrum with 
 Reason: the Dashboard is an authenticated production workspace rather than the public landing page. Artists should see the real import/create actions and workflow earlier; the static spectrum was not a project measurement and added no task value. Retain the Sonora dark/violet identity, existing Inter/JetBrains Mono typography, typed icons and reusable components.
 
 Validation: GitHub CI `46483953072` PASS (43 files / 376 tests; TypeScript and Vite build); Playwright browser smoke `46483952929` PASS; screenshots at 1440×1000, 768×1024 and 390×844 inspected (artifact `15409666105`). This remains a CI-rendered browser review, not live Render QA; no independent visual-review agent was available.
+
+
+## 2026-11-30 — Polish existing Sonora screens with Hallmark without changing the product system
+
+Decision: apply Hallmark's app-screen and existing-page polish guidance to Landing, Dashboard and Projects, but retain Sonora's locked dark/violet design system, typography, routes, copy claims and audio behavior.
+
+Reason: the product already has a coherent visual direction. The useful Hallmark changes are the universal clarity/accessibility rules: remove redundant tracked-cap eyebrows, decorative arrows and fake step numbering; use readable sentence-case labels; make progress programmatically understandable; explain disabled prerequisites; and ensure an empty search offers the action that actually recovers from it. Avoid importing a new theme or a second set of tokens.
+
+Validation: CI `46487561102` PASS (43 test files / 376 tests; TypeScript and Vite build); Playwright `46487561052` PASS; screenshots at Dashboard desktop/tablet/mobile and Landing desktop inspected (artifact `15409349468`). Hallmark's standalone `sloplint.mjs --render` was not run because its render adapter needs `puppeteer-core`; the existing Playwright/Chromium browser workflow was used instead. Live Render validation remains outstanding.
