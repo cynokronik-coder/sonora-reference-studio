@@ -159,12 +159,12 @@ The 3D-only metrics (draw calls, triangles, WebGL context, frame time on a real 
 Validation: CI `46517010905` PASS (43 test files / 376 tests; TypeScript/Vite build); Chromium + WebKit browser run `46517010908` PASS; screenshots artifact `15424283541` inspected. The earlier WebKit failure was caused by the page's main scroll position remaining at the desktop card capture offset after viewport resize; reset `main.scrollTop` before the mobile Pricing heading wait, and both engines passed. No app, audio/DSP, billing, project data or Render changes; no merge/deployment.
 
 
-## 2026-11-30 — Apply SwiftUI skill's state-locality principle to React/Zustand only
+## 2026-11-30 — Apply SwiftUI state-locality principles through Zustand selectors
 
-Decision: do not import SwiftUI/iOS code, Xcode tools, the Apple API maintenance skill or Instruments scripts into Sonora. Transfer only the platform-independent principle that frequently changing state should invalidate only the components that actually consume it.
+Decision: do not add SwiftUI, Combine, `@Observable`, native Apple frameworks or the bundled Xcode/Instruments trace toolchain. Apply only the platform-independent principle of narrow state dependencies.
 
-Evidence: `src/state/store.ts` updates `transport.position` from the realtime host during playback by replacing `transport` with a new object. `src/screens/ReferenceMatch.tsx` selected that complete object, but only read `loopEnabled`, `loopStart` and `loopEnd`. Replaced the whole-object selector with three primitive Zustand selectors. The component now subscribes to the values it needs rather than to playhead position changes it does not use.
+Reason: Sonora is a React/TypeScript web application using Zustand; SwiftUI wrappers and Instruments are native Apple tooling. The useful shared principle is that high-frequency state updates should reach only the rendered components that actually consume that state.
 
-No change was made to audio transport callbacks, project data, loop values, DSP, AudioWorklet, playback timing, screens, layout or parameters. No broad store or screen refactor was performed. No Instruments trace or React Profiler measurement was made; this is a source-backed reduction in the subscription scope, not a claim of measured speedup. The Sosumi MCP required by the upstream API-update skill was not available, so no Apple API deprecation scan is claimed.
+Changes: replaced broad whole-store `useApp()` subscriptions with individual Zustand field selectors across 13 React files: App, Analysis, Dashboard, Export, Learn, Mastering, Presets, Projects, ReferenceMatch, Settings, Studio, Mixer and Rack. A follow-up refinement narrowed ReferenceMatch to `transport.loopEnabled`, `loopStart` and `loopEnd`, because it uses those values for its selected-section loop indicator but does not render transport position. TransportBar and timeline consumers retain playhead subscriptions they visibly require. No store action, state write or realtime audio callback was changed.
 
-Validation: CI `46518560479` PASS (43 test files / 376 tests; TypeScript/Vite build); Chromium + WebKit `46518560296` PASS. No merge or deployment.
+Validation: CI `46518560479` PASS (43 files / 376 tests; TypeScript/Vite build, 111 modules); Chromium + WebKit browser smoke `46518560296` PASS; screenshot artifact `15426268785` uploaded. No React Profiler, before/after timing benchmark or Instruments trace was captured, so no quantified performance gain is claimed. No merge or deployment.
