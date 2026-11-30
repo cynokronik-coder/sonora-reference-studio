@@ -42,8 +42,10 @@ Commits:
 - Scope: on target; exactly two files changed, no dependency, config, route, state or audio changes.
 - Sibling sweep: both shared map renderers (`PRIMARY_LINKS` and `SECONDARY_LINKS`) receive the same conditional explanation. All entries in those maps inherit the correction.
 - Diff readback: the fetched GitHub diffs match the stated repair contract. No obvious unrelated change or generated file.
-- No local `git status`, `npm test`, `npm run build`, or Playwright command could be run from this GitHub-only session.
-- GitHub commit status endpoint currently returns no check runs/statuses for these commits; this is not evidence of success or failure.
-- The post-fix Dashboard screenshot has not yet been captured/inspected. The browser-smoke assertions are committed but unexecuted in this session.
+- No local shell session was available, so the checks were verified from GitHub Actions rather than by running npm commands locally.
+- Sonora CI passed on current branch head `56e96176dcba7bbfbe1cd0d3f5acf6bab952c30d` (run `46478404703`). The quality job completed dependency installation, API syntax validation, `npm test` (43 test files / 376 tests passed), and `npm run build` (TypeScript plus Vite production build).
+- Browser smoke passed on the same branch head (run `46478404589`). The actual log says `Sonora browser smoke checks passed`; the script at that commit contains assertions for the disabled Studio primary-navigation link and Preset Library More-menu link, checking both the title and accessible name.
+- Downloaded artifact `15406538143` and inspected `artifacts/browser/dashboard-desktop.png` (1440×1000) in the no-project state. The visual capture is coherent; the non-visual prerequisite details are verified by the passing Playwright assertions.
+- Several older browser-smoke runs in the rapid push sequence were cancelled by the workflow's configured `concurrency.cancel-in-progress: true`. These were superseded runs, not test failures. The final branch-head run completed successfully. Non-blocking Node/punycode deprecation warnings appeared in the logs; they did not fail either job.
 
-**Status: targeted UI fix implemented and regression assertions added; CI, build, Playwright and post-fix screenshot validation pending. Resource 11 remains open until those gates pass.**
+**Status: Resource 11 complete. The targeted navigation fix, regression assertions, CI/unit tests, TypeScript/Vite build, Playwright browser smoke and post-fix Dashboard screenshot review are complete on the current transformation branch. No merge or deployment was performed.**
