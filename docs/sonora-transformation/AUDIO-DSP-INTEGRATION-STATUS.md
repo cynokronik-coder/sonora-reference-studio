@@ -81,3 +81,27 @@ The transformation progress log reports a later repository-wide CI run on 2026-1
 ## Conclusion
 
 The processor upgrades are not waiting to be re-integrated: PRs #70–#78 are merged into the current main baseline. The outstanding work is chiefly real-world audio/listening verification and selective review of any genuinely unique local changes—not another wholesale DSP merge.
+
+
+## Additional focused effect commits
+
+These effect changes are also present in the current baseline and are documented in `PROCESSORS.md`. They are separate focused commits, so they should not be overlooked when reviewing the audio history.
+
+### Delay
+
+- [`925c6bc`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/925c6bcb00cbc35e2bc92fb4826270456eb8cd04) upgrades the stereo tempo delay: Stereo, Ping-pong, Slapback and Multi-tap modes; note-value sync against project BPM; up to 3 seconds base delay and 9 seconds of preallocated ring-buffer capacity for three taps; fractional interpolation; feedback below unity; independent L/R damping and feedback-filter state; and 20 ms smoothing for timing, feedback, width, mix and output.
+- [`44e9f83`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/44e9f8309da2e9812d7d90dedcb22a142f58becf) adds impulse-based tests for timing, tempo sync, modes, taps, feedback and stability.
+- [`af3b5ee`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/af3b5ee48e4d6ed80fd4a23ecc30943c6876dd4a) tightens the BPM timing assertion and checks the maximum third-tap boundary.
+
+### Reverb
+
+- [`cfa7c34`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/cfa7c34cd6af82560d617adccd966834a28da166) upgrades the Freeverb-derived stereo network: eight parallel damped combs and four serial allpass diffusers per channel; feedback coefficients derived from the requested RT60; independent stereo histories; fractional pre-delay covering 0–250 ms; and smoothed decay, damping, diffusion, pre-delay, wet mix, width, output and tone controls.
+- [`e742a8d`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/e742a8d211f9d80e94892d820a0ae06532b3770c) ensures Room/Hall/Plate/Spring styles change damping, diffusion and suggested pre-delay without secretly changing the displayed RT60 target.
+- [`9254196`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/92541965dc14cf16fdeaf603bd84cd459f58570a) applies the initial parameter snapshot immediately before the first processed block, while later changes use ramps; this avoids losing an initial impulse while a pre-delay read position is gliding.
+- [`efce3c3`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/efce3c3a7e088ad1bd4c1bd251624aedf44a4344) adds RT60, pre-delay, width and preset regression coverage.
+
+### Stereo imaging
+
+- [`a6992c2`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/a6992c2f852412385561c2e829b5d7f1e9feaabc) upgrades frequency-dependent M/S width after LR4 low/mid/high splitting, low-band mono-maker, prepared split buffers, independent controls and smoothed gains.
+- [`3fa3d5d`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/3fa3d5de82586b102f137b7ffea90cb10e0f0956) smooths mono-maker amount and Haas delay transitions and restores crossover state on reset.
+- [`1843535`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/1843535586ec4207603d684c4c728d33d57e681c) adds tests for mono-maker, Haas, width and presets; [`47e34ab`](https://github.com/cynokronik-coder/sonora-reference-studio/commit/47e34ab36e6e76c359adcdd74c9bf27fad41d7c6) strengthens measurements against stereo crossover and Haas reference paths.
