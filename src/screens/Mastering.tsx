@@ -169,7 +169,7 @@ export default function Mastering() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-xs font-semibold text-ink-100">{preset.name}</span>
                         <span className="mt-0.5 block text-2xs text-ink-400">{preset.description}</span>
-                        <span className="mt-1 block text-[9px] text-ink-600">{preset.processors.length} processors · editable chain</span>
+                        <span className="mt-1 block text-[11px] text-ink-400">{preset.processors.length} processors · editable chain</span>
                       </span>
                       <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border ${active ? 'border-[#A77AFF] bg-[#8957FF]' : 'border-ink-500'}`}>
                         {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
