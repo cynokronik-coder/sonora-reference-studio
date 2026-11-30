@@ -199,6 +199,17 @@ try {
     scrollWidth: element.scrollWidth,
     clientWidth: element.clientWidth,
   }));
+  const dashboardTitle = page.getByRole('heading', { name: 'Your studio', exact: true });
+  const dashboardWorkflowHeading = page.getByRole('heading', { name: 'From first upload to final export', exact: true });
+  await dashboardTitle.waitFor({ state: 'visible' });
+  assert.equal(await page.getByText('Spectral signature', { exact: true }).count(), 0,
+    'The in-app Dashboard should not show a decorative spectrum that is not tied to the open project');
+  const dashboardImportBounds = await page.getByRole('button', { name: 'Import your song', exact: true }).boundingBox();
+  const dashboardWorkflowBounds = await dashboardWorkflowHeading.boundingBox();
+  assert.ok(dashboardImportBounds && dashboardImportBounds.height >= 44,
+    'The primary Dashboard import action should remain a comfortable touch target');
+  assert.ok(dashboardWorkflowBounds && dashboardWorkflowBounds.y < 680,
+    'The first workflow content should appear in the initial desktop viewport');
   await page.screenshot({ path: `${artifactDir}/dashboard-desktop.png`, fullPage: true });
   console.log('Primary navigation geometry:', JSON.stringify({
     viewport: await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight })),
@@ -239,6 +250,27 @@ try {
   await page.keyboard.press('Escape');
   await moreMenu.waitFor({ state: 'detached' });
   assert.equal(await moreButton.evaluate((element) => element === document.activeElement), true, 'Escape should restore focus to the More trigger');
+
+  // Capture the app Dashboard at product-relevant responsive widths, not just the landing page.
+  for (const breakpoint of [
+    { width: 768, height: 1024, suffix: 'tablet-768' },
+    { width: 390, height: 844, suffix: 'mobile-390' },
+  ]) {
+    await page.setViewportSize({ width: breakpoint.width, height: breakpoint.height });
+    await page.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
+    await dashboardTitle.waitFor({ state: 'visible' });
+    await dashboardWorkflowHeading.waitFor({ state: 'visible' });
+    await checkNoHorizontalOverflow(page, breakpoint.width);
+    const importBounds = await page.getByRole('button', { name: 'Import your song', exact: true }).boundingBox();
+    assert.ok(importBounds && importBounds.x >= 0 &&
+      importBounds.x + importBounds.width <= breakpoint.width + 1 &&
+      importBounds.height >= 44,
+      `Dashboard import action should fit and remain tappable at ${breakpoint.width}px`);
+    await page.screenshot({
+      path: `${artifactDir}/dashboard-${breakpoint.suffix}.png`,
+      fullPage: true,
+    });
+  }
 
   for (const width of [768, 1024, 1280, 1440]) {
     const height = width === 768 ? 1024 : width === 1280 ? 800 : 1000;

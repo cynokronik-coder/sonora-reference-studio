@@ -1,5 +1,5 @@
 import { useApp } from '../state/store';
-import { AUDIO_ACCEPT, Badge, Button, EmptyState, HelpTip, InfoRow, Panel, useFilePicker } from '../ui/Primitives';
+import { AUDIO_ACCEPT, Badge, Button, EmptyState, HelpTip, Panel, useFilePicker } from '../ui/Primitives';
 import { formatTime } from '../audio/dsp/util';
 import { Icon, type SonoraIconName } from '../ui/Icon';
 
@@ -35,9 +35,9 @@ const FLOW = [
 ];
 
 const FEATURES = [
-  { icon: 'headphones' as SonoraIconName, title: 'Mix', subtitle: 'Shape tracks, stems and buses', screen: 'studio' as const, accent: 'from-cyan-400/20' },
-  { icon: 'audio-lines' as SonoraIconName, title: 'Reference match', subtitle: 'Learn the tonal character of a release', screen: 'reference' as const, accent: 'from-lime-300/20' },
-  { icon: 'equalizer' as SonoraIconName, title: 'Master', subtitle: 'Control dynamics, loudness and peaks', screen: 'mastering' as const, accent: 'from-violet-400/20' },
+  { icon: 'headphones' as SonoraIconName, title: 'Mix', subtitle: 'Shape tracks, stems and buses', screen: 'studio' as const },
+  { icon: 'audio-lines' as SonoraIconName, title: 'Reference match', subtitle: 'Learn the tonal character of a release', screen: 'reference' as const },
+  { icon: 'equalizer' as SonoraIconName, title: 'Master', subtitle: 'Control dynamics, loudness and peaks', screen: 'mastering' as const },
 ];
 
 function MiniSpectrum() {
@@ -68,7 +68,6 @@ export default function Dashboard() {
   const {
     projects,
     project,
-    assets,
     exports,
     createProject,
     openProject,
@@ -92,53 +91,20 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-7 lg:p-8">
-      <section className="relative isolate overflow-hidden rounded-2xl border border-ink-700 bg-[#11161b] shadow-panel">
-        <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 right-1/3 h-72 w-72 rounded-full bg-signal-violet/10 blur-3xl" />
-        <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="accent">AI-assisted audio production</Badge>
-              <span className="font-mono text-[9px] uppercase tracking-[.18em] text-ink-500">Built for independent artists</span>
-            </div>
-            <h1 className="mt-4 max-w-2xl text-3xl font-semibold leading-[1.08] tracking-[-.04em] text-white sm:text-4xl">
-              Make your music sound
-              <span className="block bg-gradient-to-r from-accent via-[#d8f5a1] to-signal-cyan bg-clip-text text-transparent">release-ready.</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-ink-300">
-              Mix, compare against professional references and master your songs in one creative workspace.
-              Start with smart suggestions, then shape every detail yourself.
-            </p>
-            <div data-tour="dashboard-import" className="mt-5 flex flex-wrap gap-2">
-              <Button variant="primary" onClick={importTarget}><Icon name="upload" size={15} /> Import your song</Button>
-              <Button onClick={() => void createProject()}>Create blank project</Button>
-              {project && <Button variant="ghost" onClick={() => go('studio')}>Continue session →</Button>}
-            </div>
-            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-2xs text-ink-500">
-              <span>✓ Original audio stays untouched</span>
-              <span>✓ Every AI suggestion is editable</span>
-              <span>✓ Offline high-quality rendering</span>
-            </div>
-          </div>
-          <div className="relative">
-            <MiniSpectrum />
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              <div className="rounded-lg border border-white/10 bg-white/[.035] p-2">
-                <span className="block font-mono text-[9px] uppercase tracking-wider text-ink-500">Analyze</span>
-                <span className="mt-1 block text-xs font-medium text-ink-100">Measure</span>
-              </div>
-              <div className="rounded-lg border border-white/10 bg-white/[.035] p-2">
-                <span className="block font-mono text-[9px] uppercase tracking-wider text-ink-500">Compare</span>
-                <span className="mt-1 block text-xs font-medium text-ink-100">Reference</span>
-              </div>
-              <div className="rounded-lg border border-white/10 bg-white/[.035] p-2">
-                <span className="block font-mono text-[9px] uppercase tracking-wider text-ink-500">Create</span>
-                <span className="mt-1 block text-xs font-medium text-ink-100">Your sound</span>
-              </div>
-            </div>
-          </div>
+      <header className="flex flex-col gap-3 border-b border-ink-700/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="section-label">Workspace</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-.025em] text-ink-100">Your studio</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-300">
+            Pick up a project or start with a mix. Your original audio stays untouched.
+          </p>
         </div>
-      </section>
+        <div data-tour="dashboard-import" className="flex flex-wrap gap-2">
+          <Button variant="primary" onClick={importTarget}><Icon name="upload" size={15} /> Import your song</Button>
+          <Button onClick={() => void createProject()}>Create blank project</Button>
+          {project && <Button variant="ghost" onClick={() => go('studio')}>Continue session →</Button>}
+        </div>
+      </header>
 
       {project && (
         <section className="grid gap-3 md:grid-cols-4">
@@ -169,8 +135,8 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="section-label">Your workflow</div>
-            <h2 className="mt-1 text-lg font-medium tracking-tight text-ink-100">A professional result, one clear step at a time.</h2>
-            <p className="mt-1 text-xs text-ink-500">You can start simple and open advanced controls whenever you need them.</p>
+            <h2 className="mt-1 text-lg font-medium tracking-tight text-ink-100">From first upload to final export</h2>
+            <p className="mt-1 text-[13px] leading-5 text-ink-400">Follow the steps in order, or open a workspace whenever you’re ready.</p>
           </div>
           <div className="flex items-center gap-2">
             <Badge>{completed}/4 steps started</Badge>
@@ -196,7 +162,7 @@ export default function Dashboard() {
                   {done ? <Badge tone="accent">Ready</Badge> : <span className="text-2xs text-ink-600">NEXT STEP</span>}
                 </div>
                 <h3 className="mt-4 text-sm font-semibold text-ink-100">{step.title}</h3>
-                <p className="mt-2 min-h-[54px] text-xs leading-5 text-ink-400">{step.text}</p>
+                <p className="mt-2 min-h-[54px] text-[13px] leading-5 text-ink-300">{step.text}</p>
                 <div className="mt-4 flex items-center justify-between">
                   <Button size="sm" variant={done ? 'ghost' : 'secondary'} onClick={action}>{step.action} →</Button>
                   {index === 2 && <HelpTip title="What does the match do?">Sonora compares measured frequency balance, loudness, dynamics and stereo behaviour, then proposes real processors you can edit or remove.</HelpTip>}
@@ -225,11 +191,11 @@ export default function Dashboard() {
                 type="button"
                 disabled={!project}
                 onClick={() => go(feature.screen)}
-                className={`group rounded-xl border border-ink-700 bg-gradient-to-br ${feature.accent} to-ink-900 p-4 text-left transition-[background-color,border-color,transform] hover:-translate-y-0.5 hover:border-ink-500 disabled:cursor-not-allowed disabled:opacity-50`}
+                className="group rounded-xl border border-ink-700 bg-ink-900/80 p-4 text-left transition-[background-color,border-color] hover:border-ink-500 hover:bg-ink-800/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/20 text-accent"><Icon name={feature.icon} size={18} /></span>
                 <span className="mt-4 block text-sm font-semibold text-ink-100">{feature.title}</span>
-                <span className="mt-1 block text-2xs leading-relaxed text-ink-500">{feature.subtitle}</span>
+                <span className="mt-1 block text-xs leading-5 text-ink-400">{feature.subtitle}</span>
                 <span className="mt-4 block text-2xs text-ink-300 group-hover:text-accent">{project ? 'Open workspace ↗' : 'Create a project first'}</span>
               </button>
             ))}
