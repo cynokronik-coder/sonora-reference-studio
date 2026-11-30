@@ -40,30 +40,6 @@ const FEATURES = [
   { icon: 'equalizer' as SonoraIconName, title: 'Master', subtitle: 'Control dynamics, loudness and peaks', screen: 'mastering' as const },
 ];
 
-function MiniSpectrum() {
-  const heights = [12, 18, 14, 25, 20, 31, 18, 27, 39, 23, 34, 47, 29, 40, 54, 35, 48, 62, 43, 55, 71, 49, 60, 78, 55, 68, 84, 60, 73, 91, 67, 79, 63, 86, 58, 74, 50, 65, 46, 58, 39, 52, 34, 44, 30, 38, 24, 32, 20, 27, 16, 22, 12];
-  return (
-    <div className="relative flex h-40 items-end justify-center gap-1 overflow-hidden rounded-xl border border-white/10 bg-black/20 px-4 pb-4 pt-8">
-      <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px)', backgroundSize: '100% 25%, 9% 100%' }} />
-      <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-        <span className="font-mono text-[9px] uppercase tracking-[.2em] text-white/45">Spectral signature</span>
-        <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[9px] text-accent">SPECTRUM PREVIEW</span>
-      </div>
-      {heights.map((height, index) => (
-        <span
-          key={index}
-          className="relative z-10 min-w-0 flex-1 rounded-t-sm"
-          style={{
-            height: `${height}%`,
-            background: index > 33 ? 'linear-gradient(180deg, #a78bfa, rgba(167,139,250,.18))' : 'linear-gradient(180deg, #c8f169, rgba(200,241,105,.15))',
-            opacity: 0.42 + (height / 180),
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const {
     projects,

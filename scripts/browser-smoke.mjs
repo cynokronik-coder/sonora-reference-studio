@@ -251,7 +251,10 @@ try {
   await moreMenu.waitFor({ state: 'detached' });
   assert.equal(await moreButton.evaluate((element) => element === document.activeElement), true, 'Escape should restore focus to the More trigger');
 
-  // Capture the app Dashboard at product-relevant responsive widths, not just the landing page.
+  // Clear the focus retained by the preceding keyboard test so screenshots show the resting state.
+  await moreButton.evaluate((element) => element.blur());
+
+  // Capture the full app Dashboard at product-relevant responsive widths, not just the landing page.
   for (const breakpoint of [
     { width: 768, height: 1024, suffix: 'tablet-768' },
     { width: 390, height: 844, suffix: 'mobile-390' },
