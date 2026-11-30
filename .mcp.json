@@ -7,7 +7,9 @@
         "-y",
         "@playwright/mcp@latest",
         "--headless",
-        "--isolated"
+        "--isolated",
+        "--caps=vision",
+        "--viewport-size=1440x1000"
       ],
       "tools": ["*"]
     }
