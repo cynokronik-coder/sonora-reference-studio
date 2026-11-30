@@ -105,3 +105,16 @@ Decision: apply Hallmark's app-screen and existing-page polish guidance to Landi
 Reason: the product already has a coherent visual direction. The useful Hallmark changes are the universal clarity/accessibility rules: remove redundant tracked-cap eyebrows, decorative arrows and fake step numbering; use readable sentence-case labels; make progress programmatically understandable; explain disabled prerequisites; and ensure an empty search offers the action that actually recovers from it. Avoid importing a new theme or a second set of tokens.
 
 Validation: CI `46487561102` PASS (43 test files / 376 tests; TypeScript and Vite build); Playwright `46487561052` PASS; screenshots at Dashboard desktop/tablet/mobile and Landing desktop inspected (artifact `15409349468`). Hallmark's standalone `sloplint.mjs --render` was not run because its render adapter needs `puppeteer-core`; the existing Playwright/Chromium browser workflow was used instead. Live Render validation remains outstanding.
+
+
+## 2026-11-30 — Apply Unslop as a light polish, not a new theme
+
+Decision: classify Sonora's visible issues as light slop and correct the repeated signs in shared components and key screens. Keep the existing Sonora violet palette, typography, shell, content, routes and workflow behavior.
+
+Direction: a precise, musical, measured control room — graphite/ink surfaces, one restrained Sonora violet signal, and real audio curves/measurements as the signature. The important moments remain actual audio visualization and measured/selected states; no generated decorative imagery or new story video.
+
+Changes: solid deep-violet primary buttons; no decorative colored glow on shared button/logo/active navigation/tab/mastering states; neutral shell and panel hairlines; removed body radial ambient washes and Landing's background grid/preview glow; simplified the illustrative preview and brought its annotations up to 11px; sentence-case section/status labels; transform-based progress fill rather than width animation. Retained actual analysis readiness ring, waveforms, signal-specific colours, chart information and the preview's explicit disclosure that it is illustrative, not live session data.
+
+Source attribution: Unslop by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, CC BY 4.0. The source's audit principles were adapted; no upstream code, examples, images, fonts or story assets were copied.
+
+Validation: CI `46490965003` PASS (43 test files / 376 tests; TypeScript and Vite build, 111 modules); Playwright `46490964876` PASS; screenshot artifact `15411857646` inspected at desktop and mobile sizes. Live Render validation remains outstanding; no merge or deployment.

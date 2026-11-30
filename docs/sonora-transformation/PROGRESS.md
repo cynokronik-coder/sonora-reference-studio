@@ -8,11 +8,11 @@ Last updated: 2026-11-30
 - [ ] Phase 1: live application baseline and browser access. **Partially advanced:** the project-local Playwright CI runner now starts Sonora, checks real interactions, and captures screenshots. Feature-scoped browser validation is working; no connected interactive browser tab or branch-specific Render preview is available in this chat.
 - [x] Phase 2: all 19 recursive GitHub repository trees enumerated; file/skill/command/script counts recorded; Sonora-relevant resources inspected.
 - [x] Phase 3: implementation sequence, dependencies, and validation gates documented.
-- [ ] Phase 4: sequential implementation. **In progress:** implemented and tested first-project flow, responsive landing navigation, shared touch targets, Studio/workspace navigation, Dashboard hierarchy and accessible progress, and Projects empty-search recovery. Continue the screen audits in resource order.
+- [ ] Phase 4: sequential implementation. **In progress:** implemented and tested first-project flow, responsive landing navigation, shared touch targets, Studio/workspace navigation, Dashboard hierarchy/progress, Projects empty-search recovery, and a focused Unslop visual pass across shared controls, navigation, Landing, Studio, Reference Match and Mastering. Continue the remaining repository resources in order.
 
-Latest branch-head validation (2026-11-30, commit `64236bca48d2d9e48a6c0d6c06774e2c78aa13c2`): Sonora CI PASS (run `46487561102`; `npm test`: 43 files / 376 tests passed; TypeScript + Vite production build passed, 111 modules transformed). Browser smoke PASS (run `46487561052`), including Landing label checks, Dashboard progressbar semantics, responsive overflow/touch targets, and Projects clear-search recovery. Screenshot artifact `15409349468` was downloaded and inspected: Landing desktop; Dashboard desktop/tablet/mobile; Projects desktop. Resource 11 evidence remains in artifact `15406538143`.
-- [ ] Phase 5: final design polish. **Partially advanced:** Projects onboarding at 375/768/1280px; Landing responsive captures at 1440/1280/768/390/360px; Dashboard at 1440/768/390px. Landing, Dashboard and Projects now have Hallmark hierarchy/legibility/state refinements. Studio, Reference Match, Mastering/Export deeper responsive reviews and live-Render review remain outstanding.
-- [ ] Phase 6: full browser QA and regression. **Partially advanced:** feature-scoped Playwright checks pass on branch head `64236bc`; Landing, Dashboard and Projects evidence has been inspected. Full product/Render-preview QA still requires a branch-specific preview or connected interactive browser access.
+Latest branch-head validation (2026-11-30, commit `6950cb90c7829eacc91d15e3936d50d557ebd133`): Sonora CI PASS (run `46490965003`; `npm test`: 43 files / 376 tests passed; TypeScript + Vite production build passed, 111 modules transformed in 2.62s). Browser smoke PASS (run `46490964876`), including the solid primary-button/no-glow checks, preview-disclosure readability, responsive overflow/touch targets and full product screen smoke. Screenshot artifact `15411857646` was downloaded and inspected: Landing desktop/mobile/tablet, Dashboard desktop/tablet/mobile, Studio, Reference Match, Mastering, Export, Analysis, Settings and Projects. Resource 11 evidence remains in artifact `15406538143`.
+- [ ] Phase 5: final design polish. **Partially advanced:** Projects onboarding at 375/768/1280px; Landing at 1440/1280/768/390/360px; Dashboard at 1440/768/390px; Studio, Reference Match, Mastering, Export, Analysis and Settings inspected at desktop size. Resource 14 also reduced repeated glow/gradient styling and improved compact labels. Deeper responsive reviews of Studio/Reference/Mastering/Export and live-Render review remain outstanding.
+- [ ] Phase 6: full browser QA and regression. **Partially advanced:** feature-scoped Playwright checks pass on branch head `6950cb9`; the existing Chromium smoke covers the product routes and responsive breakpoints, with screenshots inspected from artifact `15411857646`. Full live Render/connected-interactive-browser QA remains outstanding.
 - [ ] Phase 7: final report. Not ready.
 
 ## Current branch
@@ -44,6 +44,8 @@ Latest known transformation commits:
 - `e057b1eb3347a521bcfa43ec9bedcc94c72c5f37` — explain the project prerequisite on disabled workspace navigation.
 - `53131bd8e09ef5656d35ecbedd2455296cd65075` — assert the primary and More-menu prerequisite labels in browser smoke.
 - `56e96176dcba7bbfbe1cd0d3f5acf6bab952c30d` — Resource 11 validation checkpoint; current branch-head CI and browser smoke passed.
+- `5015de35aa62940af2cc05b347d48ca2239b5ebb` — apply Unslop-guided visual refinement to shared controls, navigation, Landing, Studio, Reference Match and Mastering.
+- `6950cb90c7829eacc91d15e3936d50d557ebd133` — adjust final Landing preview label size; final CI and Playwright passes.
 
 ## Implemented and validated
 
@@ -87,7 +89,8 @@ CI:
 2. Resource 11 validation is complete on commit `56e96176`; evidence and screenshots are recorded in `.design/waza/RESOURCE-REVIEW.md`.
 3. Resource 12 `oil-oil/oil-ui` is complete; review `.design/oil-ui/RESOURCE-REVIEW.md`, artifact `15409666105`.
 4. Resource 13 `Nutlope/hallmark` applied on `64236bc`: CI `46487561102` and Playwright `46487561052` passed; 43 files / 376 tests; responsive screenshots self-reviewed. Review: `.design/hallmark/RESOURCE-REVIEW.md`; artifact `15409349468`. Hallmark’s own `sloplint.mjs` was not run because its render adapter requires `puppeteer-core`; the existing Playwright/Chromium runner was used instead, with this deviation recorded.
-5. Continue sequentially with Resource 14: `heydamir/unslop`. Preserve live Render QA as an outstanding limitation; do not merge or deploy.
+5. Resource 14 `heydamir/unslop` is complete on `6950cb9`: CI `46490965003` PASS (43 files / 376 tests; TypeScript/Vite build), Playwright `46490964876` PASS; screenshot artifact `15411857646` inspected. Review `.design/unslop/RESOURCE-REVIEW.md`. Upstream material is CC BY 4.0; attribution recorded.
+6. Continue sequentially with Resource 15: `minhnv0807/ai-business-skills`. Preserve live Render QA as an outstanding limitation; do not merge or deploy.
 
 
 ## Work performed in this session
@@ -118,3 +121,15 @@ CI:
 - First Playwright attempt caught an ambiguous test selector (`Untitled project` appeared in both the shell and project list); the app behavior was correct. The selector was scoped to `main`, and the final full browser smoke passed.
 - Final validation: CI `46487561102` PASS (43 test files / 376 tests and TypeScript/Vite build); browser smoke `46487561052` PASS; screenshot artifact `15409349468` inspected (Landing desktop; Dashboard 1440/768/390; Projects desktop).
 - Limitation: the Hallmark-specific `sloplint.mjs --render` adapter was not invoked because its render tier expects `puppeteer-core`, which is not part of Sonora’s dependencies. The existing Playwright/Chromium workflow supplied real browser rendering and regression evidence instead. No connected interactive browser or Render preview was available; no merge or deployment.
+
+
+## Resource 14 — Unslop anti-slop refinement
+
+- Source: [Unslop by Damir Sokolovsky (@heydamir)](https://github.com/heydamir/unslop), licensed CC BY 4.0. Read `SKILL.md`, `references/tokens.md`, `references/visuals.md`, `references/effects.md`, `references/signs.md`, `references/rtl.md` and `references/refs.md`. No upstream code, reference images, fonts or story assets were copied; the audit method and principles were adapted with attribution in `.design/unslop/RESOURCE-REVIEW.md`.
+- Classified the observed issues as **light slop**: repeated purple gradients/glows on controls and chrome, ambient radial washes, tiny all-caps technical labels, and a width-animated progress fill. Kept Sonora's existing violet palette, Inter/JetBrains Mono families, dark workstation shell, routes, screen order, content and product functionality.
+- Replaced shared primary-button gradients with a solid deep violet surface that maintains white-text contrast; removed colored shadows/glows from active icons, tabs, navigation, logo tiles, account controls and active mastering styles. Kept meaningful active-state fills, status colours, readiness ring, audio waveforms and signal distinctions.
+- Removed non-informative ambient radial washes and landing grid overlay; simplified the landing preview; changed its single series to one accent; retained its explicit illustrative/non-live-data disclosure and raised preview annotations to at least 11px.
+- Converted shared section labels and Reference Match/Mastering status labels to sentence case and more readable sizes. Changed the shared ProgressBar from width animation to transform scaling.
+- Final code commits: `5015de3` and `6950cb9` (the latter fixes the final 10px preview caption caught by Playwright).
+- Final validation: CI `46490965003` PASS (43 test files / 376 tests; TS/Vite build, 111 modules); Playwright `46490964876` PASS; screenshots artifact `15411857646` downloaded and self-reviewed (Landing desktop/mobile/tablet; Dashboard desktop/tablet/mobile; Studio; Reference Match; Mastering; Export; Analysis; Settings; Projects).
+- No DSP/audio engine, project model, processing parameter, export or billing changes; no new dependencies, no image/story-video output, no merge/deployment. Live Render and connected interactive browser remain unavailable; screenshots are from the existing GitHub Actions Chromium runner.
