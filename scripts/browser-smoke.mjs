@@ -347,8 +347,11 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await checkNoHorizontalOverflow(page, 390);
-  await page.goto(`${baseUrl}#plans`, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: 'Straightforward plans', exact: true }).waitFor({ state: 'visible' });
+  // The app shell's main element is its scroll container. Reset it explicitly:
+  // WebKit can preserve the desktop card scroll position across a viewport resize.
+  const mobileMain = page.locator('main');
+  await mobileMain.evaluate((element) => { element.scrollTop = 0; });
+  await mobileMain.getByRole('heading', { name: 'Straightforward plans', exact: true }).waitFor({ state: 'visible' });
   const mobilePlanSection = page.locator('section').filter({
     has: page.getByRole('heading', { name: 'Straightforward plans', exact: true }),
   });
