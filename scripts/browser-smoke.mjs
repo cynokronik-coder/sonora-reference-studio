@@ -323,10 +323,19 @@ try {
   await page.getByRole('button', { name: 'Yearly · 2 months free', exact: true }).click();
   await checkNoHorizontalOverflow(page, 1440);
   await page.screenshot({ path: `${artifactDir}/plans-desktop.png`, fullPage: true });
+  await planSection.locator('article').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${artifactDir}/plans-cards-desktop.png` });
 
   await page.setViewportSize({ width: 390, height: 844 });
   await checkNoHorizontalOverflow(page, 390);
+  await page.goto(`${baseUrl}#plans`, { waitUntil: 'domcontentloaded' });
+  const mobilePlanSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Straightforward plans', exact: true }),
+  });
+  await mobilePlanSection.locator('article').first().scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${artifactDir}/plans-mobile-390.png`, fullPage: true });
+  await mobilePlanSection.locator('article').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${artifactDir}/plans-cards-mobile-390.png` });
 
   for (const width of [768, 1024, 1280, 1440]) {
     const height = width === 768 ? 1024 : width === 1280 ? 800 : 1000;
