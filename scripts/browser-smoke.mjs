@@ -303,7 +303,8 @@ try {
     });
   }
 
-  // Pricing is a commercial-model preview. Keep its claims factual until real customer data exists.
+  // Pricing is a commercial-model preview. Capture it at real desktop and mobile widths.
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${baseUrl}#plans`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Make room for your next record.', exact: true, level: 1 }).waitFor({ state: 'visible' });
   await page.getByRole('heading', { name: 'Straightforward plans', exact: true }).waitFor({ state: 'visible' });
@@ -320,7 +321,12 @@ try {
   const monthlyCreatorPrice = await creatorCard.locator('.text-3xl').innerText();
   assert.notEqual(annualCreatorPrice, monthlyCreatorPrice, 'Monthly and yearly price views should show their respective proposal values');
   await page.getByRole('button', { name: 'Yearly · 2 months free', exact: true }).click();
+  await checkNoHorizontalOverflow(page, 1440);
   await page.screenshot({ path: `${artifactDir}/plans-desktop.png`, fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await checkNoHorizontalOverflow(page, 390);
+  await page.screenshot({ path: `${artifactDir}/plans-mobile-390.png`, fullPage: true });
 
   for (const width of [768, 1024, 1280, 1440]) {
     const height = width === 768 ? 1024 : width === 1280 ? 800 : 1000;
