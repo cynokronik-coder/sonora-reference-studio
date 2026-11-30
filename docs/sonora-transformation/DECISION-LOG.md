@@ -81,3 +81,9 @@ Reason: the Clean skill's example palette and typography are generic starting va
 Decision: do not introduce the AI Design Components scaffold, separate `tokens.css`, a light/dark ThemeProvider, generated barrel exports, or its validators unchanged.
 
 Reason: Sonora already has a single token stylesheet, corresponding Tailwind mappings, an existing dark-only product direction, shared typed UI primitives/icons/visualizations and direct screen imports. The upstream scripts assume the library's token names and file conventions; one validator only scans CSS and misses Tailwind utility styling in TSX. No demonstrated import defect warrants adding indirection.
+
+## 2026-11-30 — Measure before route-level performance changes
+
+Decision: do not introduce lazy screen loading, bundle-analysis tooling, service-worker caching or a new image stack based only on generic performance recommendations.
+
+Reason: Mercury's web-performance skill requires measurement before optimization. Sonora's App currently imports screen modules eagerly, but this session did not have route-level bundle attribution or LCP/INP/CLS data to prove that it is the actual user bottleneck. Capture a baseline first; keep any future change scoped and compare before/after.
