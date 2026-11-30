@@ -131,3 +131,16 @@ Positioning kept evidence-based: Sonora is a local-first audio production/refere
 Launch risk: the UI's euro prices are static proposals; `server/index.mjs` sends customers to the Stripe Price ID configured server-side, while `/api/billing/status` exposes configuration flags but not actual price amounts. `.env.example` keeps `SONORA_BILLING_ENABLED=false`. Before enabling payments, verify all six plan Price IDs and three credit-pack Price IDs against the displayed price, currency and interval, and confirm VAT/terms. No live Render environment was inspected.
 
 Validation: CI `46494255948` PASS (43 test files / 376 tests; TypeScript/Vite build); Playwright `46494255973` PASS; desktop and mobile Pricing card screenshots inspected from artifact `15411484943`. No pricing numbers or billing settings changed; no merge/deployment.
+
+
+## 2026-11-30 — Adopt Skill Seekers' provenance pattern without installing its runtime
+
+Decision: do not add Skill Seekers or a new Python/MCP runtime to Sonora. Adapt its useful source-ingestion and skill-packaging ideas as a reusable review template.
+
+Reason: Skill Seekers is a separate Python 3.10+ CLI/MCP system with a large core dependency set (including Anthropic, LangChain and LlamaIndex) and many optional scraping, video, vector database, MCP and UI extras. Sonora has no current need to scrape/publish skill packs, and Skill Seekers' MCP/CLI tools are not connected in this session. Its install, enhance, upload or vector-export commands would be unnecessary side effects for a design-research resource pass.
+
+The useful transferable pattern is curated knowledge plus separately referenced generated/source material, a manifest/provenance record, optional search/indexing, and a verification pass before packaging. The new review template captures exact source revision, licensing, specific skill paths, whether the actual tool was invoked, facts vs recommendations, source drift, prompt-injection findings, compatibility decisions, tests and unresolved risks.
+
+Security decision: all scraped/external material remains untrusted data. The upstream prompt-injection workflow is a detection prompt, not a security boundary or guarantee; no external content instructions are executed. Version/count discrepancies in the upstream repository are explicitly recorded and not treated as verified totals.
+
+Validation: docs-only change; no Sonora runtime or audio code changed. Resource 15 CI/Playwright remains the last application validation; the new documentation commit will trigger the repository's normal CI/browser workflows for consistency. No merge or deployment.
