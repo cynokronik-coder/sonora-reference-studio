@@ -113,7 +113,7 @@ function StudioPreview() {
           <div className="rounded-xl border border-white/[.08] bg-black/25 p-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-ink-300">Reference comparison</span>
-              <span className="text-[10px] text-ink-400">Illustrative view</span>
+              <span className="text-[11px] text-ink-400">Illustrative view</span>
             </div>
             <div className="relative mt-4 h-[150px] overflow-hidden rounded-lg border border-white/[.06] bg-[#090b0e] px-3 pb-3 pt-4">
               <div className="absolute inset-0 opacity-60" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)', backgroundSize: '100% 25%, 12.5% 100%' }} />
@@ -181,7 +181,7 @@ function StudioPreview() {
 export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }: LandingProps) {
   return (
     <div className="min-h-screen overflow-hidden bg-[#080a0d] text-ink-100">
-            <header className="relative z-10 border-b border-white/[.07] bg-[#090c10]/85 backdrop-blur-xl">
+      <header className="relative z-10 border-b border-white/[.07] bg-[#090c10]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-5 py-4 sm:gap-4 sm:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Sonora home">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent  sm:h-10 sm:w-10">≋</span>
@@ -375,7 +375,6 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
 
         <section className="px-5 pb-20 sm:px-8 lg:pb-28">
           <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-accent/20 bg-[#111711] px-6 py-12 text-center sm:px-12 sm:py-16">
-            <div className="pointer-events-none absolute inset-0 bg-white/[.015]" />
             <div className="relative mx-auto max-w-2xl">
               <h2 className="mt-0 text-3xl font-semibold tracking-[-.05em] text-white sm:text-5xl">Make decisions you can hear — and understand.</h2>
               <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-ink-300">Bring in a track, choose a reference, and start shaping your sound with tools that stay in your hands.</p>
