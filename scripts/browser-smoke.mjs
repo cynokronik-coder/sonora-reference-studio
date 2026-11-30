@@ -634,6 +634,9 @@ try {
   } else {
     await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   }
+  // Opening a project selects it but leaves the Projects route active.
+  // Navigate explicitly before waiting for the Studio heading.
+  await page.evaluate(() => { window.location.hash = 'studio'; });
   await page.getByRole('heading', { name: 'Sonora', exact: true, level: 1 })
     .waitFor({ state: 'visible' });
 
