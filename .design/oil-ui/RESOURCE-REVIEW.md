@@ -49,6 +49,11 @@ No new dependency, design framework, font, asset or runtime package. No audio/DS
 
 ## Validation
 
-**Implementation committed; CI, build, Playwright and post-change screenshot inspection pending.** The current browser extension session is unavailable, so the review uses the repository's existing Playwright/Chromium GitHub Actions runner. This produces real rendered browser evidence but is not a live Render preview or a connected interactive local-browser session.
+**Resource 12 complete on final branch head `283afdedacd701d627d384cc6a12b29b104ce86c`.**
 
-An independent visual/UX sub-agent review was not available; the post-change screenshots will be self-reviewed and this limitation will remain explicit.
+- CI run `46483953072`: PASS. `npm test` reported 43 test files / 376 tests passing; `npm run build` completed TypeScript compilation and Vite production build.
+- Playwright browser smoke run `46483952929`: PASS, including the Dashboard title/workflow assertions, removal of the static `Spectral signature` graphic, primary Import target ≥44px, workflow heading placement in the first desktop viewport, no horizontal overflow at 768px and 390px, and Import CTA remaining within both responsive viewports and ≥44px high.
+- Downloaded and inspected artifact `15409666105`: `dashboard-desktop.png` (1440×1000), `dashboard-tablet-768.png` (768×1024), and `dashboard-mobile-390.png` (390×844). The screenshots show the resting state without test-induced focus outlines; the Dashboard's primary actions and first workflow step remain visible without horizontal overflow.
+- Source cleanup commit `283afde` removed the now-unused `MiniSpectrum` component and cleared keyboard focus before responsive screenshots; it does not change application behavior.
+
+The connected browser extension was unavailable, so evidence comes from the existing Playwright/Chromium GitHub Actions runner. No branch-specific Render preview was available; live Render QA remains outstanding. An independent visual/UX sub-agent was unavailable; screenshots were self-reviewed. No source package, audio/DSP, project data, export or billing changes beyond the Dashboard presentation described above; no merge or deployment.

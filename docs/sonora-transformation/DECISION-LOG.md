@@ -87,3 +87,12 @@ Reason: Sonora already has a single token stylesheet, corresponding Tailwind map
 Decision: do not introduce lazy screen loading, bundle-analysis tooling, service-worker caching or a new image stack based only on generic performance recommendations.
 
 Reason: Mercury's web-performance skill requires measurement before optimization. Sonora's App currently imports screen modules eagerly, but this session did not have route-level bundle attribution or LCP/INP/CLS data to prove that it is the actual user bottleneck. Capture a baseline first; keep any future change scoped and compare before/after.
+
+
+## 2026-11-30 — Make the in-app Dashboard a focused studio home
+
+Decision: replace the Dashboard's promotional hero and decorative spectrum with a compact workspace title/action row; unify the three workspace cards and strengthen supporting-copy legibility.
+
+Reason: the Dashboard is an authenticated production workspace rather than the public landing page. Artists should see the real import/create actions and workflow earlier; the static spectrum was not a project measurement and added no task value. Retain the Sonora dark/violet identity, existing Inter/JetBrains Mono typography, typed icons and reusable components.
+
+Validation: GitHub CI `46483953072` PASS (43 files / 376 tests; TypeScript and Vite build); Playwright browser smoke `46483952929` PASS; screenshots at 1440×1000, 768×1024 and 390×844 inspected (artifact `15409666105`). This remains a CI-rendered browser review, not live Render QA; no independent visual-review agent was available.

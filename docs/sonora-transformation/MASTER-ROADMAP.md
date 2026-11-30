@@ -32,7 +32,7 @@ The order prioritizes safety and validation foundations first, then design found
 | 9 | ancoleman/ai-design-components | Improve component composition and integration after tokens are stable | Shared React UI primitives | Exact assembly skill/scripts and Sonora imports audited; existing architecture retained; no scaffold added by design |
 | 10 | cosmicstack-labs/mercury-agent-skills | Add React, responsive, state, testing, and frontend performance patterns | React architecture and responsive behavior | 7 frontend skills reviewed against existing Zustand/Tailwind/React architecture; no new tools or code justified; rendered QA gaps logged |
 | 11 | tw93/Waza | Apply engineering habits and screenshot-grounded UI quality | UI implementation and engineering review | Completed: disabled-navigation prerequisite fix and Playwright assertions; current branch-head CI/build and browser smoke pass; 1440px post-fix Dashboard screenshot captured and inspected (runs `46478404703` / `46478404589`; artifact `15406538143`) |
-| 12 | oil-oil/oil-ui | Establish a strong visual north star and screenshot-led iteration | Visual direction and component polish | Skill inspected; live screenshot requirement blocked |
+| 12 | oil-oil/oil-ui | Establish a strong visual north star and screenshot-led iteration | Dashboard hierarchy and responsive polish | Completed: compact product-first Dashboard; decorative spectrum removed; workspace cards unified; supporting copy improved; Playwright CI/build pass and screenshots self-reviewed at 1440/768/390px (CI `46483953072`, browser `46483952929`, artifact `15409666105`). Live Render/connected-browser and independent reviewer remain unavailable. |
 | 13 | Nutlope/hallmark | Apply hard accessibility, truthfulness, and anti-slop gates | Landing, empty/error/loading states, visual quality | Skill and references enumerated; detailed visual pass pending |
 | 14 | heydamir/unslop | Run a dedicated anti-slop correction pass after coherent design exists | Landing and key application pages | Skill inspected; full rendered review blocked |
 | 15 | minhnv0807/ai-business-skills | Improve product communication and business-facing UX after product truth is documented | Pricing, offer clarity, positioning | Catalogue enumerated; pricing and design skills inspected |
@@ -65,7 +65,7 @@ This is the planned sequence. Actual completion depends on evidence and validati
 - [x] Review and improve the Projects first-project empty state: direct audio import or blank project, accessible search, and larger search target. Browser coverage passes.
 - [x] Align the Projects tour with first-run state: spotlight import/blank-project actions and omit returning-user session-management guidance until a project exists. Playwright coverage passes.
 - [x] Review Projects onboarding at 375×812, 768×1024, and 1280×800; fix mobile tooltip collision, mobile navigation overlap, duplicate empty-state actions, and dismissal-control targets. CI and Playwright pass.
-- [ ] Review dashboard and the transition into Studio.
+- [x] Review the Dashboard hierarchy and first actions with Oil UI at desktop/tablet/mobile; [ ] review the transition into Studio and its subsequent work surfaces.
 - [ ] Review Studio timeline, mixer, processor flyouts, and assistant interaction.
 - [ ] Review Reference Match explanation and result states.
 - [ ] Review Mastering and export verification states.

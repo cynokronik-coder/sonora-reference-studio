@@ -10,9 +10,9 @@ Last updated: 2026-11-30
 - [x] Phase 3: implementation sequence, dependencies, and validation gates documented.
 - [ ] Phase 4: sequential implementation. **In progress:** implemented and tested the first-project flow (direct audio import or blank project), accessible project search, responsive landing navigation, shared touch targets, and Studio/workspace navigation. Continue through Dashboard → Studio → Reference Match → Mastering/Export screen audits.
 
-Latest branch-head validation (2026-11-30, commit `56e96176dcba7bbfbe1cd0d3f5acf6bab952c30d`): Sonora CI PASS (run `46478404703`; `npm test`: 43 files / 376 tests passed; `npm run build`: TypeScript and Vite production build passed). Browser smoke PASS (run `46478404589`), including the Resource 11 disabled-navigation title/accessibility assertions. Screenshot artifact `15406538143` was downloaded and the 1440px no-project Dashboard capture inspected. Earlier responsive/project-onboarding artifact `14944997220` remains available.
-- [ ] Phase 5: final design polish. **Partially advanced:** Projects onboarding was screenshot-reviewed at 375, 768, and 1280px; Landing was screenshot-reviewed at 1440, 1024/768, 390 and 360px. Remaining product screens and live-Render review are still outstanding.
-- [ ] Phase 6: full browser QA and regression. **Partially advanced:** feature-scoped Playwright checks pass on the current branch head and screenshots have been reviewed; full product/Render-preview QA still requires branch-preview or connected-browser access.
+Latest branch-head validation (2026-11-30, commit `283afdedacd701d627d384cc6a12b29b104ce86c`): Sonora CI PASS (run `46483953072`; `npm test`: 43 files / 376 tests passed; `npm run build`: TypeScript and Vite production build passed). Browser smoke PASS (run `46483952929`), including Resource 12 Dashboard hierarchy, import touch-target and responsive overflow assertions. Screenshot artifact `15409666105` was downloaded and the Dashboard captures at 1440×1000, 768×1024 and 390×844 were inspected. Resource 11 evidence remains in artifact `15406538143`.
+- [ ] Phase 5: final design polish. **Partially advanced:** Projects onboarding was screenshot-reviewed at 375, 768, and 1280px; Landing at 1440, 1024/768, 390 and 360px; Dashboard at 1440, 768 and 390px. Studio, Reference Match, Mastering/Export deeper responsive reviews and live-Render review remain outstanding.
+- [ ] Phase 6: full browser QA and regression. **Partially advanced:** feature-scoped Playwright checks pass on branch head `283afde`; Dashboard responsive screenshots were inspected. Full product/Render-preview QA still requires a branch-specific preview or connected-browser access.
 - [ ] Phase 7: final report. Not ready.
 
 ## Current branch
@@ -39,6 +39,8 @@ Latest known transformation commits:
 - `f2699612e0699fafd89def599fdee1d5c5c1fcab` — accessible toast status and dismiss name.
 - `4f7c24fa451e351d6694721b8b35cfab3756aec6` — Dashboard shared SVG icons.
 - `33b09aa0d2e4d785a4df5c92f322734da9b182dc` — remove unused route glyph metadata.
+- `e3d44ddbaf6810ae520dc8819b7c4af458539265` — focus the Dashboard on real studio work using the Oil UI direction.
+- `283afdedacd701d627d384cc6a12b29b104ce86c` — remove the unused spectrum component and capture clean full-page Dashboard responsive evidence.
 - `e057b1eb3347a521bcfa43ec9bedcc94c72c5f37` — explain the project prerequisite on disabled workspace navigation.
 - `53131bd8e09ef5656d35ecbedd2455296cd65075` — assert the primary and More-menu prerequisite labels in browser smoke.
 - `56e96176dcba7bbfbe1cd0d3f5acf6bab952c30d` — Resource 11 validation checkpoint; current branch-head CI and browser smoke passed.
@@ -82,8 +84,9 @@ CI:
 ## Next actions
 
 1. Resource 8 validation was confirmed complete by the user; detailed command output was not accessible to this session.
-2. Resource 11 validation is complete on branch head `56e96176`: GitHub CI passed (`npm test`, 43 files / 376 tests; `npm run build`), Playwright browser smoke passed with the new primary-navigation and More-menu assertions, and the 1440px no-project Dashboard screenshot was inspected. The browser artifact is `15406538143` (run `46478404589`).
-3. Continue sequentially with Resource 12: `oil-oil/oil-ui`, using the now-available current Dashboard, Studio, Reference Match, Mastering, Export and responsive screenshot evidence. Keep live Render QA marked as an outstanding limitation; do not merge or deploy.
+2. Resource 11 validation is complete on commit `56e96176`; evidence and screenshots are recorded in `.design/waza/RESOURCE-REVIEW.md`.
+3. Resource 12 `oil-oil/oil-ui` is complete on branch head `283afde`: CI passed (43 test files / 376 tests; TypeScript + Vite build); Playwright passed the Dashboard desktop/tablet/mobile assertions; screenshots were inspected. Review: `.design/oil-ui/RESOURCE-REVIEW.md`; artifact `15409666105`.
+4. Continue sequentially with Resource 13: `Nutlope/hallmark`. Preserve live Render QA as an outstanding limitation; do not merge or deploy.
 
 
 ## Work performed in this session
@@ -91,3 +94,13 @@ CI:
 - Corrected `scripts/browser-smoke.mjs` so it tests the global navigation from Dashboard rather than the dedicated Studio route, which intentionally hides the global header (`aa06257`).
 - Increased `FlyoutMenu` trigger hit areas to 44px on compact/touch layouts and 40px at `sm` and above; improved trigger label/icon sizing and limited transitions to colour properties (`7004c17`).
 - The regular Sonora CI and browser-smoke workflows both pass on current branch head `56e96176`; CI includes `npm test` (43 files / 376 tests) and `npm run build`, while browser smoke verifies the Waza disabled-navigation explanations.
+
+
+## Resource 12 — Oil UI dashboard pass
+
+- Applied the MIT-licensed `oil-oil/oil-ui` v0.34.10 skill using its `SKILL.md`, `references/light-path.md` and `references/visual-language.md`; retained Sonora's existing design system and did not install its scripts, fonts, media or dependencies.
+- Replaced the Dashboard's in-app promotional hero with a compact workspace heading and actual Import/Create/Continue actions; removed the unused static spectrum component; made workflow descriptions easier to read; unified production-space cards on one restrained Sonora surface.
+- Preserved existing navigation, workflow destinations, project store, analysis, audio processing, export, settings and billing behavior.
+- Final code commits: `e3d44dd` (Dashboard direction) and `283afde` (unused component cleanup and clean responsive screenshot capture).
+- Final validation: CI `46483953072` PASS (43 files / 376 tests; TypeScript + Vite build); browser smoke `46483952929` PASS; screenshot artifact `15409666105` inspected at 1440×1000, 768×1024 and 390×844.
+- Remaining gap: no connected extension session or branch-specific Render preview was available; this is Playwright Chromium evidence from GitHub Actions, not live Render validation. No independent visual/UX sub-agent review was available; screenshots were self-reviewed.
