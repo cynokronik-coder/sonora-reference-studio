@@ -79,7 +79,7 @@ CI:
 ## Next actions
 
 1. Validate Resource 8's commit `78f4e42`: confirm GitHub Actions quality/build and browser-smoke results, then inspect the post-change Mastering screenshot. Do not mark Resource 8 complete or proceed while validation is pending.
-2. After Resource 8 passes, resume Resource 9: `ancoleman/ai-design-components`; its preliminary compatibility notes are in `.design/component-assembly/RESOURCE-REVIEW.md`, but process it formally only after Resource 8 closes.
+2. After Resource 8 passes, resume Resource 9: `ancoleman/ai-design-components`; inspect its exact skill, current source, scripts and license again in sequence, then document and apply only compatible component-assembly guidance.
 3. Continue Dashboard → Studio → Reference Match → Mastering/Export reviews in the existing design system; capture the missing 768px Landing screenshot and request a connected browser or branch-specific non-production preview for full product QA.
 
 
