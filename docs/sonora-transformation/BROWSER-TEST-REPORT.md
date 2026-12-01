@@ -1,6 +1,6 @@
 # Browser and visual QA report
 
-Date: 2026-11-24
+Date: 2026-12-01
 
 ## Required target
 
@@ -20,15 +20,15 @@ The Render service is currently configured to track `main`. The main service is 
 | Check | Result |
 |---|---|
 | GitHub source tree inspection | Complete for main branch paths used in the audit |
-| Existing CI workflow | Inspected |
+| Unit tests / production build | PASS: 43 files / 376 tests; API syntax, TypeScript and Vite build (run `46546497458`) |
 | Initial button-motion unit tests/build | Passed via GitHub Actions |
 | Latest More-menu commits | CI pending at report creation |
 | Latest landing icon commit | CI pending at report creation |
-| Live desktop screenshot | Not performed |
-| Live tablet/mobile screenshots | Not performed |
-| Playwright interaction tests | Not performed |
+| Desktop screenshots | Captured by GitHub Actions and inspected (artifact `15438039547`) |
+| Responsive workspace screenshots | PASS for Studio, Reference Match, Mastering and Export at 1024/768/390/360 CSS px |
+| Playwright interaction tests | PASS in Chromium and WebKit (run `46546497559`) |
 | Browser console/network inspection | Not performed |
-| Safari/WebKit visual check | Not performed |
+| WebKit responsive smoke and screenshots | PASS (run `46546497559`) |
 
 ## Access required to complete the visual phase
 
