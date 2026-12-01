@@ -112,8 +112,9 @@ for (const file of sourceFiles) {
 
     if (ts.isJsxAttribute(node)) {
       const name = propertyName(node.name);
-      const parentTag = node.parent && (ts.isJsxOpeningElement(node.parent) || ts.isJsxSelfClosingElement(node.parent))
-        ? jsxTagName(node.parent.tagName)
+      const element = node.parent && node.parent.parent;
+      const parentTag = element && (ts.isJsxOpeningElement(element) || ts.isJsxSelfClosingElement(element))
+        ? jsxTagName(element.tagName)
         : null;
       if (parentTag === 'T' && name === 'message') localizedMessageProps += 1;
       else if (uiPropertyNames.has(name)) {
