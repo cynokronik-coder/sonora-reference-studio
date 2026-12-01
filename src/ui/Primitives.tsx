@@ -5,10 +5,12 @@ import { useI18n } from '../i18n';
 function translateTree(children: ReactNode, translate: (value: string) => string): ReactNode {
   return Children.map(children, (child) => {
     if (typeof child === 'string') {
-      const leading = child.match(/^\\s*/)?.[0] ?? '';
-      const trailing = child.match(/\\s*$/)?.[0] ?? '';
       const value = child.trim();
-      return value ? `${leading}${translate(value)}${trailing}` : child;
+      if (!value) return child;
+      const leadingLength = child.length - child.trimStart().length;
+      const trailingLength = child.length - child.trimEnd().length;
+      const trailing = trailingLength ? child.slice(child.length - trailingLength) : '';
+      return child.slice(0, leadingLength) + translate(value) + trailing;
     }
     if (isValidElement<{ children?: ReactNode }>(child) && child.props.children !== undefined) {
       return cloneElement(child, undefined, translateTree(child.props.children, translate));
