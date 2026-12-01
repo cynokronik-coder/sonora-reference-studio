@@ -215,7 +215,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
       <div ref={assistantStageRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
 
         <div className="flex h-[52px] shrink-0 items-center justify-center gap-3 border-b border-white/[.07] bg-[#11111F] px-3">
-          <button type="button" data-tour="studio-add-track" title="Add audio or track" aria-label="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
+          <button type="button" data-tour="studio-add-track" title="Add audio or track" aria-label="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
             <Icon name="plus" size={16} />
           </button>
           <div className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
