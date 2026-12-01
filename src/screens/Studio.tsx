@@ -220,7 +220,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <button type="button" data-tour="studio-tracks" onClick={() => setTracksOpen(true)} title="Manage tracks and buses" aria-label={`Open tracks, ${project.tracks.length} tracks`} className="inline-flex h-10 items-center rounded-lg border border-white/[.08] bg-white/[.025] px-2.5 text-xs text-ink-300 transition-colors hover:bg-white/[.06] hover:text-white">
             Tracks <span className="ml-1 text-ink-500">{project.tracks.length}</span>
           </button>
-          <Button size="sm" variant="primary" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /> Add audio</Button>
+          <Button size="sm" variant="primary" className="max-[375px]:!gap-1 max-[375px]:!px-3" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /> Add audio</Button>
           <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15">
             <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
           </button>
