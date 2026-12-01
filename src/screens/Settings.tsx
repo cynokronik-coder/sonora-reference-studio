@@ -81,12 +81,12 @@ export default function Settings() {
         value={section}
         onChange={setSection}
         tabs={[
-          { value: 'ai', label: 'AI assistant' },
-          { value: 'interface', label: 'Interface' },
-          { value: 'audio', label: 'Audio' },
-          { value: 'project', label: 'Project' },
-          { value: 'storage', label: 'Storage & privacy' },
-          { value: 'about', label: 'About' },
+          { value: 'ai', label: t('AI assistant') },
+          { value: 'interface', label: t('Interface') },
+          { value: 'audio', label: t('Audio') },
+          { value: 'project', label: t('Project') },
+          { value: 'storage', label: t('Storage & privacy') },
+          { value: 'about', label: t('About') },
         ]}
       />
       </div>
@@ -95,7 +95,7 @@ export default function Settings() {
       <ScreenTransition transitionKey={section} enterDurationMs={280} exitDurationMs={220}>
       {section === 'ai' && (
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <Panel title="Sonora AI assistant" subtitle="Connection status and safe processing workflow." right={<Badge tone={aiStatus?.configured ? 'accent' : 'neutral'}>{aiStatus?.configured ? 'Connected' : 'Offline fallback'}</Badge>}>
+          <Panel title="Sonora AI assistant" subtitle="Connection status and safe processing workflow." right={<Badge tone={aiStatus?.configured ? 'accent' : 'neutral'}>{aiStatus?.configured ? t('Connected') : t('Offline fallback')}</Badge>}>
             <div className="space-y-3">
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="rounded-xl border border-white/[.07] bg-[#0D0D1B]/70 p-3">
@@ -123,7 +123,7 @@ export default function Settings() {
             </div>
           </Panel>
 
-          <Panel title="Approval and privacy" subtitle="AI suggestions remain under your control.">
+          <Panel title={t('Approval and privacy')} subtitle="AI suggestions remain under your control.">
             <div className="space-y-3">
               <div className="flex items-start gap-2">
                 <Icon name="check" size={16} className="mt-0.5 text-signal-green" />
@@ -144,7 +144,7 @@ export default function Settings() {
 
       {section === 'interface' && (
         <div className="grid gap-3 lg:grid-cols-2">
-          <Panel title="Interface mode" subtitle="Choose how much technical detail Sonora displays.">
+          <Panel title={t('Interface mode')} subtitle="Choose how much technical detail Sonora displays.">
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -234,12 +234,12 @@ export default function Settings() {
               <InfoRow label="Sample rate" value={`${project.sampleRate.toLocaleString()} Hz`} />
             </Panel>
           </div>
-        ) : <Panel><EmptyState title="No project open" description="Open a project to edit its settings." /></Panel>
+        ) : <Panel><EmptyState title={t('No project open')} description={t('Open a project to edit its settings.')} /></Panel>
       )}
 
       {section === 'storage' && (
         <div className="grid gap-3 lg:grid-cols-2">
-          <Panel title="Local data" subtitle="Projects and audio are stored in this browser profile.">
+          <Panel title={t('Local data')} subtitle="Projects and audio are stored in this browser profile.">
             <p className="text-xs leading-relaxed text-ink-400">Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Clearing site data or using the button below removes them permanently. Export anything you want to keep.</p>
             {storageError && <p className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-2 text-2xs text-signal-amber">{storageError}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -251,7 +251,7 @@ export default function Settings() {
               ) : <Button variant="danger" onClick={() => setConfirmClear(true)}><T message="Delete all local data" /></Button>}
             </div>
           </Panel>
-          <Panel title="Accounts and privacy" subtitle="Account and billing services are separate from local project storage.">
+          <Panel title={t('Accounts and privacy')} subtitle="Account and billing services are separate from local project storage.">
             <p className="text-xs leading-relaxed text-ink-400">Sign-in, subscription management and billing are implemented when Supabase and Stripe are configured. Project files, original audio, analyses and exports remain stored in this browser profile. Cloud project sync, collaboration and shared workspaces are not enabled.</p>
             <div className="mt-3 flex items-center gap-2"><Icon name="check" size={16} className="text-signal-green" /><span className="text-2xs text-ink-400">Original audio remains local unless you explicitly export it or configure a connected service.</span></div>
           </Panel>
@@ -260,7 +260,7 @@ export default function Settings() {
 
       {section === 'about' && (
         <div className="space-y-3">
-          <Panel title="Feature availability" subtitle="Capabilities that are deliberately not presented as operational.">
+          <Panel title={t('Feature availability')} subtitle="Capabilities that are deliberately not presented as operational.">
             <p className="mb-3 text-xs leading-relaxed text-ink-400">These modules are part of the broader product direction but are not included in this build.</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {NOT_IMPLEMENTED.map(([title, detail]) => (
