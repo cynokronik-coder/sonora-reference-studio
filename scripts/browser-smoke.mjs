@@ -120,14 +120,22 @@ async function revealLandingTagline(page) {
 }
 
 async function openGuidedTour(page) {
+  const actionCluster = page.locator('.sonora-toolbar-actions').first();
+  if (await actionCluster.count()) {
+    const opacity = await actionCluster.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity));
+    if (opacity < 0.95) {
+      await page.locator('header.sonora-toolbar-shell').hover();
+      await page.waitForFunction(() => {
+        const element = document.querySelector('.sonora-toolbar-actions');
+        return Boolean(element && Number.parseFloat(getComputedStyle(element).opacity) > 0.95);
+      }, undefined, { timeout: 3_000 });
+    }
+  }
   const desktopTrigger = page.getByRole('button', { name: 'Start guided tour', exact: true });
   if (await desktopTrigger.isVisible()) {
     await desktopTrigger.click();
     return;
   }
-
-  await page.locator('header.sonora-toolbar-shell').hover();
-  await page.waitForFunction(() => Number.parseFloat(getComputedStyle(document.querySelector('.sonora-toolbar-actions')).opacity) > 0.95, undefined, { timeout: 3_000 });
   await page.getByRole('button', { name: 'Workspace menu', exact: true }).click();
   const menu = page.getByRole('menu', { name: 'Workspace navigation' });
   await menu.getByRole('menuitem', { name: 'Start guided tour', exact: true }).click();
@@ -539,7 +547,7 @@ try {
     'Add audio or track and the workspace tabs should form a centered toolbar group');
   assert.equal(await page.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Studio should not show the Manage tracks and buses shortcut');
   assert.equal(await page.getByRole('button', { name: 'Settings', exact: true }).count(), 0, 'Studio should not show a Settings shortcut');
-  assert.equal(await page.getByText(/^Tracks\\s+\\d+$/).count(), 0, 'Studio should not repeat a Tracks count in the toolbar');
+  assert.equal(await page.getByText(/^Tracks\s+\d+$/).count(), 0, 'Studio should not repeat a Tracks count in the toolbar');
 
   // A new Studio session should prioritize the arrangement, while keeping the assistant one click away.
   const assistantToggle = page.getByRole('button', { name: 'AI Assistant', exact: true });
