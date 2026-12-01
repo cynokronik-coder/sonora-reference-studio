@@ -1,12 +1,14 @@
 import { Icon } from './Icon';
+import { useI18n } from '../i18n';
 
 export function SearchButton({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       onClick={onClick}
-      title="Search Sonora (⌘K / Ctrl+K)"
-      aria-label="Search Sonora"
+      title={`${t('Search Sonora')} (⌘K / Ctrl+K)`}
+      aria-label={t('Search Sonora')}
       className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3"
     >
       <Icon name="search" size={17} />
