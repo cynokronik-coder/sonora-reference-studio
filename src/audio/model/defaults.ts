@@ -83,6 +83,7 @@ export function createTrack(kind: TrackKind, name: string, index: number, color?
     processors: [],
     automation: [],
     clips: [],
+    midiClips: [],
     height: 78,
   };
 }
