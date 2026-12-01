@@ -189,7 +189,7 @@ export default function Settings() {
 
       {section === 'audio' && (
         <div className="grid gap-3 lg:grid-cols-[1fr_320px]">
-          <Panel title="Audio engine" subtitle="Live engine and session information.">
+          <Panel title={t("Audio engine")} subtitle="Live engine and session information.">
             <div className="grid gap-1 sm:grid-cols-2">
               <InfoRow label="Realtime sample rate" value={`${realtimeHost.sampleRate} Hz`} />
               <InfoRow label="Audio context" value={realtimeHost.contextState} />
