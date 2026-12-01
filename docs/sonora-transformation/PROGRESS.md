@@ -13,7 +13,7 @@ Last updated: 2026-12-01
 Latest validation (2026-12-01, branch head `55040f641e88dae06ada757b4d660fa6d68815d1`): Sonora CI PASS (run `46546497458`; 43 test files / 376 tests; API syntax, TypeScript and Vite production build passed). Browser smoke PASS in Chromium and WebKit (run `46546497559`). Core workspace responsive checks cover 1024×900, 768×1024, 390×844 and 360×800 for Studio, Reference Match, Mastering and Export; desktop captures cover the principal screens. Screenshot artifact `15438039547` was downloaded and inspected. The pass caught and fixed Mastering's narrow-screen action wrapping, Studio's 360px Add audio target, and implicit mobile grid columns in Reference Match/Mastering. No DSP, audio engine, project model, processing parameter, export algorithm or billing behavior changed.
 - [ ] Phase 5: final design polish. **Partially advanced:** Projects onboarding at 375/768/1280px; Landing at 1440/1280/768/390/360px; Dashboard at 1440/768/390px; Pricing at 1440/390px; and Studio, Reference Match, Mastering and Export at 1440 plus 1024/768/390/360px. Final Chromium/WebKit captures were self-reviewed. Remaining gaps are live-Render review and deeper audio-populated success/error states.
 - [ ] Phase 6: full browser QA and regression. **Partially advanced:** current branch-head Playwright smoke passes in Chromium and WebKit on `55040f6`; 43 files / 376 unit tests and the production TypeScript/Vite build pass. Responsive checks assert document and workspace-main overflow plus primary-control bounds. Keyboard, touch and reduced-motion checks remain included in the existing smoke suite. Live Render/connected-interactive-browser QA, audio-populated end-to-end rendering and measured performance profiling remain outstanding.
-- [ ] Phase 7: final report. Pending final integration and preview verification. All 19 resource reviews have a documented outcome; automated responsive browser validation now passes. Live Render verification remains the final release-environment check.
+- [ ] Phase 7: final report. Main integration and existing preview deployment are complete (PR #80 squash-merged as `306723ec8d971075b4ddb1696e5f1b1776b1a6d8`; `sonora-preview-pr8` confirmed live on that commit). Final product sign-off still requires real-media audio import/playback/render/export checks, pre-launch Stripe Price ID reconciliation, and any separately measured performance profiling.
 
 ## Current branch
 
@@ -199,3 +199,13 @@ CI:
 - Security principles recorded: do not expose runtime credentials or full request headers; treat provider-injected context as sensitive; use an explicit deployment gate and user confirmation before public exposure. These CloudBase-specific protocols were read but not installed as code. No CloudBase runtime exists in Sonora to which SEC001 could be applied.
 - Source versioning note: the root npm package reports `1.7.3`, while README recent-update and skill frontmatter use `2.37.x`/`2.37.9`; these are recorded as separate package/skill version namespaces rather than silently conflated.
 - Decision: deliberate no-op for application code. Review `.design/cloudbase-ai-toolkit/RESOURCE-REVIEW.md`. No app UI, Supabase/Render configuration, audio/DSP, project data, billing or production setting changed; no new dependencies, merge or deployment.
+
+
+## 2026-12-01 — Main integration and preview confirmation
+
+- Consolidated transformation PR [#80](https://github.com/cynokronik-coder/sonora-reference-studio/pull/80) was squash-merged into `main`.
+- Main commit: `306723ec8d971075b4ddb1696e5f1b1776b1a6d8`.
+- CI and browser checks passed on the PR head `455fdb5b5439a8fc491998c55130135781a30f0f`: 43 test files / 376 tests, API syntax, TypeScript/Vite production build, Playwright Chromium and WebKit.
+- Existing Render preview `sonora-preview-pr8` auto-deployed main commit `306723e`; Render deployment `dep-dc71g86q1p3s73cru75g` is confirmed `live`. Preview URL: https://sonora-preview-pr8.onrender.com
+- No Render settings were modified. The separate production service `sonora-vpwo` was not deployed and retains its existing auto-deploy-disabled configuration. Historical PR #79 remains untouched.
+- The connected interactive browser extension was unavailable in this session; the successful Playwright Chromium/WebKit screenshots are retained in artifact `15438039547`. Render confirmed the deployment is live, but the web inspection proxy could not fetch the page.
