@@ -588,6 +588,13 @@ try {
   await floatingAssistantTitle.waitFor({ state: 'visible' });
   assert.equal(await floatingAssistantTitle.textContent(), 'Sonora AI',
     'The compact floating assistant should retain its full product name');
+  const assistantHeader = page.locator('[data-assistant-drag-handle]');
+  const assistantTitleBounds = await floatingAssistantTitle.boundingBox();
+  const assistantCloseButton = assistantHeader.getByRole('button', { name: 'Close assistant' });
+  const assistantCloseBounds = await assistantCloseButton.boundingBox();
+  assert.ok(assistantTitleBounds && assistantCloseBounds &&
+    Math.abs((assistantTitleBounds.y + assistantTitleBounds.height / 2) - (assistantCloseBounds.y + assistantCloseBounds.height / 2)) <= 3,
+    'Sonora AI title and Close button should share the same header row');
   assert.equal(
     await floatingAssistantTitle.evaluate((element) => element.scrollWidth > element.clientWidth),
     false,
@@ -602,6 +609,20 @@ try {
   assert.equal(studioTimelineText.includes('Session timeline'), false, 'Studio should not show the Session timeline label');
   assert.equal(studioTimelineText.includes('00:00'), false, 'Studio should not show timeline ruler numbers');
   assert.equal(await page.getByRole('button', { name: 'Toggle loop' }).innerText(), '', 'The Studio Loop control should be icon-only');
+  // Arrangement help must render above the timeline visuals, not behind them.
+  const arrangementHelp = page.locator('.studio-fixed-frame').getByRole('button', { name: 'Explain this' }).first();
+  await arrangementHelp.click();
+  const arrangementHelpDialog = page.getByRole('dialog', { name: 'Edit your arrangement' });
+  await arrangementHelpDialog.waitFor({ state: 'visible' });
+  const arrangementHelpLayer = await arrangementHelpDialog.evaluate((element) => ({
+    zIndex: Number.parseInt(getComputedStyle(element).zIndex, 10),
+    bounds: element.getBoundingClientRect().toJSON(),
+  }));
+  assert.ok(arrangementHelpLayer.zIndex >= 140, 'Arrangement HelpTip should be layered above timeline visuals');
+  assert.ok(arrangementHelpLayer.bounds.width > 0 && arrangementHelpLayer.bounds.height > 0,
+    'Arrangement HelpTip should have a readable visible surface');
+  await page.keyboard.press('Escape');
+  await arrangementHelpDialog.waitFor({ state: 'detached' });
 
   await page.getByRole('button', { name: 'Start guided tour', exact: true }).click();
   const studioTour = page.locator('[role="dialog"][aria-labelledby="sonora-tour-title"]');
@@ -660,7 +681,35 @@ try {
 
   assert.equal(await page.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Studio should not expose track-management shortcuts');
   assert.equal(await page.getByRole('button', { name: /Track settings/ }).count(), 0, 'Studio should not expose the old track-settings flyout');
+  // Advanced track management remains available inside the Add audio or track dialog.
+  await page.getByRole('button', { name: 'Add audio or track', exact: true }).click();
+  const addTrackDialog = page.getByRole('dialog', { name: 'Add to session' });
+  await addTrackDialog.waitFor({ state: 'visible' });
+  await addTrackDialog.getByRole('button', { name: 'Edit existing tracks', exact: true }).click();
+  const sessionTracksDialog = page.getByRole('dialog', { name: 'Session tracks' });
+  await sessionTracksDialog.waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Close' }).last().click();
+  await sessionTracksDialog.waitFor({ state: 'detached' });
   await page.screenshot({ path: `${artifactDir}/studio-toolbar-controls.png`, fullPage: true });
+  await assistantToggle.click();
+  await assistantIntro.waitFor({ state: 'visible' });
+  const assistantScope = assistantHeader.getByRole('button', { name: 'Full mix', exact: true });
+  const assistantOffline = assistantHeader.getByText('Offline mode', { exact: true });
+  const assistantHelp = assistantHeader.getByRole('button', { name: 'Explain this' });
+  for (const [label, control] of [['Full mix', assistantScope], ['Offline mode', assistantOffline], ['help', assistantHelp]]) {
+    await control.waitFor({ state: 'visible' });
+    const bounds = await control.boundingBox();
+    assert.ok(bounds && bounds.height > 0, `Sonora AI ${label} control should be visible`);
+  }
+  const scopeBounds = await assistantScope.boundingBox();
+  const offlineBounds = await assistantOffline.boundingBox();
+  const assistantHelpBounds = await assistantHelp.boundingBox();
+  assert.ok(scopeBounds && offlineBounds && assistantHelpBounds &&
+    Math.abs((scopeBounds.y + scopeBounds.height / 2) - (offlineBounds.y + offlineBounds.height / 2)) <= 8 &&
+    Math.abs((scopeBounds.y + scopeBounds.height / 2) - (assistantHelpBounds.y + assistantHelpBounds.height / 2)) <= 8,
+    'Full mix, Offline mode and the help button should align on the same Sonora AI control row');
+  await assistantToggle.click();
+  await assistantIntro.waitFor({ state: 'detached' });
   // Reference Match uses the shared HelpTip control. Verify the larger target
   // and the non-modal dialog's keyboard focus lifecycle on a real product page.
   await page.goto(`${baseUrl}#reference`, { waitUntil: 'domcontentloaded' });
