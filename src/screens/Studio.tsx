@@ -5,6 +5,7 @@ import { AUDIO_ACCEPT, Badge, Button, EmptyState, Modal, Panel, useFilePicker } 
 import { Icon } from '../ui/Icon';
 import { ScreenTransition } from '../ui/ScreenTransition';
 import { FullscreenButton } from '../ui/FullscreenButton';
+import { SearchButton } from '../ui/SearchButton';
 import { Mixer, TransportBar, AssistantPanel } from '../ui/Mixer';
 import { Rack } from '../ui/Rack';
 import { LevelMeter, useMeters } from '../ui/viz';
@@ -29,7 +30,7 @@ const ASSISTANT_TOOLBAR_CLEARANCE = 112;
 
 const TRACK_KINDS: TrackKind[] = ['audio', 'vocal', 'instrument', 'drums', 'bass', 'instrumental', 'stem'];
 
-export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, onOpenCommandPalette }: { onStartTour?: () => void; onExpandAssistant?: () => void; onOpenAccount?: () => void; onOpenCommandPalette?: () => void } = {}) {
+export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, onOpenCommandPalette, onOpenSettings }: { onStartTour?: () => void; onExpandAssistant?: () => void; onOpenAccount?: () => void; onOpenCommandPalette?: () => void; onOpenSettings?: () => void } = {}) {
   const project = useApp((s) => s.project);
   const selectedTrackId = useApp((state) => state.selectedTrackId);
   const selectTrack = useApp((state) => state.selectTrack);
@@ -194,17 +195,16 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <div className="sonora-toolbar-actions flex items-center gap-1 sm:gap-1.5">
-            <button type="button" onClick={() => onOpenCommandPalette?.()} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
-              <Icon name="search" size={17} />
-              <span className="hidden text-xs font-medium xl:inline">Search</span>
-              <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 xl:inline">⌘K</kbd>
-            </button>
+            <SearchButton onClick={() => onOpenCommandPalette?.()} />
             <FullscreenButton className="hidden h-9 w-9 sm:inline-flex sm:h-10 sm:w-10" />
             <Button size="sm" variant="primary" className="!h-9 !min-h-9 !w-9 !min-w-9 !gap-0 !px-0 !py-0 !text-xs sm:!h-10 sm:!w-auto sm:!min-w-0 sm:!gap-1.5 sm:!px-3 sm:!py-1.5" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /><span className="hidden sm:inline">Add audio</span><span className="sr-only sm:hidden">Add audio</span></Button>
             <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 lg:inline-flex">
               <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
             </button>
           </div>
+          <button type="button" onClick={() => { if (onOpenSettings) onOpenSettings(); else useApp.getState().setScreen('settings'); }} aria-label="Settings" title="Settings" className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#1D1D30] text-ink-300 transition-colors hover:border-white/[.2] hover:text-white">
+            <Icon name="sliders" size={17} />
+          </button>
           <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] sm:flex">S</button>
         </div>
       </header>

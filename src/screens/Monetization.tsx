@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ScreenTransition } from '../ui/ScreenTransition';
 import { getAuthSession, isSupabaseAuthConfigured, subscribeToAuth, type AuthSession } from '../lib/auth';
 import { getBillingStatus, getEntitlements, openBillingPortal, startCheckout, startCreditCheckout, type BillingStatus, type Entitlements, type PlanKey } from '../lib/billing';
 
@@ -188,6 +189,7 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
         <SectionButton active={section === 'partners'} onClick={() => setSection('partners')}>Studios & partners</SectionButton>
       </div>
 
+      <ScreenTransition transitionKey={section} className="min-h-0 sonora-pricing-panels-transition" enterDurationMs={260} exitDurationMs={180}>
       {section === 'plans' && (
         <section className="space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -319,6 +321,7 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
           <StatusNote>Affiliate tracking, referral attribution, fraud checks, commission ledger and payouts are not active. Team seats also require sign-in and shared server-side project storage.</StatusNote>
         </section>
       )}
+      </ScreenTransition>
 
       <footer className="flex flex-col gap-2 border-t border-white/[.07] pt-4 text-2xs leading-relaxed text-ink-600 sm:flex-row sm:items-center sm:justify-between">
         <span>Sonora Reference Studio · Commercial model preview</span>

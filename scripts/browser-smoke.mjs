@@ -575,7 +575,31 @@ try {
   assert.ok(Number.isFinite(controlsGroupCenter) && Number.isFinite(workspaceBarCenter) && Math.abs(controlsGroupCenter - workspaceBarCenter) <= 3,
     `Add audio or track and the workspace tabs should be centered; group center=${controlsGroupCenter}px, bar center=${workspaceBarCenter}px`);
   assert.equal(await page.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Studio should not show the Manage tracks and buses shortcut');
-  assert.equal(await page.getByRole('button', { name: 'Settings', exact: true }).count(), 0, 'Studio should not show a Settings shortcut');
+  const studioSettingsButton = page.getByRole('button', { name: 'Settings', exact: true });
+  assert.equal(await studioSettingsButton.count(), 1, 'Studio should expose exactly one Settings action');
+  assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 0, 'Studio toolbar should not show a global Undo button');
+  assert.equal(await page.getByRole('button', { name: 'Redo', exact: true }).count(), 0, 'Studio toolbar should not show a global Redo button');
+
+  // Settings must be reachable from Studio, and app-level navigation should use the short cross-fade.
+  const studioSearchClass = await page.getByRole('button', { name: 'Search Sonora', exact: true }).getAttribute('class');
+  const studioExit = page.locator('main > .sonora-transition-exit');
+  const navigateToSettings = studioSettingsButton.click();
+  await Promise.all([navigateToSettings, studioExit.waitFor({ state: 'visible' })]);
+  const studioExitDuration = await studioExit.evaluate((element) => getComputedStyle(element).animationDuration);
+  const studioExitSeconds = Number.parseFloat(studioExitDuration) * (studioExitDuration.endsWith('ms') ? 0.001 : 1);
+  assert.ok(Math.abs(studioExitSeconds - 0.18) < 0.002, `Studio page exit should use a 180ms fade; got ${studioExitDuration}`);
+  await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  const settingsEnter = page.locator('main > .sonora-transition-enter');
+  const settingsEnterDuration = await settingsEnter.evaluate((element) => getComputedStyle(element).animationDuration);
+  const settingsEnterSeconds = Number.parseFloat(settingsEnterDuration) * (settingsEnterDuration.endsWith('ms') ? 0.001 : 1);
+  assert.ok(Math.abs(settingsEnterSeconds - 0.26) < 0.002, `Settings page entry should use a 260ms fade; got ${settingsEnterDuration}`);
+  const settingsSearchClass = await page.getByRole('button', { name: 'Search Sonora', exact: true }).getAttribute('class');
+  assert.equal(settingsSearchClass, studioSearchClass, 'Search must use the exact same shared visual control on Studio and global pages');
+  assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 0, 'Global toolbar should not show Undo on Settings');
+  assert.equal(await page.getByRole('button', { name: 'Redo', exact: true }).count(), 0, 'Global toolbar should not show Redo on Settings');
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Studio', exact: true }).click();
+  await page.waitForURL('**/#studio');
+  await page.getByRole('button', { name: 'Add audio', exact: true }).waitFor({ state: 'visible' });
   assert.equal(await page.getByText(/^Tracks\s+\d+$/).count(), 0, 'Studio should not repeat a Tracks count in the toolbar');
 
   // A new Studio session should prioritize the arrangement, while keeping the assistant one click away.
@@ -796,6 +820,9 @@ try {
     await page.goto(`${baseUrl}#${item.route}`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: item.heading, exact: true, level: 1 }).waitFor({ state: 'visible' });
     assert.equal(await page.getByRole('button', { name: 'Search Sonora', exact: true }).count(), 1, 'Search Sonora should be available on every workspace page');
+    assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 0, 'Global toolbar should not display Undo on any workspace page');
+    assert.equal(await page.getByRole('button', { name: 'Redo', exact: true }).count(), 0, 'Global toolbar should not display Redo on any workspace page');
+    assert.equal(await page.getByRole('button', { name: 'Settings', exact: true }).count(), 1, 'Settings should be available on every workspace page');
     assert.equal(await page.getByRole('button', { name: 'More', exact: true }).count(), 0, 'The toolbar should not display a More button');
     await checkNoHorizontalOverflow(page, 1440);
     await page.screenshot({ path: `${artifactDir}/${item.artifact}`, fullPage: true });
@@ -819,6 +846,36 @@ try {
       assert.ok(Math.abs(settingsReturnSeconds - 0.22) < 0.002, `Settings return transition should use a 220ms fade; got ${settingsReturnDuration}`);
     }
   }
+
+  // Pricing sections should cross-fade without inheriting the slow full-page transition.
+  await page.goto(`${baseUrl}#plans`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Make room for your next record.', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  const aiCreditsTab = page.getByRole('button', { name: 'AI credits', exact: true });
+  const pricingExit = page.locator('.sonora-pricing-panels-transition.sonora-transition-exit');
+  await Promise.all([aiCreditsTab.click(), pricingExit.waitFor({ state: 'visible' })]);
+  const pricingExitDuration = await pricingExit.evaluate((element) => getComputedStyle(element).animationDuration);
+  const pricingExitSeconds = Number.parseFloat(pricingExitDuration) * (pricingExitDuration.endsWith('ms') ? 0.001 : 1);
+  assert.ok(Math.abs(pricingExitSeconds - 0.18) < 0.002, `Pricing panel exit should use a 180ms fade; got ${pricingExitDuration}`);
+  const pricingEnter = page.locator('.sonora-pricing-panels-transition.sonora-transition-enter');
+  await pricingEnter.waitFor({ state: 'visible' });
+  const pricingEnterDuration = await pricingEnter.evaluate((element) => getComputedStyle(element).animationDuration);
+  const pricingEnterSeconds = Number.parseFloat(pricingEnterDuration) * (pricingEnterDuration.endsWith('ms') ? 0.001 : 1);
+  assert.ok(Math.abs(pricingEnterSeconds - 0.26) < 0.002, `Pricing panel entry should use a 260ms fade; got ${pricingEnterDuration}`);
+  await page.getByRole('heading', { name: 'Keep expensive AI work predictable.', exact: true, level: 2 }).waitFor({ state: 'visible' });
+
+  // The framed application should use more of a large display and follow dynamic viewport height.
+  await page.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Your studio', exact: true }).waitFor({ state: 'visible' });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const mediumWindow = await page.locator('[data-sonora-app-window]').boundingBox();
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const largeWindow = await page.locator('[data-sonora-app-window]').boundingBox();
+  assert.ok(mediumWindow && largeWindow && largeWindow.width > mediumWindow.width + 400,
+    `Sonora application window should expand with a wider display; medium=${mediumWindow?.width}px, large=${largeWindow?.width}px`);
+  assert.ok(largeWindow && largeWindow.height > (mediumWindow?.height ?? 0) + 60,
+    `Sonora application window should adapt to a taller viewport; medium=${mediumWindow?.height}px, large=${largeWindow?.height}px`);
+  await checkNoHorizontalOverflow(page, 1920);
+  await page.setViewportSize({ width: 1440, height: 1000 });
 
   // Review the core production workspaces at tablet and phone widths.
   // Keep the existing desktop screenshots above; this matrix checks the screens
@@ -981,7 +1038,11 @@ try {
   assert.ok(touchAddTrackBounds && touchAddTrackBounds.width >= 44 && touchAddTrackBounds.height >= 44,
     `Touch add-track target is ${touchAddTrackBounds?.width ?? 0}×${touchAddTrackBounds?.height ?? 0}px; expected at least 44×44px`);
   assert.equal(await touchPage.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Touch Studio should not show the old track-management shortcut');
-  assert.equal(await touchPage.getByRole('button', { name: 'Settings', exact: true }).count(), 0, 'Touch Studio should not show a Settings shortcut');
+  const touchSettingsButton = touchPage.getByRole('button', { name: 'Settings', exact: true });
+  assert.equal(await touchSettingsButton.count(), 1, 'Touch Studio should expose exactly one Settings action');
+  const touchSettingsBounds = await touchSettingsButton.boundingBox();
+  assert.ok(touchSettingsBounds && touchSettingsBounds.width >= 40 && touchSettingsBounds.height >= 40,
+    `Touch Settings target is ${touchSettingsBounds?.width ?? 0}×${touchSettingsBounds?.height ?? 0}px; expected at least 40×40px`);
   await touchPage.screenshot({ path: `${artifactDir}/studio-touch-tablet.png`, fullPage: true });
 
   await touchPage.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
