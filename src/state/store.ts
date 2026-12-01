@@ -542,11 +542,12 @@ export const useApp = create<AppState>((set, get) => ({
 
       // Metadata is quick to fetch. Show the project as soon as this completes;
       // audio decoding/resampling continues in the background, one asset at a time.
-      const [assets, analyses, exports] = await Promise.all([
+      const [assets, exports] = await Promise.all([
         db.listAssets(id),
-        db.listAssets(id).then((list) => db.loadAnalyses(list.map((asset) => asset.id))),
         db.listExports(id),
       ]);
+      if (!isCurrentLoad()) return;
+      const analyses = await db.loadAnalyses(assets.map((asset) => asset.id));
       if (!isCurrentLoad()) return;
 
       project.sampleRate = targetRate || project.sampleRate;
@@ -595,7 +596,8 @@ export const useApp = create<AppState>((set, get) => ({
 
       // Configure the project immediately. Each decoded/resampled file is then
       // transferred separately so the Studio can be used while the rest load.
-      syncEngine(project, {});
+      realtimeHost.syncAssets([]);
+      realtimeHost.pushProject(project);
       void get().init();
 
       const buffers: Record<string, AssetBuffer> = {};
