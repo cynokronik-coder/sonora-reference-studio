@@ -4,12 +4,14 @@ interface ScreenTransitionProps {
   transitionKey: string;
   children: ReactNode;
   className?: string;
+  resetScrollOnChange?: boolean;
 }
 
 const EXIT_DURATION_MS = 1300;
 
 /** Keeps the outgoing screen mounted, then fades in the latest destination. */
-export function ScreenTransition({ transitionKey, children, className = '' }: ScreenTransitionProps) {
+export function ScreenTransition({ transitionKey, children, className = '', resetScrollOnChange = false }: ScreenTransitionProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const latest = useRef({ key: transitionKey, content: children });
   const current = useRef({ key: transitionKey, content: children });
   const [displayedKey, setDisplayedKey] = useState(transitionKey);
@@ -34,6 +36,7 @@ export function ScreenTransition({ transitionKey, children, className = '' }: Sc
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const timer = window.setTimeout(() => {
+      if (resetScrollOnChange && rootRef.current) rootRef.current.scrollTop = 0;
       const next = latest.current;
       current.current = next;
       setDisplayedKey(next.key);
@@ -41,12 +44,13 @@ export function ScreenTransition({ transitionKey, children, className = '' }: Sc
     }, reducedMotion ? 0 : EXIT_DURATION_MS);
 
     return () => window.clearTimeout(timer);
-  }, [transitionKey, displayedKey]);
+  }, [transitionKey, displayedKey, resetScrollOnChange]);
 
   const content = displayedKey === transitionKey ? children : current.current.content;
 
   return (
     <div
+      ref={rootRef}
       aria-hidden={phase === 'exit'}
       className={`sonora-transition-surface sonora-transition-${phase} ${phase === 'exit' ? 'pointer-events-none' : ''} ${className}`}
     >
