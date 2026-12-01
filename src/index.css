@@ -314,6 +314,13 @@ input[type='range']:focus-visible::-moz-range-thumb {
   to { opacity: 0; }
 }
 
+.sonora-screen-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
 .sonora-transition-enter,
 .sonora-presence-enter {
   animation: sonora-opacity-enter 2100ms var(--sonora-ease-out) both;
