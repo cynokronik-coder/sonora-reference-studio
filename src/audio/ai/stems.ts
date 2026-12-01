@@ -81,6 +81,9 @@ export async function createStemSeparation(
     job_token: string;
     expires_at?: string;
   }>(response);
+  if (!/^sep_[A-Za-z0-9_-]{3,100}$/.test(payload.id) || typeof payload.job_token !== 'string' || payload.job_token.length < 32) {
+    throw new Error('Sonora returned an invalid separation session. Please try again.');
+  }
   return {
     id: payload.id,
     status: payload.status,

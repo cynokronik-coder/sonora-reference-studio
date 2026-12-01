@@ -568,7 +568,7 @@ async function requireStemUser(request) {
 }
 
 function getDisbandApiKey() {
-  if (DISBAND_API_KEY.length < 20 || /[\r\n]/.test(DISBAND_API_KEY)) {
+  if (!DISBAND_API_KEY || /[\r\n]/.test(DISBAND_API_KEY)) {
     throw Object.assign(new Error('Sonora’s stem-separation service is not configured yet. Please try again later.'), { statusCode: 503 });
   }
   return DISBAND_API_KEY;
