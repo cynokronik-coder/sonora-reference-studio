@@ -91,10 +91,10 @@ export function TransportBar({ showMoreTools = true, compactTopPadding = false }
             onClick={() => setToolsOpen((open) => !open)}
             className={`focus-ring inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold transition-colors ${toolsOpen ? 'border-[#A77AFF]/40 bg-[#8957FF]/[.12] text-[#C4A2FF]' : 'border-white/[.07] bg-transparent text-ink-300 hover:border-white/[.14] hover:bg-white/[.045] hover:text-white'}`}
           >
-            <Icon name="sliders" size={16} /> More tools
+            <Icon name="sliders" size={16} /> Playback tools
           </button>
           {toolsOpen && (
-            <div ref={toolsPanelRef} id="transport-more-tools" role="dialog" aria-label="More playback tools" tabIndex={-1} className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-white/[.10] bg-[#151426]/[.98] p-4 text-left shadow-floating backdrop-blur-xl">
+            <div ref={toolsPanelRef} id="transport-more-tools" role="dialog" aria-label="Playback tools" tabIndex={-1} className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-white/[.10] bg-[#151426]/[.98] p-4 text-left shadow-floating backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-ink-100">More playback tools</p>
                 <button type="button" onClick={closeTools} className="focus-ring rounded px-1 text-ink-500 hover:text-ink-100" aria-label="Close playback tools">×</button>
