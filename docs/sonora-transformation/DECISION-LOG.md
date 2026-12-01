@@ -183,3 +183,18 @@ Web guidance: follow existing React/Vite routing and state patterns, keep focuse
 Safety guidance: if CloudBase were introduced in a future, explicitly approved task, apply its change-safety protocol, user confirmation before non-trivial provider/data/security changes, deployment gate before exposure, and runtime credential protection (never return `x-cloudbase-context`, full headers or environment). No such runtime currently exists, so its provider-specific lint rule is not claimed to have been applied.
 
 Validation: this was a documentation-only compatibility decision. No code, UI, backend, Supabase, Render, billing or production data changed. No provider credentials or external MCP/CLI commands were used. The Resource 18 application validation remains CI `46518560479` and Chromium/WebKit `46518560296`; the documentation commit is subject to the repository's normal CI/browser workflows. No merge or deployment.
+
+
+## 2026-12-01 — Correct mobile workspace grid sizing from Playwright evidence
+
+Decision: responsive grids with desktop-only column declarations must explicitly use a constrained single-column base before the desktop breakpoint. Keep touch targets usable; compact only non-essential horizontal padding where the measured 360px Studio header needs it.
+
+Reason: the four-workspace Playwright matrix caught a 444px intrinsic Reference Match grid column inside a 390px viewport, plus narrow-screen action overflow. Fix the source layout rather than weakening the overflow assertions or hiding content behind the shell.
+
+Validation: code checkpoint `55040f641e88dae06ada757b4d660fa6d68815d1`; CI `46546497458` PASS (43 test files / 376 tests and TypeScript/Vite build); Chromium + WebKit browser smoke `46546497559` PASS; responsive screenshots at 1024/768/390/360px and desktop evidence are in artifact `15438039547`. No DSP, audio-engine, project, export, or billing behavior changed.
+
+## 2026-12-01 — Consolidate the completed transformation into main after validation
+
+Decision: per the user's explicit direction, integrate the validated `work/sonora-19-repository-transformation` branch into `main` using one pull request and a squash merge, rather than a stack of PRs. Leave historical PR #79 untouched.
+
+Boundaries: do not force-push, rewrite history, change Render settings, manually trigger a deploy, or deploy the production service. The existing `sonora-preview-pr8` service follows `main` and auto-deploys on commit; the production `sonora-vpwo` service has auto-deploy disabled. Verify the preview deploy after the merge and leave the production service unchanged.
