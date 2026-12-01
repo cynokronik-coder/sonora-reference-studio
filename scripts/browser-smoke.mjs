@@ -482,7 +482,14 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   await page.waitForURL('**/#studio');
-  await page.getByRole('button', { name: 'Add audio', exact: true }).waitFor({ state: 'visible' });
+  const addAudioButton = page.getByRole('button', { name: 'Add audio', exact: true });
+  await addAudioButton.waitFor({ state: 'visible' });
+  const studioBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
+  const addAudioBounds = await addAudioButton.boundingBox();
+  const tracksButtonBounds = await page.getByRole('button', { name: /Open tracks,/ }).boundingBox();
+  assert.ok(studioBrandBounds && addAudioBounds && tracksButtonBounds, 'Studio brand and header controls should have measurable bounds');
+  assert.ok(Math.abs(addAudioBounds.height - tracksButtonBounds.height) <= 1,
+    `Add audio height ${addAudioBounds.height}px should match Tracks height ${tracksButtonBounds.height}px`);
 
   // A new Studio session should prioritize the arrangement, while keeping the assistant one click away.
   const assistantToggle = page.getByRole('button', { name: 'AI Assistant', exact: true });
@@ -613,6 +620,10 @@ try {
   // and the non-modal dialog's keyboard focus lifecycle on a real product page.
   await page.goto(`${baseUrl}#reference`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Reference Match', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  const referenceBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
+  assert.ok(referenceBrandBounds, 'Reference navigation should render the Sonora brand marker');
+  assert.ok(Math.abs(referenceBrandBounds.x - studioBrandBounds.x) <= 1,
+    `Sonora logo should remain fixed: Studio x=${studioBrandBounds.x}px, Reference x=${referenceBrandBounds.x}px`);
   const referenceHeader = page.locator('main header').filter({
     has: page.getByRole('heading', { name: 'Reference Match', exact: true, level: 1 }),
   });
