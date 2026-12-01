@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useMemo, useState } from 'react';
 import { useApp } from '../state/store';
 import { Badge, Button, EmptyState, HelpTip, InfoRow, Panel, Select } from '../ui/Primitives';
@@ -5,6 +6,7 @@ import { BandChart, BandBars, LoudnessChart, Waveform } from '../ui/viz';
 import { formatBytes, formatTime } from '../audio/dsp/util';
 
 export default function Analysis() {
+  const { t } = useI18n();
   const project = useApp((state) => state.project);
   const assets = useApp((state) => state.assets);
   const analyses = useApp((state) => state.analyses);
@@ -13,7 +15,7 @@ export default function Analysis() {
   const selectAsset = useApp((state) => state.selectAsset);
   const analyzeAsset = useApp((state) => state.analyzeAsset);
   const busy = useApp((state) => state.busy);
-  if (!project) return <div className="p-5"><Panel><EmptyState title="No project open" description="Open a project to inspect audio analysis." /></Panel></div>;
+  if (!project) return <div className="p-5"><Panel><EmptyState title={t("No project open")} description="Open a project to inspect audio analysis." /></Panel></div>;
   const analysable = assets.filter((a) => a.role !== 'export');
   const asset = assets.find((a) => a.id === selectedAssetId) ?? analysable[0];
   const report = asset ? analyses[asset.id] : undefined;
