@@ -23,6 +23,8 @@ async function collect(entry) {
   }
 }
 
+for (const root of roots) await collect(root);
+
 function unwrap(node) {
   while (node && (
     ts.isParenthesizedExpression(node)
