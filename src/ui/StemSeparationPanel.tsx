@@ -232,7 +232,7 @@ export function StemSeparationPanel() {
               <T message="The processing provider deletes the uploaded source after reading it and removes result files one hour after the separation ends. Audio is not used to train its models according to its terms." />
             </p>
             <Button
-              block
+              className="w-full"
               disabled={working || !selectedAsset || overLimit || !consent || status?.status === 'ready'}
               onClick={() => void runSeparation()}
             >
