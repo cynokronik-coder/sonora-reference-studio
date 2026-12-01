@@ -255,8 +255,8 @@ export function detectLanguage(preferences: readonly string[]): LanguageCode {
   for (const preference of preferences) {
     const normalized = preference.trim().toLowerCase().replace(/_/g, '-');
     if (!normalized) continue;
-    if (normalized === 'pt-br' || normalized.startsWith('pt-')) return 'pt-BR';
-    if (normalized === 'zh-cn' || normalized === 'zh-sg' || normalized === 'zh') return 'zh-CN';
+    if (normalized === 'pt' || normalized.startsWith('pt-')) return 'pt-BR';
+    if (normalized === 'zh' || normalized.startsWith('zh-cn') || normalized.startsWith('zh-sg') || normalized.startsWith('zh-hans')) return 'zh-CN';
     if (normalized.startsWith('ja')) return 'ja';
     if (normalized.startsWith('ko')) return 'ko';
     if (normalized.startsWith('fr')) return 'fr';
