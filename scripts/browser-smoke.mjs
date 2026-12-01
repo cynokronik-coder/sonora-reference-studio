@@ -626,18 +626,17 @@ try {
   // Review the core production workspaces at tablet and phone widths.
   // Keep the existing desktop screenshots above; this matrix checks the screens
   // that previously had desktop-only evidence and verifies their primary controls stay on-screen.
-  // The preceding desktop route audit ends on Projects. Create a fresh,
-  // isolated test project before exercising project-gated workspace routes.
-  // This avoids relying on stale local IndexedDB entries from earlier checks.
-  const newProjectAction = page.getByRole('button', { name: 'New project', exact: true });
-  if (await newProjectAction.isVisible()) {
-    await newProjectAction.click();
+  // The preceding route checks may have left a project in IndexedDB.
+  // Reopen it for the workspace audit; create one only when storage is empty.
+  const existingProjectOpen = page.getByRole('button', { name: 'Open', exact: true }).first();
+  if (await existingProjectOpen.isVisible()) {
+    await existingProjectOpen.click();
   } else {
     await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   }
-  // Capture the route and visible content before entering the responsive matrix.
-  // Creating a project updates the in-memory project state; explicitly navigate to
-  // Studio so this audit does not depend on incidental route timing or hash state.
+  await page.waitForURL('**/#studio');
+
+  // Capture the actual opened-project state before entering the responsive matrix.
   const projectBootstrapDiagnostics = await page.evaluate(() => ({
     hash: window.location.hash,
     headings: Array.from(document.querySelectorAll('h1')).map((element) => ({
@@ -651,7 +650,6 @@ try {
   console.log('Responsive project bootstrap diagnostics:', JSON.stringify(projectBootstrapDiagnostics));
   await page.screenshot({ path: `${artifactDir}/responsive-project-bootstrap.png`, fullPage: true });
 
-  await page.evaluate(() => { window.location.hash = 'studio'; });
   await page.getByRole('heading', { name: 'Sonora', exact: true, level: 1 })
     .waitFor({ state: 'visible' });
 
