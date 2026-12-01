@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { Screen } from '../state/store';
 import { useApp } from '../state/store';
 import { Icon } from './Icon';
-import { Button, ProgressBar } from './Primitives';
+import { Button, ProgressBar, usePresence } from './Primitives';
 
 interface TourStep {
   target: string;
@@ -96,6 +96,7 @@ function rememberTour(screen: Screen, state: 'completed' | 'skipped') {
 }
 
 export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
+  const presence = usePresence(open);
   const hasProjects = useApp((state) => state.projects.length > 0);
   const steps = useMemo(() => {
     if (screen === 'projects' && !hasProjects) {
@@ -244,7 +245,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
     };
   }, [open, screen, steps.length]);
 
-  if (!open || !step || typeof document === 'undefined') return null;
+  if (!presence.present || !step || typeof document === 'undefined') return null;
 
   const skip = () => {
     rememberTour(screen, 'skipped');
@@ -270,7 +271,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[1200]">
+    <div aria-hidden={!open} className={`fixed inset-0 z-[1200] sonora-presence-${presence.phase} ${!open ? "pointer-events-none" : ""}`}>
       {rect ? (
         <>
           <div className="fixed left-0 top-0 w-full" style={{ ...spotlightStyle, height: rect.top }} />
@@ -292,7 +293,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
         aria-modal="true"
         aria-labelledby="sonora-tour-title"
         tabIndex={-1}
-        className="fixed w-[min(360px,calc(100vw-32px))] rounded-xl border border-white/[.11] bg-[rgba(20,20,37,.96)] p-4 text-left shadow-floating backdrop-blur-xl sonora-tour-surface sonora-tour-motion"
+        className="fixed w-[min(360px,calc(100vw-32px))] rounded-xl border border-white/[.11] bg-[rgba(20,20,37,.96)] p-4 text-left shadow-floating backdrop-blur-xl sonora-tour-surface"
         style={{ top: tooltip.top, left: tooltip.left }}
       >
         <div className="mb-2 flex items-center justify-between gap-3">
