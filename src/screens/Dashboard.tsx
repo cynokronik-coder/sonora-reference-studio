@@ -1,5 +1,5 @@
 import { useApp } from '../state/store';
-import { AUDIO_ACCEPT, Badge, Button, EmptyState, HelpTip, Panel, useFilePicker } from '../ui/Primitives';
+import { AUDIO_ACCEPT, Badge, Button, HelpTip, Panel, useFilePicker } from '../ui/Primitives';
 import { formatTime } from '../audio/dsp/util';
 import { Icon, type SonoraIconName } from '../ui/Icon';
 
@@ -37,11 +37,9 @@ const FEATURES = [
 ];
 
 export default function Dashboard() {
-  const projects = useApp((state) => state.projects);
   const project = useApp((state) => state.project);
   const exports = useApp((state) => state.exports);
   const createProject = useApp((state) => state.createProject);
-  const openProject = useApp((state) => state.openProject);
   const importFiles = useApp((state) => state.importFiles);
   const analyses = useApp((state) => state.analyses);
   const mode = useApp((state) => state.mode);
@@ -159,9 +157,9 @@ export default function Dashboard() {
                 onClick={() => go(feature.screen)}
                 className="group rounded-xl border border-ink-700 bg-ink-900/80 p-4 text-left transition-[background-color,border-color] hover:border-ink-500 hover:bg-ink-800/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <span className="flex items-center gap-3 text-ink-100">
-                  <Icon name={feature.icon} size={18} />
-                  <span className="text-sm font-semibold">{feature.title}</span>
+                <span className="flex min-h-7 items-center gap-3 text-ink-100">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center"><Icon name={feature.icon} size={18} /></span>
+                  <span className="block min-h-5 text-sm font-semibold leading-5">{feature.title}</span>
                 </span>
                 <span className="mt-1 block text-xs leading-5 text-ink-400">{feature.subtitle}</span>
                 <span className="mt-4 block text-2xs text-ink-300 group-hover:text-accent">{project ? 'Open workspace' : 'Create a project first'}</span>
@@ -171,41 +169,6 @@ export default function Dashboard() {
         </div>
 
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-medium text-ink-100">Recent projects</h2>
-            </div>
-            <Button size="sm" variant="ghost" onClick={() => useApp.getState().setScreen('projects')}>All projects</Button>
-          </div>
-          <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-4">
-            {projects.length === 0 ? (
-              <EmptyState
-                title="Your studio starts here"
-                description="Create a project or import your first song. Sonora will keep the original audio untouched."
-                action={<Button size="sm" variant="primary" onClick={importTarget}>Import first song</Button>}
-              />
-            ) : (
-              <div className="space-y-1">
-                {projects.slice(0, 5).map((entry) => (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    onClick={() => void openProject(entry.id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-ink-800"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-xs font-medium text-ink-100">{entry.name}</span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink-400">
-                        <span>Edited {new Date(entry.updatedAt).toLocaleDateString()}</span>
-                        <span>{entry.trackCount} tracks</span>
-                      </span>
-                    </span>
-                    {entry.hasReference ? <Badge tone="info">Reference</Badge> : <span className="text-ink-600">↗</span>}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
           <Panel title="Recent exports" right={<HelpTip title="What is an export?">An export is a newly rendered audio file created from your current processing chain. The original uploaded file is not overwritten.</HelpTip>}>
             {exports.length === 0 ? (
               <p className="text-2xs leading-relaxed text-ink-500">Your finished WAV, AIFF or MP3 renders will appear here.</p>

@@ -570,11 +570,13 @@ export function HelpTip({
   children,
   steps,
   label = 'Explain this',
+  align = 'end',
 }: {
   title: string;
   children: ReactNode;
   steps?: string[];
   label?: string;
+  align?: 'start' | 'end';
 }) {
   const [open, setOpen] = useState(false);
   const presence = usePresence(open);
@@ -638,7 +640,7 @@ export function HelpTip({
           aria-label={title}
           aria-hidden={!open}
           tabIndex={-1}
-          className={`sonora-help-popover absolute right-0 top-9 z-50 block w-[min(300px,85vw)] rounded-xl border border-white/[.10] bg-[#151426]/95 p-3 text-left shadow-floating backdrop-blur-xl sonora-presence-${presence.phase} ${!open ? 'pointer-events-none' : ''}`}
+          className={`sonora-help-popover absolute ${align === 'start' ? 'left-0 right-auto' : 'right-0'} top-9 z-50 block w-[min(300px,85vw)] rounded-xl border border-white/[.10] bg-[#151426]/95 p-3 text-left shadow-floating backdrop-blur-xl sonora-presence-${presence.phase} ${!open ? 'pointer-events-none' : ''}`}
         >
           <span className="flex items-start justify-between gap-3">
             <span className="text-xs font-semibold text-ink-100">{title}</span>

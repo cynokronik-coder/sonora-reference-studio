@@ -13,7 +13,7 @@ import Analysis from './screens/Analysis';
 import Export from './screens/Export';
 import Settings from './screens/Settings';
 import Learn from './screens/Learn';
-import { Button, EmptyState, Panel, ProgressBar } from './ui/Primitives';
+import { ProgressBar } from './ui/Primitives';
 import TopNavigation from './ui/TopNavigation';
 import { GuidedTour } from './ui/GuidedTour';
 import { AssistantPanel } from './ui/Mixer';
@@ -175,7 +175,8 @@ export default function App() {
   if (showLanding) return <Landing onEnterStudio={enterStudio} onOpenPricing={openPricing} onOpenAccount={openAccount} />;
 
   const active = NAV.find((item) => item.screen === screen);
-  const blocked = active?.requiresProject && !project;
+  const blocked = Boolean(active?.requiresProject && !project);
+  const displayScreen: Screen = blocked ? 'projects' : screen;
 
   return (
     <div className="relative flex h-screen w-full overflow-hidden bg-sonora-canvas p-3 text-ink-100 sm:p-5 lg:p-7">
@@ -184,8 +185,7 @@ export default function App() {
 
       <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[30px] border border-white/[.12] bg-[#0D0D1B]/80 shadow-[0_24px_80px_rgba(0,0,0,.48)]">
         <TopNavigation
-          screen={screen}
-          projectName={project?.name}
+          screen={displayScreen}
           projectOpen={Boolean(project)}
           mode={mode}
           onModeChange={setMode}
@@ -213,39 +213,29 @@ export default function App() {
           </div>
         )}
 
-        <main className="relative z-0 min-h-0 flex-1 overflow-y-auto rounded-b-[26px]">
-          <ScreenTransition transitionKey={`${screen}:${blocked ? 'blocked' : 'ready'}`} className="h-full min-h-full">
-          {blocked ? (
-            <div className="p-5">
-              <Panel>
-                <EmptyState
-                  title="Open a project first"
-                  description="This workspace needs a project. Create one or open an existing project, then import audio."
-                  action={<Button variant="primary" onClick={() => setScreen('projects')}>Go to projects</Button>}
-                />
-              </Panel>
-            </div>
-          ) : screen === 'dashboard' ? (
+        <main className="relative z-0 min-h-0 flex-1 overflow-hidden rounded-b-[26px]">
+          <ScreenTransition transitionKey={displayScreen} resetScrollOnChange className="sonora-screen-scroll h-full min-h-0">
+          {displayScreen === 'dashboard' ? (
             <Dashboard />
-          ) : screen === 'projects' ? (
+          ) : displayScreen === 'projects' ? (
             <Projects />
-          ) : screen === 'plans' ? (
+          ) : displayScreen === 'plans' ? (
             <Monetization onOpenAccount={openAccount} />
-          ) : screen === 'account' ? (
+          ) : displayScreen === 'account' ? (
             <Account />
-          ) : screen === 'studio' ? (
+          ) : displayScreen === 'studio' ? (
             <Studio onStartTour={() => setTourOpen(true)} onExpandAssistant={openAssistantFullScreen} onOpenAccount={openAccount} onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
-          ) : screen === 'reference' ? (
+          ) : displayScreen === 'reference' ? (
             <ReferenceMatch />
-          ) : screen === 'mastering' ? (
+          ) : displayScreen === 'mastering' ? (
             <Mastering />
-          ) : screen === 'presets' ? (
+          ) : displayScreen === 'presets' ? (
             <Presets />
-          ) : screen === 'analysis' ? (
+          ) : displayScreen === 'analysis' ? (
             <Analysis />
-          ) : screen === 'export' ? (
+          ) : displayScreen === 'export' ? (
             <Export />
-          ) : screen === 'learn' ? (
+          ) : displayScreen === 'learn' ? (
             <Learn />
           ) : (
             <Settings />

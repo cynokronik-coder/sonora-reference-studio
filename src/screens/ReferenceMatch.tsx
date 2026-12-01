@@ -178,7 +178,7 @@ export default function ReferenceMatch() {
         </div>
       </header>
 
-      <TransportBar />
+      <TransportBar compactTopPadding />
 
       {hasStaleSectionReports && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-signal-amber/25 bg-signal-amber/[.06] px-4 py-3">
