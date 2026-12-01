@@ -289,6 +289,28 @@ input[type='range']:focus-visible::-moz-range-thumb {
   transform: scale(0.97);
 }
 
+/* Long opacity-only fades for page/section changes and floating surfaces. */
+@keyframes sonora-opacity-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sonora-opacity-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.sonora-transition-enter,
+.sonora-presence-enter {
+  animation: sonora-opacity-enter 2400ms var(--sonora-ease-out) both;
+}
+
+.sonora-transition-exit,
+.sonora-presence-exit {
+  animation: sonora-opacity-exit 2000ms var(--sonora-ease) both;
+  pointer-events: none;
+}
+
 @keyframes sonora-tour-pop {
   from {
     opacity: 0;
