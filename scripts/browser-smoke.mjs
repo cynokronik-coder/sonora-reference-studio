@@ -97,7 +97,7 @@ async function checkNoHorizontalOverflow(page, width) {
   for (const [index, main] of metrics.mains.entries()) {
     assert.ok(
       main.scrollWidth <= main.clientWidth + 1,
-      `Horizontal overflow inside main[${index}] at ${width}px: content=${main.scrollWidth}px, viewport=${main.clientWidth}px`,
+      `Horizontal overflow inside main[${index}] at ${width}px: content=${main.scrollWidth}px, viewport=${main.clientWidth}px; elements=${JSON.stringify(main.offenders)}`,
     );
   }
 }
