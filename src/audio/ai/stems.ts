@@ -14,6 +14,7 @@ export type DisbandStemId = (typeof DISBAND_STEMS)[number];
 export interface StemSeparationCreated {
   id: string;
   status: string;
+  jobToken: string;
   expiresAt: string | null;
 }
 
@@ -42,9 +43,12 @@ export function estimateSixStemCredits(durationSeconds: number): number {
   return Math.max(10, Math.ceil((durationSeconds / 60) * 10));
 }
 
-async function authHeaders(): Promise<Record<string, string>> {
+async function authHeaders(jobToken?: string): Promise<Record<string, string>> {
   const accessToken = await getAuthAccessToken();
-  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+  return {
+    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    ...(jobToken ? { 'X-Sonora-Job-Token': jobToken } : {}),
+  };
 }
 
 async function parseResponse<T>(response: Response): Promise<T> {
@@ -74,21 +78,24 @@ export async function createStemSeparation(
   const payload = await parseResponse<{
     id: string;
     status: string;
+    job_token: string;
     expires_at?: string;
   }>(response);
   return {
     id: payload.id,
     status: payload.status,
+    jobToken: payload.job_token,
     expiresAt: payload.expires_at ?? null,
   };
 }
 
 export async function getStemSeparationStatus(
   id: string,
+  jobToken: string,
   signal?: AbortSignal,
 ): Promise<StemSeparationStatus> {
   const response = await fetch(`/api/stems/separations/${encodeURIComponent(id)}`, {
-    headers: await authHeaders(),
+    headers: await authHeaders(jobToken),
     signal,
   });
   const payload = await parseResponse<{
@@ -125,11 +132,12 @@ export async function getStemSeparationStatus(
 export async function downloadSeparatedStem(
   separationId: string,
   stemId: DisbandStemId,
+  jobToken: string,
   signal?: AbortSignal,
 ): Promise<Blob> {
   const response = await fetch(
     `/api/stems/separations/${encodeURIComponent(separationId)}/stems/${encodeURIComponent(stemId)}`,
-    { headers: await authHeaders(), signal },
+    { headers: await authHeaders(jobToken), signal },
   );
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { error?: string } | null;
