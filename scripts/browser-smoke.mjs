@@ -561,6 +561,8 @@ try {
   const ratioBeforeDrag = Number(await compressorRatio.getAttribute('aria-valuenow'));
   const ratioBounds = await compressorRatio.boundingBox();
 
+  assert.equal(await compressorRatio.getAttribute('aria-orientation'), 'vertical',
+    'A rotary control should announce its vertical drag direction');
   assert.ok(ratioBounds && ratioBounds.width >= 44 && ratioBounds.height >= 44,
     'A rotary control should provide a touch-sized hit target');
   await page.mouse.move(ratioBounds.x + ratioBounds.width / 2, ratioBounds.y + ratioBounds.height / 2);
@@ -602,6 +604,9 @@ try {
   await page.keyboard.press('ArrowUp');
   assert.ok(Number(await makeupFader.getAttribute('aria-valuenow')) > makeupBeforeKey,
     'Arrow keys should operate vertical faders');
+  await makeupFader.dblclick();
+  assert.equal(Number(await makeupFader.getAttribute('aria-valuenow')), 0,
+    'Double-click should restore a fader to its actual DSP default');
   assert.equal(await makeupFader.getAttribute('data-dsp-automated'), 'false',
     'A base parameter without an enabled lane should not be marked automated');
 
