@@ -581,6 +581,16 @@ try {
   await makeupFader.waitFor({ state: 'visible' });
   assert.equal(await makeupFader.getAttribute('aria-orientation'), 'vertical',
     'Level parameters should use accessible vertical faders');
+  const makeupBounds = await makeupFader.boundingBox();
+  assert.ok(makeupBounds && makeupBounds.width >= 40 && makeupBounds.height >= 44,
+    'A vertical fader should provide a touch-sized hit target');
+  const makeupBeforeDrag = Number(await makeupFader.getAttribute('aria-valuenow'));
+  await page.mouse.move(makeupBounds.x + makeupBounds.width / 2, makeupBounds.y + makeupBounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(makeupBounds.x + makeupBounds.width / 2, makeupBounds.y + makeupBounds.height / 2 - 20, { steps: 3 });
+  await page.mouse.up();
+  assert.notEqual(Number(await makeupFader.getAttribute('aria-valuenow')), makeupBeforeDrag,
+    'Pointer dragging should change the real fader parameter');
   await makeupFader.focus();
   const makeupBeforeKey = Number(await makeupFader.getAttribute('aria-valuenow'));
   await page.keyboard.press('ArrowUp');
