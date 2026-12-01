@@ -95,8 +95,8 @@ for (const file of sourceFiles) {
 
   const visit = (node) => {
     if (ts.isJsxText(node)) {
-      const value = node.text.replace(/\\s+/g, ' ').trim();
-      if (value && /[A-Za-zÀ-ž\\u3040-\\u30ff\\u3400-\\u9fff]/.test(value)) {
+      const value = node.text.replace(/\s+/g, ' ').trim();
+      if (value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
         rawTextNodes += 1;
         if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'text', value: value.slice(0, 120) });
       }
@@ -104,7 +104,7 @@ for (const file of sourceFiles) {
 
     if (ts.isJsxExpression(node) && node.expression) {
       const value = stringValue(node.expression);
-      if (value && /[A-Za-zÀ-ž\\u3040-\\u30ff\\u3400-\\u9fff]/.test(value)) {
+      if (value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
         rawTextNodes += 1;
         if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'expression-text', value: value.slice(0, 120) });
       }
@@ -112,7 +112,7 @@ for (const file of sourceFiles) {
 
     if (ts.isJsxAttribute(node)) {
       const name = propertyName(node.name);
-      const parentTag = node.parent && ts.isJsxOpeningElement(node.parent)
+      const parentTag = node.parent && (ts.isJsxOpeningElement(node.parent) || ts.isJsxSelfClosingElement(node.parent))
         ? jsxTagName(node.parent.tagName)
         : null;
       if (parentTag === 'T' && name === 'message') localizedMessageProps += 1;
@@ -122,7 +122,7 @@ for (const file of sourceFiles) {
           : node.initializer && ts.isJsxExpression(node.initializer)
             ? stringValue(node.initializer.expression)
             : null;
-        if (value && /[A-Za-zÀ-ž\\u3040-\\u30ff\\u3400-\\u9fff]/.test(value)) {
+        if (value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
           rawUiAttributes += 1;
           if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'attribute', value: value.slice(0, 120) });
         } else if (node.initializer && ts.isJsxExpression(node.initializer) && node.initializer.expression
@@ -134,7 +134,7 @@ for (const file of sourceFiles) {
 
     if (ts.isPropertyAssignment(node) && uiPropertyNames.has(propertyName(node.name))) {
       const value = stringValue(node.initializer);
-      if (value && /[A-Za-zÀ-ž\\u3040-\\u30ff\\u3400-\\u9fff]/.test(value)) {
+      if (value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
         rawUiAttributes += 1;
         if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'property', value: value.slice(0, 120) });
       }
