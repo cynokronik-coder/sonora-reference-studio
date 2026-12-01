@@ -16,6 +16,28 @@ export interface ClipState {
   gainDb: number;
 }
 
+/** MIDI notes imported as a visual reference; they are not sent to the audio engine. */
+export interface MidiNoteState {
+  pitch: number;
+  velocity: number;
+  channel: number;
+  /** Absolute timeline position in seconds. */
+  start: number;
+  /** Note length in seconds. */
+  duration: number;
+}
+
+/** A read-only MIDI region attached to an instrument/reference track. */
+export interface MidiClipState {
+  id: string;
+  name: string;
+  /** Timeline position in seconds. */
+  start: number;
+  /** Region length in seconds. */
+  duration: number;
+  notes: MidiNoteState[];
+}
+
 export type CurveType = 0 | 1; // 0 linear, 1 exponential
 
 export interface AutomationPoint {
@@ -69,6 +91,8 @@ export interface TrackState {
   processors: ProcessorNodeState[];
   automation: AutomationLane[];
   clips: ClipState[];
+  /** Optional for backward compatibility with projects saved before MIDI reference import. */
+  midiClips?: MidiClipState[];
   height: number;
 }
 
