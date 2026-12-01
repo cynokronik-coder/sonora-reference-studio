@@ -3,6 +3,7 @@ import type { Screen, Mode } from '../state/store';
 import { Icon } from './Icon';
 import { usePresence } from './Primitives';
 import { FullscreenButton } from './FullscreenButton';
+import { SearchButton } from './SearchButton';
 
 interface TopNavigationProps {
   screen: Screen;
@@ -12,8 +13,6 @@ interface TopNavigationProps {
   onNavigate: (screen: Screen) => void;
   onOpenAssistant: () => void;
   onOpenCommandPalette: () => void;
-  onUndo: () => void;
-  onRedo: () => void;
   onOpenLanding: () => void;
   onStartTour: () => void;
 }
@@ -45,8 +44,6 @@ export default function TopNavigation({
   onNavigate,
   onOpenAssistant,
   onOpenCommandPalette,
-  onUndo,
-  onRedo,
   onOpenLanding,
   onStartTour,
 }: TopNavigationProps) {
@@ -274,18 +271,12 @@ export default function TopNavigation({
 
       <div className="flex shrink-0 items-center gap-1.5">
         <div className="sonora-toolbar-actions flex items-center gap-1.5">
-          <button type="button" onClick={onOpenCommandPalette} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
-            <Icon name="search" size={17} />
-            <span className="hidden text-xs font-medium 2xl:inline">Search</span>
-            <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 2xl:inline">⌘K</kbd>
-          </button>
+          <SearchButton onClick={onOpenCommandPalette} />
           <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
           <button type="button" onClick={onStartTour} title="Start guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 sm:inline-flex">
             <Icon name="sparkles" size={16} /> <span className="hidden sm:inline">Tour</span>
           </button>
         </div>
-        <button type="button" onClick={onUndo} title="Undo" aria-label="Undo" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-lg border border-white/[.07] text-[10px] font-semibold text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100 sm:inline-flex">Undo</button>
-        <button type="button" onClick={onRedo} title="Redo" aria-label="Redo" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-lg border border-white/[.07] text-[10px] font-semibold text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100 sm:inline-flex">Redo</button>
         <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'}`}>
           <Icon name="sliders" size={17} />
         </button>
