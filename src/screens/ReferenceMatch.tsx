@@ -166,13 +166,13 @@ export default function ReferenceMatch() {
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-400">Compare measured production characteristics and move your mix toward a sound you love, while keeping every creative decision in your hands.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" className="!text-[12px]" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'reference'))}>
+          <Button size="sm" variant="secondary" className="!h-9 !min-h-9 !px-3 !text-[12px] !font-medium !leading-4" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'reference'))}>
             <Icon name="upload" size={14} /> Upload reference
           </Button>
-          <Button size="sm" onClick={() => void analyzeProjectAssets()} disabled={(!targetId && referenceIds.length === 0) || Boolean(busy)}>
+          <Button size="sm" className="!h-9 !min-h-9 !px-3 !text-[12px] !font-medium !leading-4" onClick={() => void analyzeProjectAssets()} disabled={(!targetId && referenceIds.length === 0) || Boolean(busy)}>
             {hasStaleSectionReports ? 'Update analyses' : 'Analyse all'}
           </Button>
-          <Button size="sm" variant="primary" onClick={() => void generateMatch()} disabled={!ready || Boolean(busy)}>
+          <Button size="sm" variant="primary" className="!h-9 !min-h-9 !px-3 !text-[12px] !font-medium !leading-4" onClick={() => void generateMatch()} disabled={!ready || Boolean(busy)}>
             <Icon name="sparkles" size={14} /> Generate chain
           </Button>
         </div>
