@@ -650,13 +650,16 @@ try {
   console.log('Responsive project bootstrap diagnostics:', JSON.stringify(projectBootstrapDiagnostics));
   await page.screenshot({ path: `${artifactDir}/responsive-project-bootstrap.png`, fullPage: true });
 
-  await page.getByRole('heading', { name: 'Sonora', exact: true, level: 1 })
+  // Studio identifies its active workspace through its primary action. The
+  // branded H1 belongs to a hidden navigation variant and is not a reliable
+  // readiness signal for this route.
+  await page.getByRole('button', { name: 'Add audio', exact: true })
     .waitFor({ state: 'visible' });
 
   const responsiveWorkspaceAudit = [
     {
       route: 'studio',
-      heading: 'Sonora',
+      heading: null,
       controls: [{ role: 'button', name: 'Add audio' }],
       artifact: 'studio',
     },
@@ -692,8 +695,10 @@ try {
       // Navigate through the app hash instead of reloading the document.
       // A full reload clears the current in-memory project and correctly gates Studio routes.
       await page.evaluate((route) => { window.location.hash = route; }, item.route);
-      await page.getByRole('heading', { name: item.heading, exact: true, level: 1 })
-        .waitFor({ state: 'visible' });
+      const routeReady = item.heading
+        ? page.getByRole('heading', { name: item.heading, exact: true, level: 1 })
+        : page.getByRole(item.controls[0].role, { name: item.controls[0].name, exact: true });
+      await routeReady.waitFor({ state: 'visible' });
       await page.evaluate(() => {
         window.scrollTo(0, 0);
         const main = document.querySelector('main');
