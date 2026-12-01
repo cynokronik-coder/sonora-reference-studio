@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import type { Screen, Mode } from '../state/store';
 import { Icon } from './Icon';
 import { HelpTip, usePresence } from './Primitives';
+import { FullscreenButton } from './FullscreenButton';
 
 interface TopNavigationProps {
   screen: Screen;
@@ -170,7 +171,8 @@ export default function TopNavigation({
       <nav aria-label="Primary navigation" className="flex min-w-0 flex-1 items-center gap-1">
         <div
           ref={primaryNavRef}
-          className="sonora-primary-nav no-scrollbar flex min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto px-1"
+          data-sonora-toolbar="primary"
+          className="sonora-toolbar sonora-primary-nav no-scrollbar flex min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto px-1"
         >
         {PRIMARY_LINKS.map((item, index) => {
           const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
@@ -192,9 +194,9 @@ export default function TopNavigation({
             >
               {index === 0 && <Icon name="waveform" size={17} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 1 && <Icon name="equalizer" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
-              {index === 2 && <Icon name="audio-lines" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
+              {index === 2 && <Icon name="target" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 3 && <Icon name="sparkles" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
-              <span>{item.label}</span>
+              <span className="sonora-toolbar-label">{item.label}</span>
               {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />}
             </button>
           );
@@ -279,6 +281,7 @@ export default function TopNavigation({
           <span className="hidden text-xs font-medium 2xl:inline">Search</span>
           <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 2xl:inline">⌘K</kbd>
         </button>
+        <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
         {projectName && (
           <div className="hidden max-w-[170px] items-center gap-2 rounded-lg border border-white/[.07] bg-white/[.025] px-2.5 py-1.5 xl:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#8EDB75]" />

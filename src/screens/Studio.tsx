@@ -5,6 +5,7 @@ import { AUDIO_ACCEPT, Badge, Button, EmptyState, IconButton, Modal, Panel, Para
 import { FlyoutMenu } from '../ui/FlyoutMenu';
 import { Icon } from '../ui/Icon';
 import { ScreenTransition } from '../ui/ScreenTransition';
+import { FullscreenButton } from '../ui/FullscreenButton';
 import { Mixer, TransportBar, AssistantPanel } from '../ui/Mixer';
 import { Rack } from '../ui/Rack';
 import { LevelMeter, useMeters } from '../ui/viz';
@@ -178,12 +179,12 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
-      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8 lg:px-10">
+      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-1 border-b border-white/[.07] bg-[#0D0D1B] px-3 sm:gap-3 sm:px-5 lg:px-10">
         <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-          <div data-sonora-brand className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
+          <div data-sonora-brand className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF] sm:h-11 sm:w-11">
             <Icon name="audio-lines" size={24} />
           </div>
-          <div className="min-w-0">
+          <div className="hidden min-w-0 sm:block">
             <h1 className="truncate text-base font-semibold tracking-[-.02em] text-white">Sonora</h1>
             <p className="max-w-[360px] truncate text-xs text-ink-400">
               {project.name} · {project.tracks.length} tracks · {(project.sampleRate / 1000).toFixed(1)} kHz
@@ -199,30 +200,32 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           </div>
         </div>
 
-        <nav aria-label="Studio navigation" className="no-scrollbar flex min-w-0 items-center justify-center gap-0.5 overflow-x-auto px-1">
+        <nav data-sonora-toolbar="studio" aria-label="Studio navigation" className="sonora-toolbar flex min-w-0 shrink items-center justify-center gap-0.5">
           <button type="button" onClick={() => setWorkspace('arrangement')} aria-current="page" className="relative flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#8957FF]/15 px-4 text-xs font-medium text-white transition-colors sm:px-5 sm:text-sm">
-            <Icon name="waveform" size={15} className="text-[#C4A2FF]" /> Studio
+            <Icon name="waveform" size={15} className="text-[#C4A2FF]" /><span className="sonora-toolbar-label hidden sm:inline">Studio</span>
             <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />
           </button>
           <button type="button" onClick={() => useApp.getState().setScreen('reference')} className="focus-ring flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:px-5 sm:text-sm">
-            <Icon name="audio-lines" size={15} className="text-ink-500" /> Reference
+            <Icon name="target" size={15} className="text-ink-500" /><span className="sonora-toolbar-label hidden sm:inline">Reference</span>
           </button>
-          <button type="button" onClick={() => setAssistantOpen((open) => !open)} aria-pressed={assistantOpen} className={`focus-ring flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-medium transition-colors sm:px-5 sm:text-sm ${assistantOpen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-400 hover:bg-white/[.04] hover:text-white'}`}>
-            <Icon name="sparkles" size={15} /> AI Assistant
+          <button type="button" onClick={() => useApp.getState().setScreen("mastering")} aria-label="Mastering" title="Mastering" className="focus-ring flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:px-5 sm:text-sm"><Icon name="equalizer" size={15} /><span className="sonora-toolbar-label hidden sm:inline">Mastering</span></button>
+          <button type="button" onClick={() => setAssistantOpen((open) => !open)} aria-label="AI Assistant" title="AI Assistant" aria-pressed={assistantOpen} className={`focus-ring flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-medium transition-colors sm:px-5 sm:text-sm ${assistantOpen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-400 hover:bg-white/[.04] hover:text-white'}`}>
+            <Icon name="sparkles" size={15} /><span className="sonora-toolbar-label hidden sm:inline">AI Assistant</span>
           </button>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button type="button" onClick={onOpenCommandPalette} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <button type="button" onClick={() => onOpenCommandPalette?.()} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
             <Icon name="search" size={17} />
             <span className="hidden text-xs font-medium xl:inline">Search</span>
             <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 xl:inline">⌘K</kbd>
           </button>
-          <button type="button" data-tour="studio-tracks" onClick={() => setTracksOpen(true)} title="Manage tracks and buses" aria-label={`Open tracks, ${project.tracks.length} tracks`} className="inline-flex h-10 items-center rounded-lg border border-white/[.08] bg-white/[.025] px-2.5 text-xs text-ink-300 transition-colors hover:bg-white/[.06] hover:text-white">
+          <FullscreenButton className="hidden h-9 w-9 sm:inline-flex sm:h-10 sm:w-10" />
+          <button type="button" data-tour="studio-tracks" onClick={() => setTracksOpen(true)} title="Manage tracks and buses" aria-label={`Open tracks, ${project.tracks.length} tracks`} className="hidden h-10 items-center rounded-lg border border-white/[.08] bg-white/[.025] px-2.5 text-xs text-ink-300 transition-colors hover:bg-white/[.06] hover:text-white md:inline-flex">
             Tracks <span className="ml-1 text-ink-500">{project.tracks.length}</span>
           </button>
-          <Button size="sm" variant="primary" className="!min-h-10 !gap-1.5 !px-3 !py-1.5 !text-xs" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /> Add audio</Button>
-          <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15">
+          <Button size="sm" variant="primary" className="!h-9 !min-h-9 !w-9 !min-w-9 !gap-0 !px-0 !py-0 sm:!h-10 sm:!w-auto sm:!min-w-0 sm:!gap-1.5 sm:!px-3 sm:!py-1.5" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /><span className="hidden sm:inline">Add audio</span><span className="sr-only sm:hidden">Add audio</span></Button>
+          <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 lg:inline-flex">
             <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
           </button>
           <button type="button" onClick={() => useApp.getState().setScreen('settings')} aria-label="Settings" title="Settings" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#1D1D30] text-ink-300 transition-colors hover:border-[#A77AFF]/50 hover:text-white sm:inline-flex">

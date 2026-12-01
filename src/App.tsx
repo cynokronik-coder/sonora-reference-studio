@@ -234,7 +234,7 @@ export default function App() {
           ) : screen === 'account' ? (
             <Account />
           ) : screen === 'studio' ? (
-            <Studio onStartTour={() => setTourOpen(true)} onExpandAssistant={openAssistantFullScreen} onOpenAccount={openAccount} />
+            <Studio onStartTour={() => setTourOpen(true)} onExpandAssistant={openAssistantFullScreen} onOpenAccount={openAccount} onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
           ) : screen === 'reference' ? (
             <ReferenceMatch />
           ) : screen === 'mastering' ? (

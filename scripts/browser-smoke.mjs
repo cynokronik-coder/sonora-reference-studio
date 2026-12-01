@@ -489,6 +489,20 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   await page.waitForURL('**/#studio');
+
+  // Studio Search opens the shared command palette instead of being inert.
+  await page.getByRole('button', { name: 'Search Sonora', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search Sonora navigation' }).waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog', { name: 'Search Sonora' }).waitFor({ state: 'detached' });
+
+  // Studio has a direct Mastering destination and a fullscreen affordance.
+  await page.getByRole('button', { name: 'Enter full screen', exact: true }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Mastering', exact: true }).click();
+  await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Studio', exact: true }).click();
+  await page.waitForURL('**/#studio');
+
   const addAudioButton = page.getByRole('button', { name: 'Add audio', exact: true });
   await addAudioButton.waitFor({ state: 'visible' });
   const studioBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();

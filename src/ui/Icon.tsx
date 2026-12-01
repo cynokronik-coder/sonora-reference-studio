@@ -15,6 +15,7 @@ export type SonoraIconName =
   | 'guitar'
   | 'headphones'
   | 'microphone'
+  | 'minimize'
   | 'music'
   | 'pause'
   | 'play'
@@ -23,6 +24,8 @@ export type SonoraIconName =
   | 'search'
   | 'settings'
   | 'square'
+  | 'spectrum'
+  | 'target'
   | 'undo'
   | 'redo'
   | 'skip-back'
@@ -56,6 +59,7 @@ const ICON_PATHS: Record<SonoraIconName, string[]> = {
   guitar: ['m11 3 2 2-3 3-2-2 3-3Z', 'm8 8-5 5a2 2 0 0 0 3 3l5-5', 'm13 5 6 6', 'M16 8l2-2 3 3-2 2'],
   headphones: ['M3 14v-3a9 9 0 0 1 18 0v3', 'M3 14h4v7H5a2 2 0 0 1-2-2Z', 'M21 14h-4v7h2a2 2 0 0 0 2-2Z'],
   microphone: ['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z', 'M19 10v2a7 7 0 0 1-14 0v-2', 'M12 19v3', 'M8 22h8'],
+  minimize: ['M8 3v5H3', 'M16 3v5h5', 'M3 16h5v5', 'M21 16h-5v5'],
   music: ['M9 18V5l12-2v13', 'M9 9l12-2', 'M5 18a4 3 0 1 0 8 0 4 3 0 1 0-8 0Z', 'M17 16a4 3 0 1 0 8 0 4 3 0 1 0-8 0Z'],
   pause: ['M9 5v14', 'M15 5v14'],
   play: ['m8 5 12 7-12 7Z'],
@@ -64,6 +68,8 @@ const ICON_PATHS: Record<SonoraIconName, string[]> = {
   search: ['m20 20-4.5-4.5', 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z'],
   settings: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z', 'M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.4l-.1.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.6-1l-.2.1-3-1.7.1-.2a1.7 1.7 0 0 0-.4-1.8l-.1-.1v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.6l-.1-.2 1.7-3 .2.1a1.7 1.7 0 0 0 1.8-.4l.1-.1h3.4l.1.2a1.7 1.7 0 0 0 1.6 1l.2-.1 3 1.7-.1.2a1.7 1.7 0 0 0 .4 1.8l.1.1v3.4Z'],
   square: ['M6 6h12v12H6Z'],
+  spectrum: ['M3 19V5', 'M3 19h18', 'M5 15c2-7 4-7 6-1s4 5 8-6'],
+  target: ['M12 3v3', 'M12 18v3', 'M3 12h3', 'M18 12h3', 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z', 'M12 10v4', 'M10 12h4'],
   undo: ['M9 14 4 9l5-5', 'M4 9h11a6 6 0 0 1 0 12h-1'],
   redo: ['m15 14 5-5-5-5', 'M20 9H9a6 6 0 0 0 0 12h1'],
   'skip-back': ['M19 5 9 12l10 7Z', 'M5 5v14'],
