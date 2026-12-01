@@ -180,7 +180,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
       <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8 lg:px-10">
         <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-          <div data-sonora-brand className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]>
+          <div data-sonora-brand className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </div>
           <div className="min-w-0">
