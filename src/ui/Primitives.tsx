@@ -356,6 +356,7 @@ export function ParamSlider({
         min={0}
         max={1000}
         step={1}
+        aria-label={translate(label)}
         value={sliderValue}
         onChange={(e) => {
           const t = Number(e.target.value) / 1000;
