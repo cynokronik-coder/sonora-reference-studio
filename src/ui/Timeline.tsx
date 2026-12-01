@@ -30,7 +30,10 @@ function sessionDuration(project: ProjectState, fallback: number): number {
   return Math.max(
     16,
     fallback,
-    ...project.tracks.flatMap((track) => track.clips.map((clip) => clip.start + clip.duration)),
+    ...project.tracks.flatMap((track) => [
+      ...track.clips.map((clip) => clip.start + clip.duration),
+      ...(track.midiClips ?? []).map((clip) => clip.start + clip.duration),
+    ]),
   );
 }
 
@@ -460,7 +463,7 @@ export function Timeline({
                   <div className="mt-1 flex items-center gap-1">
                     <IconButton title="Mute track" active={track.muted} onClick={() => useApp.getState().updateTrack(track.id, { muted: !track.muted })}>M</IconButton>
                     <IconButton title="Solo track" active={track.soloed} onClick={() => useApp.getState().updateTrack(track.id, { soloed: !track.soloed })}>S</IconButton>
-                    <span className="truncate text-2xs text-ink-600">{track.clips.length} clips</span>
+                    <span className="truncate text-2xs text-ink-600">{track.clips.length + (track.midiClips?.length ?? 0)} clips</span>
                   </div>
                 </div>
               )}
@@ -534,6 +537,43 @@ export function Timeline({
                     </div>
                   );
                 })}
+                {(track.midiClips ?? []).map((clip) => {
+                  const visibleNotes = clip.notes.slice(0, 2000);
+                  return (
+                    <div
+                      key={clip.id}
+                      data-midi-reference-clip={clip.id}
+                      aria-label={clip.name + ', ' + clip.notes.length + ' MIDI notes, reference only'}
+                      title={clip.name + ' · ' + clip.notes.length + ' MIDI notes · reference only, not playable'}
+                      className="pointer-events-none absolute top-2 h-[56px] overflow-hidden rounded border border-[#A77AFF]/45 bg-[#8957FF]/10"
+                      style={{
+                        left: clip.start * pixelsPerSecond,
+                        width: Math.max(28, clip.duration * pixelsPerSecond),
+                      }}
+                    >
+                      <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 px-2 py-1">
+                        <span className="truncate text-2xs font-medium text-[#D8C5FF]">MIDI reference · {clip.name}</span>
+                        <span className="shrink-0 font-mono text-2xs text-ink-400">{clip.notes.length} notes</span>
+                      </div>
+                      <div className="absolute inset-x-1 bottom-1 top-5 overflow-hidden">
+                        {visibleNotes.map((note, index) => (
+                          <span
+                            key={clip.id + '-' + index}
+                            className="absolute block rounded-sm"
+                            style={{
+                              left: Math.max(0, Math.min(100, (note.start / Math.max(0.001, clip.duration)) * 100)) + '%',
+                              width: Math.max(0.5, Math.min(100, (note.duration / Math.max(0.001, clip.duration)) * 100)) + '%',
+                              top: ((127 - note.pitch) / 127) * 100 + '%',
+                              height: 2,
+                              backgroundColor: track.color,
+                              opacity: 0.9,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
                 <div
                   className="pointer-events-none absolute inset-y-0 z-[5] w-px bg-signal-amber/80"
                   style={{ left: position * pixelsPerSecond }}
@@ -558,7 +598,11 @@ export function Timeline({
           <div className="font-mono text-2xs text-ink-500">
             {selectedClip
               ? selectedClip.track.name + ' · ' + selectedClip.clip.start.toFixed(2) + 's · ' + selectedClip.clip.duration.toFixed(2) + 's'
-              : selectedTrack ? selectedTrack.name + ' selected' : 'Select a clip to edit'}
+              : selectedTrack
+                ? (selectedTrack.midiClips?.length
+                  ? selectedTrack.name + ' · MIDI reference · ' + selectedTrack.midiClips.reduce((sum, clip) => sum + clip.notes.length, 0) + ' notes · not playable'
+                  : selectedTrack.name + ' selected')
+                : 'Select a clip to edit'}
           </div>
           {selectedClip && (
             <>
