@@ -8,7 +8,7 @@ import { Badge, Button, HelpTip, IconButton, ParamSlider, Select } from './Primi
 import { Icon } from './Icon';
 import { LevelMeter, useMeters } from './viz';
 
-export function TransportBar({ showMoreTools = true }: { showMoreTools?: boolean } = {}) {
+export function TransportBar({ showMoreTools = true, compactTopPadding = false }: { showMoreTools?: boolean; compactTopPadding?: boolean } = {}) {
   const transport = useApp((state) => state.transport);
   const togglePlay = useApp((state) => state.togglePlay);
   const stop = useApp((state) => state.stop);
@@ -60,7 +60,7 @@ export function TransportBar({ showMoreTools = true }: { showMoreTools?: boolean
   const duration = transport.duration || 0;
 
   return (
-    <div className="relative z-20 flex flex-wrap items-center gap-3 border-b border-white/[.07] bg-[#0D0D1B]/92 px-4 py-3 backdrop-blur-xl sm:px-5">
+    <div className={`relative z-20 flex flex-wrap items-center gap-3 border-b border-white/[.07] bg-[#0D0D1B]/92 px-4 ${compactTopPadding ? 'pt-0 pb-3' : 'py-3'} backdrop-blur-xl sm:px-5}`}>
       <div className="flex items-center gap-1">
         <button
           type="button"
