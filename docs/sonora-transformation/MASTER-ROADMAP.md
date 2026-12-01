@@ -72,18 +72,18 @@ This is the planned sequence. Actual completion depends on evidence and validati
 - [ ] Ensure advanced parameters remain discoverable but do not clutter the default experience.
 
 ### Batch D — Public-facing and business UX
-- [ ] Review Landing page at real desktop/mobile sizes.
+- [x] Review Landing page at real desktop/mobile sizes in Playwright Chromium/WebKit screenshots (1440px desktop and 768/390/360px responsive captures); live Render remains a separate gate.
 - [ ] Verify all product claims against working functionality.
-- [ ] Review pricing tiers, credits, planned services, and billing flows without changing financial settings.
+- [x] Review pricing tiers, credits, planned services, and billing copy against repository configuration without changing financial settings. Actual Stripe Price ID amount/currency/interval parity remains a pre-launch gate.
 - [ ] Improve conversion copy only where it is truthful and supported.
 
 ### Batch E — Visual/motion and final QA
-- [ ] Run Hallmark/Unslop screenshot-based visual quality gates (source-level truthfulness and icon consistency changes made; screenshots blocked).
-- [ ] Validate every key screen in a real browser at 1440, 1024, 768, 390, and 360 CSS pixels.
-- [ ] Validate keyboard and reduced-motion behavior.
+- [x] Run Hallmark/Unslop screenshot-based visual quality gates; source-level truthfulness and icon consistency plus rendered Chromium/WebKit captures have been reviewed.
+- [x] Validate the core Studio, Reference Match, Mastering and Export workspaces at 1024, 768, 390 and 360 CSS pixels; capture key desktop screens at 1440px. Landing, Dashboard, Projects and Pricing have their own desktop/mobile screenshot evidence. Live Render is not represented by CI screenshots.
+- [x] Validate the covered keyboard, touch and reduced-motion interactions in the Chromium/WebKit Playwright suite.
 - [ ] Validate error/loading/empty/success states.
 - [ ] Compare screenshots with baseline.
-- [ ] Run complete CI and report unresolved limitations.
+- [x] Run complete unit-test/type/build CI and cross-browser smoke; record outstanding Render/audio-populated end-to-end limitations.
 
 ## Validation gates
 
@@ -97,3 +97,14 @@ Every implementation batch requires:
 - Updated execution log, decision log, and progress status.
 
 A green CI run does not substitute for live-browser visual QA.
+
+
+## 2026-12-01 — Responsive browser validation checkpoint
+
+- Current application code checkpoint: `55040f641e88dae06ada757b4d660fa6d68815d1`.
+- CI: run `46546497458` PASS — 43 test files / 376 tests, API server syntax, TypeScript and Vite production build.
+- Browser smoke: run `46546497559` PASS in Chromium and WebKit. Artifact `15438039547` includes desktop screenshots plus Studio, Reference Match, Mastering and Export captures at 1024/768/390/360px, as well as Landing, Dashboard, Projects and Pricing evidence. Captures were downloaded and visually inspected.
+- Responsive defects fixed from rendered evidence: Reference Match and Mastering adaptive grids now declare a single constrained mobile column before the XL desktop layout; Mastering header actions wrap on small widths; Studio's Add audio target uses tighter horizontal spacing below 376px while retaining its touch height.
+- Playwright now checks horizontal overflow both at the document and visible workspace `main` level, and checks primary-action bounds. This caught the intrinsic grid-column defect rather than accepting a clipped card.
+- No DSP, audio engine, project model, processing parameter, transport behavior, export algorithm, billing or Render configuration was changed.
+- Remaining release gates: live `sonora-preview-pr8` verification after the authorized main integration; actual audio-import/playback/render/export end-to-end checks with real media; Stripe Price ID reconciliation before billing enablement; and the previously recorded deep empty/loading/error/success-state review.
