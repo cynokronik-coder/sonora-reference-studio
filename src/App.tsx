@@ -19,6 +19,7 @@ import { GuidedTour } from './ui/GuidedTour';
 import { AssistantPanel } from './ui/Mixer';
 import { CommandPalette } from './ui/CommandPalette';
 import { realtimeHost } from './audio/engine/realtime';
+import { ScreenTransition } from './ui/ScreenTransition';
 
 const NAV: { screen: Screen; requiresProject?: boolean }[] = [
   { screen: 'dashboard' },
@@ -213,6 +214,7 @@ export default function App() {
         )}
 
         <main className="relative z-0 min-h-0 flex-1 overflow-y-auto rounded-b-[26px]">
+          <ScreenTransition transitionKey={`${screen}:${blocked ? 'blocked' : 'ready'}`} className="h-full min-h-full">
           {blocked ? (
             <div className="p-5">
               <Panel>
@@ -248,6 +250,7 @@ export default function App() {
           ) : (
             <Settings />
           )}
+          </ScreenTransition>
         </main>
       </div>
 
