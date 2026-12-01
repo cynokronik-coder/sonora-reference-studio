@@ -6,7 +6,6 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import type { ParamSpec } from '../audio/dsp/types';
-import { useI18n } from '../i18n';
 import {
   denormalizeDspValue,
   dspControlKind,
@@ -407,20 +406,19 @@ export function DspParamControl({
   automationActive?: boolean;
   onChange: (value: number) => void;
 }) {
-  const { t } = useI18n();
-  const label = t(labelOverride ?? spec.label);
+  const label = labelOverride ?? spec.label;
   const min = minOverride ?? spec.min ?? 0;
   const max = maxOverride ?? spec.max ?? 1;
   const step = spec.step ?? 0.01;
   const logarithmic = spec.scale === 'log' && min > 0;
   const range = formatDspValue(spec, min) + ' – ' + formatDspValue(spec, max);
-  const exactValueSuffix = t('exact value');
+  const exactValueSuffix = 'exact value';
   const ariaDescription = automationActive
-    ? t('An enabled automation lane overrides this base value during playback.')
-    : t('Drag vertically or use arrow keys; double-click a knob to reset.');
+    ? 'An enabled automation lane overrides this base value during playback.'
+    : 'Drag vertically or use arrow keys; double-click a knob to reset.';
   const hint = automationActive
-    ? t('An enabled automation lane overrides this base value during playback; editing here changes the base value.')
-    : t('Drag vertically or use arrow keys; double-click a knob to reset.');
+    ? 'An enabled automation lane overrides this base value during playback; editing here changes the base value.'
+    : 'Drag vertically or use arrow keys; double-click a knob to reset.';
   const fullTooltip = tooltip + ' ' + label + '. Range ' + range +
     '. Default ' + formatDspValue(spec, spec.default) + '. ' + hint;
   const props: DspControlProps = {
@@ -442,7 +440,6 @@ export function CompressorTransferCurve({
   ratio: number;
   knee: number;
 }) {
-  const { t } = useI18n();
   const safeRatio = Math.max(1, Number.isFinite(ratio) ? ratio : 1);
   const safeKnee = Math.max(0, Number.isFinite(knee) ? knee : 0);
   const safeThreshold = Number.isFinite(threshold) ? threshold : -18;
@@ -471,10 +468,10 @@ export function CompressorTransferCurve({
   return (
     <div data-dsp-graph="compressor-transfer" className="mb-2 rounded-xl border border-white/[.07] bg-black/15 p-3">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-2xs font-medium text-ink-300">{t('Compressor transfer')}</span>
+        <span className="text-2xs font-medium text-ink-300">Compressor transfer</span>
         <span className="truncate text-[9px] text-ink-500">{safeRatio.toFixed(1)}:1 · {safeThreshold.toFixed(1)} dB</span>
       </div>
-      <svg viewBox="0 0 280 124" role="img" aria-label={t('Compressor transfer curve') + '. ' + label} className="block w-full">
+      <svg viewBox="0 0 280 124" role="img" aria-label={'Compressor transfer curve. ' + label} className="block w-full">
         {[-60, -40, -20, 0].map((db) => (
           <g key={db}>
             <line x1={mapX(db)} x2={mapX(db)} y1={top} y2={top + height} stroke="rgba(255,255,255,0.055)" />
@@ -485,8 +482,8 @@ export function CompressorTransferCurve({
         <path d={unity} fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1" strokeDasharray="3 3" />
         <line x1={thresholdX} x2={thresholdX} y1={top} y2={top + height} stroke="#F0B45A" strokeWidth="1" strokeDasharray="2 3" />
         <path d={curve} fill="none" stroke="#A77AFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <text x={left} y="7" fill="rgba(255,255,255,0.45)" fontSize="7">{t('OUTPUT')}</text>
-        <text x={left + width} y="119" fill="rgba(255,255,255,0.45)" fontSize="7" textAnchor="end">{t('INPUT (dB)')}</text>
+        <text x={left} y="7" fill="rgba(255,255,255,0.45)" fontSize="7">OUTPUT</text>
+        <text x={left + width} y="119" fill="rgba(255,255,255,0.45)" fontSize="7" textAnchor="end">INPUT (dB)</text>
       </svg>
     </div>
   );
