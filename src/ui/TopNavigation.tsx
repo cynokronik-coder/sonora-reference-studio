@@ -157,7 +157,7 @@ export default function TopNavigation({
           aria-label="Sonora home"
           className="group flex items-center gap-2.5 rounded-lg text-left focus-ring"
         >
-          <span data-sonora-brand className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]>
+          <span data-sonora-brand className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </span>
           <span className="hidden min-w-0 sm:block">
