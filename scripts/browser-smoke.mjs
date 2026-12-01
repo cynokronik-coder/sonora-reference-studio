@@ -779,22 +779,24 @@ try {
   for (const item of screenAudit) {
     await page.goto(`${baseUrl}#${item.route}`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: item.heading, exact: true, level: 1 }).waitFor({ state: 'visible' });
+    assert.equal(await page.getByRole('button', { name: 'Search Sonora', exact: true }).count(), 1, 'Search Sonora should be available on every workspace page');
+    assert.equal(await page.getByRole('button', { name: 'More', exact: true }).count(), 0, 'The toolbar should not display a More button');
     await checkNoHorizontalOverflow(page, 1440);
     await page.screenshot({ path: `${artifactDir}/${item.artifact}`, fullPage: true });
     if (item.route === 'settings') {
       await page.getByRole('button', { name: 'Interface', exact: true }).click();
       const settingsExit = page.locator('[data-tour="settings-content"] .sonora-transition-exit');
       await settingsExit.waitFor({ state: 'visible' });
-      assert.equal(await settingsExit.evaluate((element) => getComputedStyle(element).animationDuration), '220ms',
+      assert.equal(await settingsExit.evaluate((element) => getComputedStyle(element).animationDuration).replace('0.22s', '220ms'), '220ms',
         'Settings section exit should use a 220ms fade');
       const settingsEnter = page.locator('[data-tour="settings-content"] .sonora-transition-enter');
       await settingsEnter.waitFor({ state: 'visible' });
-      assert.equal(await settingsEnter.evaluate((element) => getComputedStyle(element).animationDuration), '280ms',
+      assert.equal(await settingsEnter.evaluate((element) => getComputedStyle(element).animationDuration).replace('0.28s', '280ms'), '280ms',
         'Settings section entry should use a 280ms fade');
       await page.getByRole('button', { name: 'AI assistant', exact: true }).click();
       const settingsReturnExit = page.locator('[data-tour="settings-content"] .sonora-transition-exit');
       await settingsReturnExit.waitFor({ state: 'visible' });
-      assert.equal(await settingsReturnExit.evaluate((element) => getComputedStyle(element).animationDuration), '220ms',
+      assert.equal(await settingsReturnExit.evaluate((element) => getComputedStyle(element).animationDuration).replace('0.22s', '220ms'), '220ms',
         'Settings return transition should use a 220ms fade');
     }
   }
