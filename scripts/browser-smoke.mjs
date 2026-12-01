@@ -275,7 +275,7 @@ try {
   const disabledStudioLink = primaryNavigation.locator('button:disabled').filter({ hasText: 'Studio' });
   assert.equal(await disabledStudioLink.getAttribute('title'), 'Open a project first',
     'Disabled primary destinations should explain the missing project prerequisite');
-  assert.equal(await disabledStudioLink.getAttribute('aria-label'), 'Studio, open a project first',
+  assert.equal(await disabledStudioLink.getAttribute('aria-label'), 'Studio, Open a project first',
     'Disabled primary destinations should expose the prerequisite to assistive technology');
   const scrollableLinks = primaryNavigation.locator('.sonora-primary-nav');
   const primaryNavBounds = await scrollableLinks.boundingBox();
