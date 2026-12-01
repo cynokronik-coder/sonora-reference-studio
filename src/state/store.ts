@@ -263,6 +263,7 @@ interface AppState {
 
 const projectSaveQueue = new ProjectSaveQueue<ProjectState>((project) => db.saveProject(project), 700);
 let engineTimer: ReturnType<typeof setTimeout> | null = null;
+let activeProjectLoadToken = 0;
 let persistenceLifecycleAttached = false;
 let realtimeListenersAttached = false;
 
@@ -464,6 +465,7 @@ export const useApp = create<AppState>((set, get) => ({
   selectAsset: (selectedAssetId) => set({ selectedAssetId }),
 
   createProject: async (name) => {
+    activeProjectLoadToken += 1;
     try {
       await realtimeHost.initialise();
     } catch (error) {
@@ -508,7 +510,10 @@ export const useApp = create<AppState>((set, get) => ({
     syncEngine(project, {});
   },
 
+
   openProject: async (id) => {
+    const loadToken = ++activeProjectLoadToken;
+    const isCurrentLoad = () => loadToken === activeProjectLoadToken;
     set({ busy: { kind: 'load', label: 'Opening project', progress: 0 } });
     if (get().project?.id !== id) {
       // Drop the previous project's worklet PCM before decoding a new session.
@@ -522,60 +527,40 @@ export const useApp = create<AppState>((set, get) => ({
       await realtimeHost.initialise().catch((error) => {
         set({ engineError: error instanceof Error ? error.message : String(error) });
       });
-      const rate = realtimeHost.sampleRate;
+      if (!isCurrentLoad()) return;
+      const targetRate = realtimeHost.sampleRate;
+
       // Finish a pending autosave before reading the stored copy. This prevents
       // reopening a project from racing its own delayed, newer edits.
       await projectSaveQueue.flushPending(id);
+      if (!isCurrentLoad()) return;
+
       const project = await db.getProject(id);
+      if (!isCurrentLoad()) return;
       if (!project) throw new Error('Project not found');
       migrateProjectProcessorNodes(project);
-      const assets = await db.listAssets(id);
-      const analyses = await db.loadAnalyses(assets.map((a) => a.id));
-      const exports = await db.listExports(id);
-      const buffers: Record<string, AssetBuffer> = {};
-      const targetRate = rate || project.sampleRate;
-      let count = 0;
-      for (const meta of assets) {
-        const blob = await db.getAssetBlob(meta.id);
-        if (!blob) continue;
-        set({
-          busy: {
-            kind: 'decode',
-            label: `Decoding ${meta.name}`,
-            progress: count / Math.max(1, assets.length),
-          },
-        });
-        try {
-          const file = new File([blob], meta.name, { type: meta.mimeType });
-          const decoded = await decodeAudioFile(file);
-          const converted =
-            decoded.sampleRate === targetRate
-              ? { L: decoded.L, R: decoded.R }
-              : await resampleToRate(decoded.L, decoded.R, decoded.sampleRate, targetRate, {
-                  onProgress: (fraction) => set({
-                    busy: {
-                      kind: 'decode',
-                      label: `Resampling ${meta.name}`,
-                      progress: (count + fraction) / Math.max(1, assets.length),
-                    },
-                  }),
-                });
-          buffers[meta.id] = {
-            L: converted.L,
-            R: converted.R,
-            sampleRate: targetRate,
-            peaks: computePeaks(converted.L, converted.R),
-          };
-        } catch (error) {
-          set({ toast: `Could not restore ${meta.name}: ${error instanceof Error ? error.message : String(error)}` });
-        }
-        count++;
-      }
-      project.sampleRate = targetRate;
+
+      // Metadata is quick to fetch. Show the project as soon as this completes;
+      // audio decoding/resampling continues in the background, one asset at a time.
+      const [assets, analyses, exports] = await Promise.all([
+        db.listAssets(id),
+        db.listAssets(id).then((list) => db.loadAnalyses(list.map((asset) => asset.id))),
+        db.listExports(id),
+      ]);
+      if (!isCurrentLoad()) return;
+
+      project.sampleRate = targetRate || project.sampleRate;
       await db.saveProject(project);
+      if (!isCurrentLoad()) return;
+
       realtimeHost.setComparisonGain(0);
       realtimeHost.setMatchAudition(false);
       realtimeHost.clearMatchAuditionBuffers();
+
+      const sessionEnd = Math.max(
+        0,
+        ...project.tracks.flatMap((track) => track.clips.map((clip) => clip.start + clip.duration)),
+      );
       set({
         project,
         assets,
@@ -586,12 +571,14 @@ export const useApp = create<AppState>((set, get) => ({
         workingMix: null,
         loudnessMatch: false,
         comparisonDb: 0,
-        assetBuffers: buffers,
+        assetBuffers: {},
         selectedTrackId: project.tracks[0]?.id ?? null,
         selectedProcessorId: null,
         selectedAssetId: assets[0]?.id ?? null,
         screen: 'studio',
-        busy: null,
+        busy: assets.length
+          ? { kind: 'decode', label: 'Preparing audio for playback', progress: 0 }
+          : null,
         history: [],
         future: [],
         matchPlan: null,
@@ -601,18 +588,110 @@ export const useApp = create<AppState>((set, get) => ({
           position: 0,
           loopEnabled: false,
           loopStart: 0,
-          loopEnd: Math.max(...project.tracks.flatMap((t) => t.clips.map((c) => c.start + c.duration)), 0),
-          duration: Math.max(...project.tracks.flatMap((t) => t.clips.map((c) => c.start + c.duration)), 0),
+          loopEnd: sessionEnd,
+          duration: sessionEnd,
         },
       });
-      syncEngine(project, buffers);
-      await get().init();
+
+      // Configure the project immediately. Each decoded/resampled file is then
+      // transferred separately so the Studio can be used while the rest load.
+      syncEngine(project, {});
+      void get().init();
+
+      const buffers: Record<string, AssetBuffer> = {};
+      let count = 0;
+      const total = Math.max(1, assets.length);
+
+      for (const meta of assets) {
+        if (!isCurrentLoad()) return;
+
+        set({
+          busy: {
+            kind: 'decode',
+            label: `Loading audio ${count + 1}/${assets.length}: ${meta.name}`,
+            progress: count / total,
+          },
+        });
+
+        try {
+          const blob = await db.getAssetBlob(meta.id);
+          if (!isCurrentLoad()) return;
+          if (!blob) {
+            count += 1;
+            set({
+              busy: {
+                kind: 'decode',
+                label: `Loading audio ${count}/${assets.length}`,
+                progress: count / total,
+              },
+            });
+            continue;
+          }
+
+          const file = new File([blob], meta.name, { type: meta.mimeType });
+          const decoded = await decodeAudioFile(file);
+          if (!isCurrentLoad()) return;
+
+          const converted = decoded.sampleRate === project.sampleRate
+            ? { L: decoded.L, R: decoded.R }
+            : await resampleToRate(decoded.L, decoded.R, decoded.sampleRate, project.sampleRate, {
+                onProgress: (fraction) => {
+                  if (!isCurrentLoad()) return;
+                  set({
+                    busy: {
+                      kind: 'decode',
+                      label: `Resampling ${meta.name} to ${project.sampleRate.toLocaleString()} Hz`,
+                      progress: (count + fraction) / total,
+                    },
+                  });
+                },
+              });
+          if (!isCurrentLoad()) return;
+
+          const buffer: AssetBuffer = {
+            L: converted.L,
+            R: converted.R,
+            sampleRate: project.sampleRate,
+            peaks: computePeaks(converted.L, converted.R),
+          };
+          buffers[meta.id] = buffer;
+
+          // Keep the main-thread buffer and AudioWorklet in sync as soon as
+          // this asset is ready; previously loaded assets are not recopied.
+          realtimeHost.loadAssets([{
+            id: meta.id,
+            length: buffer.L.length,
+            sampleRate: buffer.sampleRate,
+            L: buffer.L,
+            R: buffer.R,
+          }]);
+          set((state) => {
+            if (state.project?.id !== id || !isCurrentLoad()) return {};
+            return {
+              assetBuffers: { ...state.assetBuffers, [meta.id]: buffer },
+              busy: {
+                kind: 'decode',
+                label: `Loaded ${count + 1}/${assets.length}: ${meta.name}`,
+                progress: (count + 1) / total,
+              },
+            };
+          });
+        } catch (error) {
+          if (!isCurrentLoad()) return;
+          set({ toast: `Could not restore ${meta.name}: ${error instanceof Error ? error.message : String(error)}` });
+        }
+
+        count += 1;
+      }
+
+      if (isCurrentLoad()) set({ busy: null });
     } catch (error) {
-      set({ busy: null, toast: error instanceof Error ? error.message : String(error) });
+      if (isCurrentLoad()) set({ busy: null, toast: error instanceof Error ? error.message : String(error) });
     }
   },
 
   closeProject: () => {
+    activeProjectLoadToken += 1;
     realtimeHost.stop();
     realtimeHost.setComparisonGain(0);
     realtimeHost.setMatchAudition(false);
@@ -2108,6 +2187,7 @@ export const useApp = create<AppState>((set, get) => ({
   },
 
   clearAllData: async () => {
+    activeProjectLoadToken += 1;
     realtimeHost.stop();
     realtimeHost.setComparisonGain(0);
     realtimeHost.setMatchAudition(false);
