@@ -109,6 +109,13 @@ The UI does not currently animate a knob to the instantaneous value of a playing
 - Apple Audio Unit API: https://developer.apple.com/documentation/audiotoolbox/auaudiounit and https://developer.apple.com/documentation/audiotoolbox/auaudiounitfactory
 - NIH-plug VST3 binding/licence discussion: https://github.com/robbert-vdh/nih-plug/issues/274
 - W3C Audio EQ Cookbook: https://www.w3.org/2011/audio/audio-eq-cookbook.html
+- CLAP GUI extension: https://github.com/free-audio/clap/blob/main/include/clap/ext/gui.h
+- CLAP parameter automation contract: https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h
+- CLAP state contract: https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h
+- JUCE licence terms: https://github.com/juce-framework/JUCE/blob/master/LICENSE.md and https://juce.com/get-juce/
+- VST3 file-level licence guide: https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/Index.html
+- RustAudio/vst3-sys declared licence: https://github.com/RustAudio/vst3-sys/blob/master/Cargo.toml
+- coupler-rs/vst3-rs licence files: https://github.com/coupler-rs/vst3-rs/blob/master/LICENSE-MIT and https://github.com/coupler-rs/vst3-rs/blob/master/LICENSE-APACHE
 
 
 ## Change log
