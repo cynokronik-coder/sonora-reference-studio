@@ -14,6 +14,7 @@ import { findTrack } from '../audio/model/project';
 import type { TrackKind } from '../audio/model/types';
 import { Timeline } from '../ui/Timeline';
 import { StudioTimeline } from '../ui/StudioTimeline';
+import { StemSeparationPanel } from '../ui/StemSeparationPanel';
 import { T } from '../i18n';
 
 type Focus = { scope: 'master' | 'track' | 'bus'; id: string | null };
@@ -449,6 +450,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <div className="mt-2 border-t border-ink-700 pt-3"><p className="mb-2 text-2xs font-medium text-ink-300">Create a track</p><div className="flex gap-2"><select value={newTrackKind} onChange={(event) => setNewTrackKind(event.target.value as TrackKind)} className="min-w-0 flex-1 rounded border border-ink-600 bg-ink-850 px-2 py-1.5 text-xs text-ink-100">{TRACK_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select><Button size="sm" onClick={createTrack}>＋ Track</Button></div></div>
           <button type="button" onClick={() => { setAddOpen(false); setTracksOpen(true); }} className="rounded-lg border border-ink-700 bg-ink-900/50 px-3 py-2 text-left text-xs font-medium text-ink-300 transition-colors hover:border-ink-500 hover:bg-ink-800 hover:text-ink-100"><T message="Edit existing tracks" /></button>
         </div>
+        <StemSeparationPanel />
       </Modal>
     </div>
   );

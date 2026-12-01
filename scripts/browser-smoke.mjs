@@ -823,6 +823,17 @@ try {
   await page.getByRole('button', { name: 'Add audio or track', exact: true }).click();
   const addTrackDialog = page.getByRole('dialog', { name: 'Add to session' });
   await addTrackDialog.waitFor({ state: 'visible' });
+  await addTrackDialog.getByRole('heading', { name: 'AI stem separation', exact: true }).waitFor({ state: 'visible' });
+  await addTrackDialog.getByText(/Import a main mix first/).waitFor({ state: 'visible' });
+  await addTrackDialog.getByText(/No external account or API key is needed/).waitFor({ state: 'visible' });
+  assert.equal(await addTrackDialog.getByLabel('Your Disband API key').count(), 0,
+    'Users must not be asked for a third-party provider API key');
+  const serverManagedStemService = await page.request.post(`${baseUrl}/api/stems/separations`, {
+    data: Buffer.from('not-an-audio-file'),
+    headers: { 'X-Sonora-Filename': 'smoke.wav' },
+  });
+  assert.equal(serverManagedStemService.status(), 503,
+    'Stem separation must fail closed when the Sonora-owned provider secret is not configured in CI');
   await addTrackDialog.getByRole('button', { name: 'Edit existing tracks', exact: true }).click();
   const sessionTracksDialog = page.getByRole('dialog', { name: 'Session tracks' });
   await sessionTracksDialog.waitFor({ state: 'visible' });
