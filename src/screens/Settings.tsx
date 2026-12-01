@@ -5,6 +5,7 @@ import { Icon } from '../ui/Icon';
 import { getSonoraAiStatus, type SonoraAiStatus } from '../audio/ai/client';
 import { realtimeHost } from '../audio/engine/realtime';
 import { ScreenTransition } from '../ui/ScreenTransition';
+import { SUPPORTED_LANGUAGES, useI18n, type LanguageCode } from '../i18n';
 
 type SettingsSection = 'ai' | 'interface' | 'audio' | 'project' | 'storage' | 'about';
 
@@ -18,6 +19,7 @@ const NOT_IMPLEMENTED = [
 ];
 
 export default function Settings() {
+  const { language, setLanguage, t } = useI18n();
   const project = useApp((state) => state.project);
   const mode = useApp((state) => state.mode);
   const setMode = useApp((state) => state.setMode);
@@ -48,13 +50,13 @@ export default function Settings() {
   return (
     <div className="mx-auto max-w-[1350px] space-y-5 p-5 sm:p-6 lg:p-7">
       <header className="border-b border-white/[.06] pb-5">
-        <p className="section-label">Configuration</p>
+        <p className="section-label">{t('Configuration')}</p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-[-.025em] text-white">Settings</h1>
-            <p className="mt-1 text-sm text-ink-400">Configure your workspace, audio engine and connected services.</p>
+            <h1 className="text-2xl font-semibold tracking-[-.025em] text-white">{t('Settings')}</h1>
+            <p className="mt-1 text-sm text-ink-400">{t('Configure your workspace, audio engine and connected services.')}</p>
           </div>
-          <Badge tone="neutral">Local-first workspace</Badge>
+          <div className="flex flex-wrap items-center gap-2"><label className="flex items-center gap-2 rounded-lg border border-white/[.08] bg-[#0D0D1B]/70 px-2.5 py-1.5 text-2xs text-ink-400"><span>{t('Language')}</span><select data-testid="language-select" aria-label={t('Language')} value={language} onChange={(event) => setLanguage(event.target.value as LanguageCode)} className="focus-ring max-w-[150px] bg-transparent text-xs text-ink-100"><option value="en">English</option>{SUPPORTED_LANGUAGES.filter((item) => item.code !== 'en').map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label><Badge tone="neutral">{t('Local-first workspace')}</Badge></div>
         </div>
       </header>
 
@@ -63,12 +65,12 @@ export default function Settings() {
         value={section}
         onChange={setSection}
         tabs={[
-          { value: 'ai', label: 'AI assistant' },
-          { value: 'interface', label: 'Interface' },
-          { value: 'audio', label: 'Audio' },
-          { value: 'project', label: 'Project' },
-          { value: 'storage', label: 'Storage & privacy' },
-          { value: 'about', label: 'About' },
+          { value: 'ai', label: t('AI assistant') },
+          { value: 'interface', label: t('Interface') },
+          { value: 'audio', label: t('Audio') },
+          { value: 'project', label: t('Project') },
+          { value: 'storage', label: t('Storage & privacy') },
+          { value: 'about', label: t('About') },
         ]}
       />
       </div>
@@ -77,7 +79,7 @@ export default function Settings() {
       <ScreenTransition transitionKey={section} enterDurationMs={280} exitDurationMs={220}>
       {section === 'ai' && (
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <Panel title="Sonora AI assistant" subtitle="Connection status and safe processing workflow." right={<Badge tone={aiStatus?.configured ? 'accent' : 'neutral'}>{aiStatus?.configured ? 'Connected' : 'Offline fallback'}</Badge>}>
+          <Panel title={t('AI assistant')} subtitle="Connection status and safe processing workflow." right={<Badge tone={aiStatus?.configured ? 'accent' : 'neutral'}>{aiStatus?.configured ? t('Connected') : t('Offline fallback')}</Badge>}>
             <div className="space-y-3">
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="rounded-xl border border-white/[.07] bg-[#0D0D1B]/70 p-3">
@@ -100,20 +102,20 @@ export default function Settings() {
                 </div>
               )}
               <Button size="sm" variant="secondary" onClick={refreshAiStatus}>
-                <Icon name="activity" size={14} /> Refresh connection
+                <Icon name="activity" size={14} /> {t('Refresh connection')}
               </Button>
             </div>
           </Panel>
 
-          <Panel title="Approval and privacy" subtitle="AI suggestions remain under your control.">
+          <Panel title={t('Approval and privacy')} subtitle="AI suggestions remain under your control.">
             <div className="space-y-3">
               <div className="flex items-start gap-2">
                 <Icon name="check" size={16} className="mt-0.5 text-signal-green" />
-                <div><p className="text-xs font-medium text-ink-100">Preview before applying</p><p className="mt-0.5 text-2xs leading-relaxed text-ink-500">Processor changes require your explicit approval.</p></div>
+                <div><p className="text-xs font-medium text-ink-100">{t('Preview before applying')}</p><p className="mt-0.5 text-2xs leading-relaxed text-ink-500">{t('Processor changes require your explicit approval.')}</p></div>
               </div>
               <div className="flex items-start gap-2">
                 <Icon name="check" size={16} className="mt-0.5 text-signal-green" />
-                <div><p className="text-xs font-medium text-ink-100">No raw audio sent to the model</p><p className="mt-0.5 text-2xs leading-relaxed text-ink-500">The connected assistant receives metadata and measured summaries, not PCM samples.</p></div>
+                <div><p className="text-xs font-medium text-ink-100">{t('No raw audio sent to the model')}</p><p className="mt-0.5 text-2xs leading-relaxed text-ink-500">{t('The connected assistant receives metadata and measured summaries, not PCM samples.')}</p></div>
               </div>
               <div className="flex items-start gap-2">
                 <Icon name="check" size={16} className="mt-0.5 text-signal-green" />
@@ -126,7 +128,7 @@ export default function Settings() {
 
       {section === 'interface' && (
         <div className="grid gap-3 lg:grid-cols-2">
-          <Panel title="Interface mode" subtitle="Choose how much technical detail Sonora displays.">
+          <Panel title={t('Interface mode')} subtitle="Choose how much technical detail Sonora displays.">
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -134,9 +136,9 @@ export default function Settings() {
                 aria-pressed={mode === 'beginner'}
                 className={`focus-ring rounded-xl border p-3 text-left transition-[background-color,border-color,box-shadow] duration-180 ${mode === 'beginner' ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.10] shadow-violet-soft' : 'border-white/[.07] bg-[#0D0D1B]/65 hover:border-white/[.14]'}`}
               >
-                <span className="block text-xs font-semibold text-ink-100">Beginner</span>
+                <span className="block text-xs font-semibold text-ink-100">{t('Beginner')}</span>
                 <span className="mt-1 block text-2xs leading-relaxed text-ink-500">Hides advanced processor controls and keeps the signal chain legible.</span>
-                {mode === 'beginner' && <Badge tone="accent" className="mt-3">Active</Badge>}
+                {mode === 'beginner' && <Badge tone="accent" className="mt-3">{t('Active')}</Badge>}
               </button>
               <button
                 type="button"
@@ -144,15 +146,15 @@ export default function Settings() {
                 aria-pressed={mode === 'advanced'}
                 className={`focus-ring rounded-xl border p-3 text-left transition-all duration-180 ${mode === 'advanced' ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.10] shadow-violet-soft' : 'border-white/[.07] bg-[#0D0D1B]/65 hover:border-white/[.14]'}`}
               >
-                <span className="block text-xs font-semibold text-ink-100">Engineer</span>
+                <span className="block text-xs font-semibold text-ink-100">{t('Engineer')}</span>
                 <span className="mt-1 block text-2xs leading-relaxed text-ink-500">Every parameter, sidechain routing, oversampling and linear phase.</span>
                 {mode === 'advanced' && <Badge tone="accent" className="mt-3">Active</Badge>}
               </button>
             </div>
           </Panel>
-          <Panel title="Visual preferences" subtitle="Current interface design system.">
+          <Panel title={t('Appearance')} subtitle="Current interface design system.">
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[.07] bg-[#0D0D1B]/65 p-3">
-              <div><p className="text-xs font-medium text-ink-100">Appearance</p><p className="mt-0.5 text-2xs text-ink-500">Sonora dark · navy and violet</p></div>
+              <div><p className="text-xs font-medium text-ink-100">{t('Appearance')}</p><p className="mt-0.5 text-2xs text-ink-500">Sonora dark · navy and violet</p></div>
               <Badge tone="accent">Dark</Badge>
             </div>
             <div className="mt-3 grid grid-cols-5 gap-2">
@@ -163,7 +165,7 @@ export default function Settings() {
           {project && (
             <Panel title="Autosave" subtitle="Keep project edits persisted locally.">
               <Toggle checked={project.autosave} onChange={(value) => mutate((next) => { next.autosave = value; })} label="Autosave" description="Project settings persist to IndexedDB shortly after every edit." />
-              <div className="mt-3 flex items-center gap-2"><Button size="sm" onClick={() => void saveNow()}>Save now</Button><Badge tone="neutral">{projects.length} projects</Badge></div>
+              <div className="mt-3 flex items-center gap-2"><Button size="sm" onClick={() => void saveNow()}>{t('Save now')}</Button><Badge tone="neutral">{projects.length} projects</Badge></div>
             </Panel>
           )}
         </div>
@@ -192,7 +194,7 @@ export default function Settings() {
       {section === 'project' && (
         project ? (
           <div className="grid gap-3 lg:grid-cols-[1fr_320px]">
-            <Panel title="Project details" subtitle="Edit the active session information.">
+            <Panel title={t('Project')} subtitle="Edit the active session information.">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-1.5 block text-2xs font-medium text-ink-400">Name</span>
@@ -207,7 +209,7 @@ export default function Settings() {
                   <textarea value={project.notes} rows={4} placeholder="Reference choices, revision notes, mix decisions…" onChange={(event) => mutate((next) => { next.notes = event.target.value; })} className="focus-ring w-full rounded-control border border-white/[.09] bg-[#0D0D1B] px-3 py-2 text-xs text-ink-100" />
                 </label>
               </div>
-              <div className="mt-3 flex items-center gap-2"><Button size="sm" onClick={() => void saveNow()}>Save project</Button><Badge tone="neutral">{project.tracks.length} tracks</Badge></div>
+              <div className="mt-3 flex items-center gap-2"><Button size="sm" onClick={() => void saveNow()}>{t('Save project')}</Button><Badge tone="neutral">{project.tracks.length} tracks</Badge></div>
             </Panel>
             <Panel title="Session summary">
               <InfoRow label="Tempo" value={`${project.tempo} BPM`} />
@@ -216,24 +218,24 @@ export default function Settings() {
               <InfoRow label="Sample rate" value={`${project.sampleRate.toLocaleString()} Hz`} />
             </Panel>
           </div>
-        ) : <Panel><EmptyState title="No project open" description="Open a project to edit its settings." /></Panel>
+        ) : <Panel><EmptyState title={t('No project open')} description={t('Open a project to edit its settings.')} /></Panel>
       )}
 
       {section === 'storage' && (
         <div className="grid gap-3 lg:grid-cols-2">
-          <Panel title="Local data" subtitle="Projects and audio are stored in this browser profile.">
+          <Panel title={t('Local data')} subtitle="Projects and audio are stored in this browser profile.">
             <p className="text-xs leading-relaxed text-ink-400">Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Clearing site data or using the button below removes them permanently. Export anything you want to keep.</p>
             {storageError && <p className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-2 text-2xs text-signal-amber">{storageError}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {confirmClear ? (
                 <>
                   <Button variant="danger" onClick={() => void clearAllData()}>Yes, delete everything</Button>
-                  <Button variant="ghost" onClick={() => setConfirmClear(false)}>Cancel</Button>
+                  <Button variant="ghost" onClick={() => setConfirmClear(false)}>{t('Cancel')}</Button>
                 </>
-              ) : <Button variant="danger" onClick={() => setConfirmClear(true)}>Delete all local data</Button>}
+              ) : <Button variant="danger" onClick={() => setConfirmClear(true)}>{t('Delete all local data')}</Button>}
             </div>
           </Panel>
-          <Panel title="Accounts and privacy" subtitle="Account and billing services are separate from local project storage.">
+          <Panel title={t('Accounts and privacy')} subtitle="Account and billing services are separate from local project storage.">
             <p className="text-xs leading-relaxed text-ink-400">Sign-in, subscription management and billing are implemented when Supabase and Stripe are configured. Project files, original audio, analyses and exports remain stored in this browser profile. Cloud project sync, collaboration and shared workspaces are not enabled.</p>
             <div className="mt-3 flex items-center gap-2"><Icon name="check" size={16} className="text-signal-green" /><span className="text-2xs text-ink-400">Original audio remains local unless you explicitly export it or configure a connected service.</span></div>
           </Panel>
@@ -242,12 +244,12 @@ export default function Settings() {
 
       {section === 'about' && (
         <div className="space-y-3">
-          <Panel title="Feature availability" subtitle="Capabilities that are deliberately not presented as operational.">
+          <Panel title={t('Feature availability')} subtitle="Capabilities that are deliberately not presented as operational.">
             <p className="mb-3 text-xs leading-relaxed text-ink-400">These modules are part of the broader product direction but are not included in this build.</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {NOT_IMPLEMENTED.map(([title, detail]) => (
                 <div key={title} className="rounded-xl border border-white/[.07] bg-[#0D0D1B]/65 p-3">
-                  <div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-ink-200">{title}</span><Badge tone="warn">Unavailable</Badge></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-ink-200">{title}</span><Badge tone="warn">{t('Unavailable')}</Badge></div>
                   <p className="mt-1.5 text-2xs leading-relaxed text-ink-500">{detail}</p>
                 </div>
               ))}
