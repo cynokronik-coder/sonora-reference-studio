@@ -212,7 +212,7 @@ export default function TopNavigation({
               moreOpen ? 'bg-white/[.06] text-white' : 'text-ink-400 hover:bg-white/[.04] hover:text-ink-100'
             }`}
           >
-            <Icon name="folder" size={17} />
+            <Icon name="grid" size={17} />
           </button>
           {morePresence.present && (
             <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="Workspace navigation" aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
