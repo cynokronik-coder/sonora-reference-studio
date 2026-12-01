@@ -557,14 +557,42 @@ try {
     'The compressor transfer graph should be present and connected to its current parameters');
   assert.match(await compressorRatio.getAttribute('title'), /Compressor/,
     'The rotary control tooltip should explain the processor and its parameter range');
+  await compressorRatio.scrollIntoViewIfNeeded();
   const ratioBeforeDrag = Number(await compressorRatio.getAttribute('aria-valuenow'));
   const ratioBounds = await compressorRatio.boundingBox();
+  const ratioHitTest = await compressorRatio.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    return {
+      hitTag: hit?.tagName,
+      hitClass: typeof hit?.className === 'string' ? hit.className : '',
+      hitIsControl: hit === element || Boolean(hit && element.contains(hit)),
+      pointerEvents: getComputedStyle(element).pointerEvents,
+      bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
+    };
+  });
+  await compressorRatio.evaluate((element) => {
+    const trace = [];
+    window.__sonoraDspPointerTrace = trace;
+    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'lostpointercapture', 'mousedown', 'mousemove', 'mouseup']) {
+      element.addEventListener(type, (event) => trace.push({
+        type,
+        pointerId: event.pointerId,
+        button: event.button,
+        buttons: event.buttons,
+        y: event.clientY,
+      }), true);
+    }
+  });
+  console.log('DSP knob hit test:', JSON.stringify(ratioHitTest));
+  await page.screenshot({ path: `${artifactDir}/dsp-controls-before-drag.png` });
   assert.ok(ratioBounds && ratioBounds.width >= 44 && ratioBounds.height >= 44,
     'A rotary control should provide a touch-sized hit target');
   await page.mouse.move(ratioBounds.x + ratioBounds.width / 2, ratioBounds.y + ratioBounds.height / 2);
   await page.mouse.down();
   await page.mouse.move(ratioBounds.x + ratioBounds.width / 2, ratioBounds.y + ratioBounds.height / 2 - 20, { steps: 3 });
   await page.mouse.up();
+  console.log('DSP knob pointer trace:', JSON.stringify(await page.evaluate(() => window.__sonoraDspPointerTrace)));
   const ratioAfterDrag = Number(await compressorRatio.getAttribute('aria-valuenow'));
   assert.notEqual(ratioAfterDrag, ratioBeforeDrag, 'Pointer dragging should change the real compressor parameter');
   await compressorRatio.focus();
