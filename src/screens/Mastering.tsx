@@ -6,6 +6,7 @@ import { Rack } from '../ui/Rack';
 import { GainReductionMeter, LevelMeter, LoudnessChart, Waveform, useMeters } from '../ui/viz';
 import { TransportBar } from '../ui/Mixer';
 import { formatDb, formatTime } from '../audio/dsp/util';
+import { T } from '../i18n';
 
 const DELIVERY_TARGETS = [
   { id: 'streaming', label: 'Streaming (general)', lufs: -14, tp: -1 },
@@ -45,7 +46,7 @@ export default function Mastering() {
   const [targetPreset, setTargetPreset] = useState('streaming');
   const [selectedStyle, setSelectedStyle] = useState('master-transparent');
 
-  if (!project) return <div className="p-5"><Panel>Open a project to use the mastering workspace.</Panel></div>;
+  if (!project) return <div className="p-5"><Panel><T message="Open a project to use the mastering workspace." /></Panel></div>;
 
   const master = project.master;
   const limiterReduction = master.processors.reduce((sum, node) => sum + (meters.gr.master?.[node.id]?.reduction ?? 0), 0);
@@ -74,19 +75,19 @@ export default function Mastering() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/[.07] bg-[#0D0D1B]/75 px-5 py-4 backdrop-blur-xl sm:px-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-[-.025em] text-white">Mastering</h1>
+            <h1 className="text-2xl font-semibold tracking-[-.025em] text-white"><T message="Mastering" /></h1>
             <HelpTip align="start" title="What happens during mastering?" steps={['Balance the overall tone.', 'Control peaks and dynamics.', 'Check loudness against your delivery goal.', 'Render and measure the finished audio.']}>
               Mastering processes the complete mix. It cannot independently fix a vocal or instrument inside a stereo file; use stems and the Mixing Studio when individual elements need changes.
             </HelpTip>
           </div>
-          <p className="mt-1 text-sm text-ink-400">Give your track the final polish, then verify the actual render.</p>
+          <p className="mt-1 text-sm text-ink-400"><T message="Give your track the final polish, then verify the actual render." /></p>
         </div>
         <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
           <Button size="md" variant="primary" disabled={busy?.kind === 'render'} onClick={startMastering}>
             <Icon name="sparkles" size={14} /> {busy?.kind === 'render' ? 'Mastering…' : 'Start mastering'}
           </Button>
           <Button size="md" variant="secondary" onClick={() => setScreen('export')}>
-            <Icon name="download" size={14} /> Export
+            <Icon name="download" size={14} /> <T message="Export" />
           </Button>
         </div>
       </header>
@@ -122,8 +123,8 @@ export default function Mastering() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-2xs text-ink-500">{targetReport ? `Source loudness ${targetReport.loudness.integratedLufs.toFixed(1)} LUFS · true peak ${targetReport.loudness.truePeakDb.toFixed(1)} dBTP` : 'Run analysis to inspect the source before rendering.'}</p>
                       <div className="flex gap-1.5">
-                        {!targetReport && <Button size="sm" onClick={() => targetAssetId && void useApp.getState().analyzeAsset(targetAssetId)}>Analyse</Button>}
-                        <Button size="sm" variant="ghost" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'))}>Replace track</Button>
+                        {!targetReport && <Button size="sm" onClick={() => targetAssetId && void useApp.getState().analyzeAsset(targetAssetId)}><T message="Analyse" /></Button>}
+                        <Button size="sm" variant="ghost" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'))}><T message="Replace track" /></Button>
                       </div>
                     </div>
                   </div>
@@ -147,7 +148,7 @@ export default function Mastering() {
               <div className="space-y-2">
                 {masteringPresets.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-white/[.10] px-4 py-8 text-center">
-                    <p className="text-xs font-medium text-ink-200">No mastering styles available</p>
+                    <p className="text-xs font-medium text-ink-200"><T message="No mastering styles available" /></p>
                     <p className="mt-1 text-2xs text-ink-500">Create or save a mastering preset to see it here.</p>
                   </div>
                 ) : (
