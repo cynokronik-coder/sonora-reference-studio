@@ -4,6 +4,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen } from '../state/store';
 import { Icon, type SonoraIconName } from './Icon';
 import { usePresence } from './Primitives';
+import { T } from '../i18n';
 
 type CommandGroup = 'Workspace' | 'Production' | 'Support';
 
@@ -158,7 +159,7 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
             <Icon name="search" size={20} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="sonora-command-title" className="sr-only">Search Sonora</h2>
+            <h2 id="sonora-command-title" className="sr-only"><T message="Search Sonora" /></h2>
             <input
               ref={inputRef}
               value={query}
@@ -184,7 +185,7 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
           {filtered.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white/[.04] text-ink-400"><Icon name="search" size={20} /></div>
-              <p className="mt-3 text-sm font-medium text-ink-200">No matching tools</p>
+              <p className="mt-3 text-sm font-medium text-ink-200"><T message="No matching tools" /></p>
               <p className="mt-1 text-xs text-ink-500">Try “mix”, “reference”, “export” or “settings”.</p>
             </div>
           ) : (
@@ -237,7 +238,7 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
         </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[.08] bg-black/15 px-5 py-3 text-[10px] text-ink-500 sm:px-6">
-          <span>Navigate anywhere in Sonora</span>
+          <span><T message="Navigate anywhere in Sonora" /></span>
           <span className="flex items-center gap-3 font-mono">
             <span><kbd className="rounded border border-white/[.1] px-1.5 py-0.5">↑</kbd> <kbd className="rounded border border-white/[.1] px-1.5 py-0.5">↓</kbd> move</span>
             <span><kbd className="rounded border border-white/[.1] px-1.5 py-0.5">↵</kbd> open</span>
