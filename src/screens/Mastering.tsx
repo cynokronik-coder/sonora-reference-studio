@@ -81,7 +81,7 @@ export default function Mastering() {
           </div>
           <p className="mt-1 text-sm text-ink-400">Give your track the final polish, then verify the actual render.</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
           <Badge tone="neutral">{master.processors.length} processors</Badge>
           <Button size="md" variant="primary" disabled={busy?.kind === 'render'} onClick={startMastering}>
             <Icon name="sparkles" size={14} /> {busy?.kind === 'render' ? 'Mastering…' : 'Start mastering'}
