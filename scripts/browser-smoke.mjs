@@ -666,7 +666,9 @@ try {
     {
       route: 'reference',
       heading: 'Reference Match',
-      controls: [{ role: 'button', name: 'Upload reference' }],
+      // Reference Match also has an empty-state Upload reference CTA.
+      // Test the always-visible header action explicitly.
+      controls: [{ role: 'button', name: 'Upload reference', first: true }],
       artifact: 'reference-match',
     },
     {
@@ -707,7 +709,8 @@ try {
       await checkNoHorizontalOverflow(page, viewport.width);
 
       for (const control of item.controls) {
-        const locator = page.getByRole(control.role, { name: control.name, exact: true });
+        const matches = page.getByRole(control.role, { name: control.name, exact: true });
+        const locator = control.first ? matches.first() : matches;
         await assertControlInsideViewport(
           page,
           locator,
