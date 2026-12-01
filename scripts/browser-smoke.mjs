@@ -689,8 +689,10 @@ try {
   ];
 
   for (const viewport of [
+    { width: 1024, height: 900, suffix: 'tablet-1024' },
     { width: 768, height: 1024, suffix: 'tablet-768' },
     { width: 390, height: 844, suffix: 'mobile-390' },
+    { width: 360, height: 800, suffix: 'mobile-360' },
   ]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     for (const item of responsiveWorkspaceAudit) {
