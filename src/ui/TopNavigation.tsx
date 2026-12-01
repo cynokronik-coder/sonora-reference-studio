@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen, Mode } from '../state/store';
+import { useI18n, type TranslationKey } from '../i18n';
 import { Icon } from './Icon';
 import { usePresence } from './Primitives';
 import { FullscreenButton } from './FullscreenButton';
@@ -17,23 +18,23 @@ interface TopNavigationProps {
   onStartTour: () => void;
 }
 
-const PRIMARY_LINKS: { label: string; screen: Screen; disabledWithoutProject?: boolean }[] = [
-  { label: 'Studio', screen: 'studio', disabledWithoutProject: true },
-  { label: 'Mastering', screen: 'mastering', disabledWithoutProject: true },
-  { label: 'Reference', screen: 'reference', disabledWithoutProject: true },
-  { label: 'AI Assistant', screen: 'studio', disabledWithoutProject: true },
+const PRIMARY_LINKS: { key: TranslationKey; screen: Screen; disabledWithoutProject?: boolean }[] = [
+  { key: 'Studio', screen: 'studio', disabledWithoutProject: true },
+  { key: 'Mastering', screen: 'mastering', disabledWithoutProject: true },
+  { key: 'Reference', screen: 'reference', disabledWithoutProject: true },
+  { key: 'AI Assistant', screen: 'studio', disabledWithoutProject: true },
 ];
 
-const SECONDARY_LINKS: { label: string; screen: Screen; disabledWithoutProject?: boolean }[] = [
-  { label: 'Dashboard', screen: 'dashboard' },
-  { label: 'Projects', screen: 'projects' },
-  { label: 'Plans & Add-ons', screen: 'plans' },
-  { label: 'Account', screen: 'account' },
-  { label: 'Preset Library', screen: 'presets', disabledWithoutProject: true },
-  { label: 'Audio Analysis', screen: 'analysis', disabledWithoutProject: true },
-  { label: 'Export Center', screen: 'export', disabledWithoutProject: true },
-  { label: 'Learn & Help', screen: 'learn' },
-  { label: 'Settings', screen: 'settings' },
+const SECONDARY_LINKS: { key: TranslationKey; screen: Screen; disabledWithoutProject?: boolean }[] = [
+  { key: 'Dashboard', screen: 'dashboard' },
+  { key: 'Projects', screen: 'projects' },
+  { key: 'Plans & Add-ons', screen: 'plans' },
+  { key: 'Account', screen: 'account' },
+  { key: 'Preset Library', screen: 'presets', disabledWithoutProject: true },
+  { key: 'Audio Analysis', screen: 'analysis', disabledWithoutProject: true },
+  { key: 'Export Center', screen: 'export', disabledWithoutProject: true },
+  { key: 'Learn & Help', screen: 'learn' },
+  { key: 'Settings', screen: 'settings' },
 ];
 
 export default function TopNavigation({
@@ -47,6 +48,7 @@ export default function TopNavigation({
   onOpenLanding,
   onStartTour,
 }: TopNavigationProps) {
+  const { t } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
   const morePresence = usePresence(moreOpen);
   const moreMenuId = useId();
@@ -150,7 +152,7 @@ export default function TopNavigation({
         <button
           type="button"
           onClick={() => navigate('dashboard')}
-          aria-label="Sonora home"
+          aria-label={t('Sonora home')}
           className="group flex items-center gap-2.5 rounded-lg text-left focus-ring"
         >
           <span data-sonora-brand className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent sm:h-10 sm:w-10">≋</span>
@@ -160,7 +162,7 @@ export default function TopNavigation({
         </button>
       </div>
 
-      <nav aria-label="Primary navigation" className="relative flex min-w-0 flex-1 items-center justify-center">
+      <nav aria-label={t('Primary navigation')} className="relative flex min-w-0 flex-1 items-center justify-center">
         <div
           ref={primaryNavRef}
           data-sonora-toolbar="primary"
@@ -168,15 +170,16 @@ export default function TopNavigation({
         >
         {PRIMARY_LINKS.map((item, index) => {
           const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
-          const selected = item.label !== 'AI Assistant' && item.screen === screen;
+          const label = t(item.key);
+          const selected = item.key !== 'AI Assistant' && item.screen === screen;
           return (
             <button
-              key={item.label}
+              key={item.key}
               type="button"
               disabled={disabled}
-              title={disabled ? 'Open a project first' : undefined}
-              aria-label={disabled ? `${item.label}, open a project first` : undefined}
-              onClick={() => { if (item.label === 'AI Assistant') { onOpenAssistant(); setMoreOpen(false); } else navigate(item.screen); }}
+              title={disabled ? t('Open a project first') : undefined}
+              aria-label={disabled ? `${label}, ${t('Open a project first')}` : undefined}
+              onClick={() => { if (item.key === 'AI Assistant') { onOpenAssistant(); setMoreOpen(false); } else navigate(item.screen); }}
               aria-current={selected ? 'page' : undefined}
               className={`relative flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-semibold transition-colors duration-180 disabled:cursor-not-allowed disabled:opacity-35 sm:px-3 sm:text-sm ${
                 selected
@@ -188,7 +191,7 @@ export default function TopNavigation({
               {index === 1 && <Icon name="equalizer" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 2 && <Icon name="target" size={15} className={selected ? 'text-[#E1D2FF]' : 'text-[#C4A2FF]'} />}
               {index === 3 && <Icon name="sparkles" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
-              <span className="sonora-toolbar-label">{item.label}</span>
+              <span className="sonora-toolbar-label">{label}</span>
               {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />}
             </button>
           );
@@ -202,8 +205,8 @@ export default function TopNavigation({
             aria-haspopup="menu"
             aria-expanded={moreOpen}
             aria-controls={moreMenuId}
-            aria-label="Workspace menu"
-            title="Workspace menu"
+            aria-label={t('Workspace menu')}
+            title={t('Workspace menu')}
             onClick={() => { if (moreOpen) setMoreOpen(false); else openMoreMenu(); }}
             className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
               moreOpen ? 'bg-white/[.06] text-white' : 'text-ink-400 hover:bg-white/[.04] hover:text-ink-100'
@@ -212,8 +215,8 @@ export default function TopNavigation({
             <Icon name="grid" size={17} />
           </button>
           {morePresence.present && (
-            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="Workspace navigation" aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
-              <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">Workspace</div>
+            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label={t('Workspace navigation')} aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
+              <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">{t('Workspace')}</div>
               {SECONDARY_LINKS.map((item) => {
                 const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
                 return (
@@ -225,20 +228,20 @@ export default function TopNavigation({
                     aria-current={screen === item.screen ? 'page' : undefined}
                     disabled={disabled}
                     title={disabled ? 'Open a project first' : undefined}
-                    aria-label={disabled ? `${item.label}, open a project first` : undefined}
+                    aria-label={disabled ? `${t(item.key)}, ${t('Open a project first')}` : undefined}
                     onClick={() => navigate(item.screen)}
                     className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-xs font-medium transition-colors sm:px-4 sm:text-sm disabled:cursor-not-allowed disabled:opacity-35 ${
                       screen === item.screen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-300 hover:bg-white/[.05] hover:text-white'
                     }`}
                   >
-                    {item.label}
+                    {t(item.key)}
                     {screen === item.screen && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#A77AFF]" />}
                   </button>
                 );
               })}
               <div className="mt-1 border-t border-white/[.07] px-2.5 pb-1 pt-2">
-                <div className="mb-2 text-xs font-medium text-ink-400">Interface mode</div>
-                <div role="group" aria-label="Interface mode" className="flex rounded-lg border border-white/[.08] bg-black/20 p-1">
+                <div className="mb-2 text-xs font-medium text-ink-400">{t('Interface mode')}</div>
+                <div role="group" aria-label={t('Interface mode')} className="flex rounded-lg border border-white/[.08] bg-black/20 p-1">
                   {(['beginner', 'advanced'] as const).map((option) => (
                     <button
                       key={option}
@@ -251,7 +254,7 @@ export default function TopNavigation({
                         mode === option ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'
                       }`}
                     >
-                      {option === 'advanced' ? 'Engineer' : option}
+                      {option === 'advanced' ? t('Engineer') : t('Beginner')}
                     </button>
                   ))}
                 </div>
@@ -273,14 +276,14 @@ export default function TopNavigation({
         <div className="sonora-toolbar-actions flex items-center gap-1.5">
           <SearchButton onClick={onOpenCommandPalette} />
           <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
-          <button type="button" onClick={onStartTour} title="Start guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 sm:inline-flex">
-            <Icon name="sparkles" size={16} /> <span className="hidden sm:inline">Tour</span>
+          <button type="button" onClick={onStartTour} title={t('Start guided tour')} aria-label={t('Start guided tour')} className="focus-ring hidden h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 sm:inline-flex">
+            <Icon name="sparkles" size={16} /> <span className="hidden sm:inline"{t('Tour')}</span>
           </button>
         </div>
-        <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'}`}>
+        <button type="button" onClick={() => navigate('settings')} title={t('Settings')} aria-label={t('Settings')} className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'}`}>
           <Icon name="sliders" size={17} />
         </button>
-        <button type="button" onClick={() => navigate('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] sm:flex">S</button>
+        <button type="button" onClick={() => navigate('account')} aria-label={t('Account')} title={t('Account')} className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] sm:flex">S</button>
       </div>
     </header>
   );
