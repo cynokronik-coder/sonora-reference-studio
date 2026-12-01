@@ -9,8 +9,7 @@ import { FullscreenButton } from '../ui/FullscreenButton';
 import { Mixer, TransportBar, AssistantPanel } from '../ui/Mixer';
 import { Rack } from '../ui/Rack';
 import { LevelMeter, useMeters } from '../ui/viz';
-import { allAssetIds, findTrack } from '../audio/model/project';
-import { estimateProjectAudioMemory, formatMemoryBytes } from '../audio/io/memory';
+import { findTrack } from '../audio/model/project';
 import type { TrackKind } from '../audio/model/types';
 import { Timeline } from '../ui/Timeline';
 import { StudioTimeline } from '../ui/StudioTimeline';
@@ -33,10 +32,6 @@ const TRACK_KINDS: TrackKind[] = ['audio', 'vocal', 'instrument', 'drums', 'bass
 
 export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, onOpenCommandPalette }: { onStartTour?: () => void; onExpandAssistant?: () => void; onOpenAccount?: () => void; onOpenCommandPalette?: () => void } = {}) {
   const project = useApp((s) => s.project);
-  const assetBuffers = useApp((s) => s.assetBuffers);
-  const audioMemory = useMemo(() => project
-    ? estimateProjectAudioMemory(allAssetIds(project), assetBuffers)
-    : null, [project, assetBuffers]);
   const selectedTrackId = useApp((state) => state.selectedTrackId);
   const selectTrack = useApp((state) => state.selectTrack);
   const importFiles = useApp((state) => state.importFiles);
@@ -185,17 +180,6 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <div data-sonora-brand className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent sm:h-10 sm:w-10">≋</div>
           <div className="hidden min-w-0 sm:block">
             <h1 className="truncate text-sm font-semibold tracking-[.18em] text-white">SONORA</h1>
-            <p className="max-w-[360px] truncate text-xs text-ink-400">
-              {project.name} · {project.tracks.length} tracks · {(project.sampleRate / 1000).toFixed(1)} kHz
-              {audioMemory && (
-                <span
-                  className={audioMemory.estimatedResidentBytes >= 512 * 1024 * 1024 ? 'ml-1.5 text-signal-amber' : 'ml-1.5 text-ink-500'}
-                  title={`Estimated audio working set: ${formatMemoryBytes(audioMemory.estimatedResidentBytes)}. Main-thread PCM: ${formatMemoryBytes(audioMemory.decodedPcmBytes)}; playback copy: ${formatMemoryBytes(audioMemory.playbackCopyBytes)}; waveform data: ${formatMemoryBytes(audioMemory.waveformBytes)}. Excludes browser decoder, analysis and export scratch memory.`}
-                >
-                  · {formatMemoryBytes(audioMemory.estimatedResidentBytes)} audio
-                </span>
-              )}
-            </p>
           </div>
         </div>
 
@@ -223,7 +207,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <button type="button" data-tour="studio-tracks" onClick={() => setTracksOpen(true)} title="Manage tracks and buses" aria-label={`Open tracks, ${project.tracks.length} tracks`} className="hidden h-10 items-center rounded-lg border border-white/[.08] bg-white/[.025] px-2.5 text-xs text-ink-300 transition-colors hover:bg-white/[.06] hover:text-white md:inline-flex">
             Tracks <span className="ml-1 text-ink-500">{project.tracks.length}</span>
           </button>
-          <Button size="sm" variant="primary" className="!h-9 !min-h-9 !w-9 !min-w-9 !gap-0 !px-0 !py-0 sm:!h-10 sm:!w-auto sm:!min-w-0 sm:!gap-1.5 sm:!px-3 sm:!py-1.5" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /><span className="hidden sm:inline">Add audio</span><span className="sr-only sm:hidden">Add audio</span></Button>
+          <Button size="sm" variant="primary" className="!h-9 !min-h-9 !w-9 !min-w-9 !gap-0 !px-0 !py-0 !text-xs sm:!h-10 sm:!w-auto sm:!min-w-0 sm:!gap-1.5 sm:!px-3 sm:!py-1.5" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /><span className="hidden sm:inline">Add audio</span><span className="sr-only sm:hidden">Add audio</span></Button>
           <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 lg:inline-flex">
             <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
           </button>
@@ -237,9 +221,9 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
       <div data-tour="studio-transport" className="shrink-0"><TransportBar /></div>
       <StudioTimeline />
 
-      <div ref={assistantStageRef} className="relative flex min-h-0 flex-1 overflow-hidden">
-        <aside data-tour="studio-tracks" className="hidden w-[220px] shrink-0 flex-col border-r border-white/[.07] bg-[#0D0D1B]/92 lg:flex xl:w-[240px]">
-          <div className="flex h-[50px] shrink-0 items-center justify-between border-b border-white/[.07] px-3">
+      <div ref={assistantStageRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="grid h-[52px] shrink-0 grid-cols-1 border-b border-white/[.07] bg-[#11111F] lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="hidden h-full min-w-0 items-center justify-between gap-2 border-r border-white/[.07] px-3 lg:flex">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-ink-100">Tracks</span>
               <span className="font-mono text-[9px] text-ink-500">{project.tracks.length}</span>
@@ -277,7 +261,18 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
               </button>
             </div>
           </div>
-
+          <div className="flex min-w-0 items-center justify-center px-3">
+            <div className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
+              {(['arrangement', 'mixer', 'processing'] as Workspace[]).map((tab) => (
+                <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={`rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors ${workspace === tab ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'}`}>
+                  {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        <aside data-tour="studio-tracks" className="hidden w-[220px] shrink-0 flex-col border-r border-white/[.07] bg-[#0D0D1B]/92 lg:flex xl:w-[240px]">
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="h-9 shrink-0 border-b border-white/[.055] bg-[#11111F]" />
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onScroll={(event) => setTrackScrollTop(event.currentTarget.scrollTop)}>
@@ -325,17 +320,6 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
         </aside>
 
         <section className="relative z-0 flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/[.07] bg-[#11111F] px-5">
-            <div className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
-              {(['arrangement', 'mixer', 'processing'] as Workspace[]).map((tab) => (
-                <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={`rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors ${workspace === tab ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'}`}>
-                  {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
-                </button>
-              ))}
-            </div>
-            <span className="hidden w-[240px] shrink-0 whitespace-nowrap text-right text-xs text-ink-500 sm:inline">{workspace === 'arrangement' ? 'Arrange and edit your tracks' : workspace === 'mixer' ? 'Balance channels and buses' : 'Shape your sound'}</span>
-          </div>
-
           <div data-tour="studio-timeline" className="studio-fixed-frame min-h-0 flex-1 overflow-hidden bg-[#090914]">
             <ScreenTransition transitionKey={workspace + (workspace === 'processing' ? `:${processingCategory ?? 'effects'}` : '')} className="flex h-full min-h-0 flex-col">
               {workspace === 'arrangement' && (
@@ -399,6 +383,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
             </div>
           </div>
         </section>
+        </div>
 
         {assistantOpen && (
           <>
