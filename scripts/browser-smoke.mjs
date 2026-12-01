@@ -293,6 +293,29 @@ try {
   const dashboardTitle = page.getByRole('heading', { name: 'Your studio', exact: true });
   const dashboardWorkflowHeading = page.getByRole('heading', { name: 'From first upload to final export', exact: true });
   await dashboardTitle.waitFor({ state: 'visible' });
+  // Hover reveals the right-side toolbar actions; leaving the toolbar fades them out.
+  const globalToolbar = page.locator('header.sonora-toolbar-shell');
+  const globalActions = globalToolbar.locator('.sonora-toolbar-actions');
+  await page.mouse.move(2, 2);
+  await page.waitForFunction(() => {
+    const element = document.querySelector('header.sonora-toolbar-shell .sonora-toolbar-actions');
+    return Boolean(element && Number.parseFloat(getComputedStyle(element).opacity) < 0.05);
+  }, undefined, { timeout: 3_000 });
+  const leaveDuration = await globalActions.evaluate((element) => getComputedStyle(element).transitionDuration);
+  assert.ok(leaveDuration.includes('1s'), `Toolbar return fade should be 1.0s; got ${leaveDuration}`);
+  await globalToolbar.hover();
+  await page.waitForFunction(() => {
+    const element = document.querySelector('header.sonora-toolbar-shell .sonora-toolbar-actions');
+    return Boolean(element && Number.parseFloat(getComputedStyle(element).opacity) > 0.95);
+  }, undefined, { timeout: 3_000 });
+  const enterDuration = await globalActions.evaluate((element) => getComputedStyle(element).transitionDuration);
+  assert.ok(enterDuration.includes('1.8s'), `Toolbar reveal fade should be 1.8s; got ${enterDuration}`);
+  await page.mouse.move(2, 2);
+  await page.waitForFunction(() => {
+    const element = document.querySelector('header.sonora-toolbar-shell .sonora-toolbar-actions');
+    return Boolean(element && Number.parseFloat(getComputedStyle(element).opacity) < 0.05);
+  }, undefined, { timeout: 3_000 });
+
   const dashboardProgress = page.getByRole('progressbar', { name: 'Project progress' });
   await dashboardProgress.waitFor({ state: 'visible' });
   assert.equal(await dashboardProgress.getAttribute('aria-valuemin'), '0');
