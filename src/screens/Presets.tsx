@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useMemo, useState } from 'react';
 import { useApp } from '../state/store';
 import { Badge, Button, EmptyState, Modal, Panel, Select, Tabs } from '../ui/Primitives';
@@ -5,6 +6,7 @@ import type { PresetCategory } from '../audio/presets/library';
 import { findTrack } from '../audio/model/project';
 
 export default function Presets() {
+  const { t } = useI18n();
   const presets = useApp((state) => state.presets);
   const project = useApp((state) => state.project);
   const selectedTrackId = useApp((state) => state.selectedTrackId);
@@ -28,7 +30,7 @@ export default function Presets() {
   );
 
   if (!project) {
-    return <div className="p-5"><Panel><EmptyState title="No project open" description="Open a project to browse and apply presets." /></Panel></div>;
+    return <div className="p-5"><Panel><EmptyState title={t("No project open")} description="Open a project to browse and apply presets." /></Panel></div>;
   }
 
   return (
