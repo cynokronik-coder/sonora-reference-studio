@@ -550,7 +550,7 @@ try {
   const addDspProcessor = page.getByRole('button', { name: '+ Processor', exact: true });
   await addDspProcessor.click();
   const compressorPicker = page.getByRole('dialog', { name: 'Add processor' });
-  await compressorPicker.getByRole('button', { name: /Compressor/ }).click();
+  await compressorPicker.getByRole('button', { name: /^Compressor\b/ }).click();
   const compressorRatio = page.locator('[data-dsp-control="knob"][data-dsp-param="ratio"]');
   await compressorRatio.waitFor({ state: 'visible' });
   assert.equal(await page.locator('[data-dsp-graph="compressor-transfer"]').count(), 1,
