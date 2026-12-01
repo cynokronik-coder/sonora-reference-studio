@@ -672,6 +672,11 @@ try {
   );
 
   // Create a harmless, empty audio track and verify the new centered add-track workflow.
+  await page.locator('header.sonora-toolbar-shell').hover();
+  await page.waitForFunction(() => {
+    const element = document.querySelector('header.sonora-toolbar-shell .sonora-toolbar-actions');
+    return Boolean(element && Number.parseFloat(getComputedStyle(element).opacity) > 0.95);
+  }, undefined, { timeout: 3_000 });
   await page.getByRole('button', { name: 'Add audio', exact: true }).click();
   const addDialog = page.getByRole('dialog', { name: 'Add to session' });
   await addDialog.waitFor({ state: 'visible' });
