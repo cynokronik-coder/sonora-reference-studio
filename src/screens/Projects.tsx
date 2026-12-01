@@ -19,21 +19,23 @@ export default function Projects() {
   if (projects.length === 0) {
     return (
       <div className="mx-auto flex min-h-full w-full max-w-[1400px] items-center justify-center p-5 sm:p-6 lg:p-7">
-        <Panel dense dataTour="projects-list" className="w-full max-w-2xl">
+        <div data-project-empty-panel className="w-full max-w-2xl">
+          <Panel dense dataTour="projects-list" className="w-full">
           <div className="flex flex-col items-center gap-4 px-6 py-9 text-center sm:px-10 sm:py-12">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
               <Icon name="audio-lines" size={26} />
             </div>
             <div className="max-w-lg">
-              <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Start a new project</h1>
-              <p className="mt-2 text-sm leading-6 text-ink-400">Bring in the song you want to improve, or create an empty workspace and add audio later. Your original audio stays untouched.</p>
+              <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Projects</h1>
+              <p className="mt-2 text-sm leading-6 text-ink-400">Start a new project by importing the song you want to improve, or create an empty workspace and add audio later. Your original audio stays untouched.</p>
             </div>
             <div data-tour="projects-create" className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <Button variant="primary" onClick={importSong}>Import a song</Button>
               <Button onClick={() => void createProject()}>Create blank project</Button>
             </div>
           </div>
-        </Panel>
+          </Panel>
+        </div>
       </div>
     );
   }
