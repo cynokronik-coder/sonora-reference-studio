@@ -55,11 +55,26 @@ async function checkNoHorizontalOverflow(page, width) {
   const metrics = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
+    mains: Array.from(document.querySelectorAll('main'))
+      .filter((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.width > 0 && bounds.height > 0;
+      })
+      .map((element) => ({
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      })),
   }));
   assert.ok(
     metrics.document <= metrics.viewport + 1,
     `Horizontal overflow at ${width}px: document=${metrics.document}px, viewport=${metrics.viewport}px`,
   );
+  for (const [index, main] of metrics.mains.entries()) {
+    assert.ok(
+      main.scrollWidth <= main.clientWidth + 1,
+      `Horizontal overflow inside main[${index}] at ${width}px: content=${main.scrollWidth}px, viewport=${main.clientWidth}px`,
+    );
+  }
 }
 
 async function assertControlInsideViewport(page, locator, label, width) {
