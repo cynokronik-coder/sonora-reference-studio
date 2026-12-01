@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen, Mode } from '../state/store';
 import { Icon } from './Icon';
-import { HelpTip } from './Primitives';
+import { HelpTip, usePresence } from './Primitives';
+import { FullscreenButton } from './FullscreenButton';
 
 interface TopNavigationProps {
   screen: Screen;
@@ -52,6 +53,7 @@ export default function TopNavigation({
   onStartTour,
 }: TopNavigationProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const morePresence = usePresence(moreOpen);
   const moreMenuId = useId();
   const primaryNavRef = useRef<HTMLDivElement | null>(null);
   const moreRef = useRef<HTMLDivElement | null>(null);
@@ -156,7 +158,7 @@ export default function TopNavigation({
           aria-label="Sonora home"
           className="group flex items-center gap-2.5 rounded-lg text-left focus-ring"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
+          <span data-sonora-brand className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </span>
           <span className="hidden min-w-0 sm:block">
@@ -169,7 +171,8 @@ export default function TopNavigation({
       <nav aria-label="Primary navigation" className="flex min-w-0 flex-1 items-center gap-1">
         <div
           ref={primaryNavRef}
-          className="sonora-primary-nav no-scrollbar flex min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto px-1"
+          data-sonora-toolbar="primary"
+          className="sonora-toolbar sonora-primary-nav no-scrollbar flex min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto px-1"
         >
         {PRIMARY_LINKS.map((item, index) => {
           const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
@@ -191,9 +194,9 @@ export default function TopNavigation({
             >
               {index === 0 && <Icon name="waveform" size={17} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 1 && <Icon name="equalizer" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
-              {index === 2 && <Icon name="audio-lines" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
+              {index === 2 && <Icon name="target" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 3 && <Icon name="sparkles" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
-              <span>{item.label}</span>
+              <span className="sonora-toolbar-label">{item.label}</span>
               {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />}
             </button>
           );
@@ -214,8 +217,8 @@ export default function TopNavigation({
           >
             More <Icon name="chevron-down" size={14} />
           </button>
-          {moreOpen && (
-            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="More workspace navigation" onKeyDown={handleMoreMenuKeyDown} className="absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl">
+          {morePresence.present && (
+            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="More workspace navigation" aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
               <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">Workspace</div>
               {SECONDARY_LINKS.map((item) => {
                 const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
@@ -278,6 +281,7 @@ export default function TopNavigation({
           <span className="hidden text-xs font-medium 2xl:inline">Search</span>
           <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 2xl:inline">⌘K</kbd>
         </button>
+        <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
         {projectName && (
           <div className="hidden max-w-[170px] items-center gap-2 rounded-lg border border-white/[.07] bg-white/[.025] px-2.5 py-1.5 xl:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#8EDB75]" />

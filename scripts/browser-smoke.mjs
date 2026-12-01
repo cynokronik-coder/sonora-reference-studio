@@ -428,6 +428,13 @@ try {
   // test track are local to this CI browser context and are never uploaded.
   await page.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Projects' }).waitFor({ state: 'visible' });
+  const projectStartBounds = await page.locator('[data-project-empty-panel]').boundingBox();
+  const projectsMainBounds = await page.locator('main').boundingBox();
+  assert.ok(projectStartBounds && projectsMainBounds, 'The empty Projects card and main region should have measurable bounds');
+  const cardCenterY = projectStartBounds.y + projectStartBounds.height / 2;
+  const mainCenterY = projectsMainBounds.y + projectsMainBounds.height / 2;
+  assert.ok(Math.abs(cardCenterY - mainCenterY) <= 3,
+    `Empty Projects card should be vertically centered: card center=${cardCenterY}px, main center=${mainCenterY}px`);
   await page.getByRole('button', { name: 'Import a song', exact: true }).waitFor({ state: 'visible' });
   await openGuidedTour(page);
   const firstRunTour = page.getByRole('dialog');
@@ -482,7 +489,28 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   await page.waitForURL('**/#studio');
-  await page.getByRole('button', { name: 'Add audio', exact: true }).waitFor({ state: 'visible' });
+
+  // Studio Search opens the shared command palette instead of being inert.
+  await page.getByRole('button', { name: 'Search Sonora', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search Sonora navigation' }).waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog', { name: 'Search Sonora' }).waitFor({ state: 'detached' });
+
+  // Studio has a direct Mastering destination and a fullscreen affordance.
+  await page.getByRole('button', { name: 'Enter full screen', exact: true }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Mastering', exact: true }).click();
+  await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Studio', exact: true }).click();
+  await page.waitForURL('**/#studio');
+
+  const addAudioButton = page.getByRole('button', { name: 'Add audio', exact: true });
+  await addAudioButton.waitFor({ state: 'visible' });
+  const studioBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
+  const addAudioBounds = await addAudioButton.boundingBox();
+  const tracksButtonBounds = await page.getByRole('button', { name: /Open tracks,/ }).boundingBox();
+  assert.ok(studioBrandBounds && addAudioBounds && tracksButtonBounds, 'Studio brand and header controls should have measurable bounds');
+  assert.ok(Math.abs(addAudioBounds.height - tracksButtonBounds.height) <= 1,
+    `Add audio height ${addAudioBounds.height}px should match Tracks height ${tracksButtonBounds.height}px`);
 
   // A new Studio session should prioritize the arrangement, while keeping the assistant one click away.
   const assistantToggle = page.getByRole('button', { name: 'AI Assistant', exact: true });
@@ -613,6 +641,10 @@ try {
   // and the non-modal dialog's keyboard focus lifecycle on a real product page.
   await page.goto(`${baseUrl}#reference`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Reference Match', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  const referenceBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
+  assert.ok(referenceBrandBounds, 'Reference navigation should render the Sonora brand marker');
+  assert.ok(Math.abs(referenceBrandBounds.x - studioBrandBounds.x) <= 1,
+    `Sonora logo should remain fixed: Studio x=${studioBrandBounds.x}px, Reference x=${referenceBrandBounds.x}px`);
   const referenceHeader = page.locator('main header').filter({
     has: page.getByRole('heading', { name: 'Reference Match', exact: true, level: 1 }),
   });

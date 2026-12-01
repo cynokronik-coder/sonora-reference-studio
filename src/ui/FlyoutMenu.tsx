@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type SonoraIconName } from './Icon';
+import { usePresence } from './Primitives';
 
 export interface FlyoutMenuProps {
   label?: string;
@@ -47,6 +48,7 @@ export function FlyoutMenu({
   disabled = false,
 }: FlyoutMenuProps) {
   const [open, setOpen] = useState(false);
+  const presence = usePresence(open);
   const [pinned, setPinned] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, transformOrigin: '0px 0px' });
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -151,18 +153,19 @@ export function FlyoutMenu({
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
-  const flyout = open ? createPortal(
+  const flyout = presence.present ? createPortal(
     <div
       ref={panelRef}
       id={panelId}
       role="dialog"
       aria-label={title ?? label}
+      aria-hidden={!open}
       tabIndex={-1}
       onPointerEnter={clearTimers}
       onPointerLeave={scheduleClose}
       onPointerDown={() => setPinned(true)}
       style={{ position: 'fixed', top: position.top, left: position.left, transformOrigin: position.transformOrigin }}
-      className={`sonora-flyout-surface sonora-flyout-motion z-[1000] ${WIDTHS[width]} rounded-2xl border border-white/[.11] bg-[rgba(20,20,37,.96)] p-4 text-left shadow-floating backdrop-blur-glass`}
+      className={`sonora-flyout-surface z-[1000] ${WIDTHS[width]} rounded-2xl border border-white/[.11] bg-[rgba(20,20,37,.96)] p-4 text-left shadow-floating backdrop-blur-glass sonora-presence-${presence.phase} ${!open ? "pointer-events-none" : ""}`}
     >
       {(title || description) && (
         <div className="mb-3 border-b border-white/[.07] pb-2.5">

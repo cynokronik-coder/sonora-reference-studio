@@ -289,6 +289,40 @@ input[type='range']:focus-visible::-moz-range-thumb {
   transform: scale(0.97);
 }
 
+/* Navigation toolbars stay compact until hovered or keyboard-focused. */
+.sonora-toolbar-label { display: inline-block; max-width: 140px; overflow: hidden; white-space: nowrap; transition: max-width 360ms var(--sonora-ease-out), opacity 240ms var(--sonora-ease); }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .sonora-toolbar { flex: 0 1 clamp(176px, 36vw, 480px); width: clamp(176px, 36vw, 480px); max-width: calc(100vw - 560px); transition: gap 360ms var(--sonora-ease-out); }
+  .sonora-toolbar[data-sonora-toolbar="studio"] { flex: 1 1 0; width: auto; min-width: 176px; max-width: none; overflow-x: auto; }
+  .sonora-toolbar button { width: 44px; min-width: 44px; justify-content: center; gap: 0; padding-left: 0; padding-right: 0; transition: width 360ms var(--sonora-ease-out), padding 360ms var(--sonora-ease-out), gap 360ms var(--sonora-ease-out), background-color 180ms var(--sonora-ease); }
+  .sonora-toolbar .sonora-toolbar-label { max-width: 0; opacity: 0; }
+  .sonora-toolbar:hover, .sonora-toolbar:focus-within { gap: 0.25rem; }
+  .sonora-toolbar:hover button, .sonora-toolbar:focus-within button { width: auto; min-width: 44px; gap: 0.5rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+  .sonora-toolbar:hover .sonora-toolbar-label, .sonora-toolbar:focus-within .sonora-toolbar-label { max-width: 140px; opacity: 1; }
+}
+
+/* Long opacity-only fades for page/section changes and floating surfaces. */
+@keyframes sonora-opacity-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sonora-opacity-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.sonora-transition-enter,
+.sonora-presence-enter {
+  animation: sonora-opacity-enter 2400ms var(--sonora-ease-out) both;
+}
+
+.sonora-transition-exit,
+.sonora-presence-exit {
+  animation: sonora-opacity-exit 2000ms var(--sonora-ease) both;
+  pointer-events: none;
+}
+
 @keyframes sonora-tour-pop {
   from {
     opacity: 0;
