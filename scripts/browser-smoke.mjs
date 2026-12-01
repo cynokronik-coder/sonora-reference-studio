@@ -1057,6 +1057,28 @@ try {
   await touchPage.locator('main').getByText('Untitled project', { exact: true }).waitFor({ state: 'visible' });
   await touchPage.close();
 
+  // Verify manual locale persistence and CJK layout at the narrowest supported mobile width.
+  // This checks the actual app shell and core workspaces, not just the locale catalogue.
+  for (const locale of ['ja', 'zh-CN', 'ko']) {
+    await page.evaluate(() => { window.location.hash = 'settings'; });
+    const localeSelect = page.locator('main header select').first();
+    await localeSelect.waitFor({ state: 'visible' });
+    await localeSelect.selectOption(locale);
+    await page.waitForFunction((expected) => document.documentElement.lang === expected, locale);
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem('sonora:language')),
+      locale,
+      `Manual locale selection should persist for ${locale}`,
+    );
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const route of ['dashboard', 'projects', 'studio', 'settings']) {
+      await page.evaluate((nextRoute) => { window.location.hash = nextRoute; }, route);
+      await page.waitForTimeout(320);
+      await checkNoHorizontalOverflow(page, 360);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
   assert.deepEqual(pageErrors, [], `Browser page errors: ${pageErrors.join('; ')}`);
   assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);
   assert.deepEqual(failedRequests, [], `Failed browser requests: ${JSON.stringify(failedRequests)}`);
