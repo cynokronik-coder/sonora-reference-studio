@@ -20,7 +20,7 @@ export function usePresence(open: boolean, exitDuration = 2000): { present: bool
     return () => window.clearTimeout(timer);
   }, [open, present, exitDuration]);
 
-  return { present, phase };
+  return { present: open || present, phase: open ? 'enter' : phase };
 }
 
 export function Panel({
