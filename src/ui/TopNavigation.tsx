@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen, Mode } from '../state/store';
 import { Icon } from './Icon';
-import { HelpTip } from './Primitives';
+import { HelpTip, usePresence } from './Primitives';
 
 interface TopNavigationProps {
   screen: Screen;
@@ -52,6 +52,7 @@ export default function TopNavigation({
   onStartTour,
 }: TopNavigationProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const morePresence = usePresence(moreOpen);
   const moreMenuId = useId();
   const primaryNavRef = useRef<HTMLDivElement | null>(null);
   const moreRef = useRef<HTMLDivElement | null>(null);
@@ -214,8 +215,8 @@ export default function TopNavigation({
           >
             More <Icon name="chevron-down" size={14} />
           </button>
-          {moreOpen && (
-            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="More workspace navigation" onKeyDown={handleMoreMenuKeyDown} className="absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl">
+          {morePresence.present && (
+            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="More workspace navigation" aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
               <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">Workspace</div>
               {SECONDARY_LINKS.map((item) => {
                 const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
