@@ -1,6 +1,6 @@
 # Sonora DSP control interface — task 49
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Audit date:** 2026-12-01  
 **Scope:** Web-based, VST-like effect panels and controls. This is not a native plugin host.
 
@@ -33,10 +33,11 @@ The Chowdhury DSP and JUCE pages are index/summary pages, not evidence that thei
 ### Native formats and current licensing notes
 
 - **VST2:** discontinued; no new Sonora implementation should be based on VST2 or vst-rs.
-- **VST3:** Steinberg's VST3 SDK 3.8.0 moved to MIT licensing in October 2025. Older dual-licence explanations are stale for that SDK version. Steinberg states that no fees, membership or signed documents are required under the current MIT licence; the VST2 API is not included in that VST3 licence. The VST3 name/logo remain trademarked and branding must follow Steinberg's guidelines. The RustAudio/vst3-sys crate still declares GPL-3.0; it should not be confused with the SDK's current MIT licence. The newer coupler-rs/vst3-rs Cargo.toml declares MIT OR Apache-2.0; a root LICENSE file was not found at the queried path, so packaged licence files still need checking before reuse. It is a more plausible Rust research lead if a native project is ever approved.
-- **CLAP:** the official free-audio/clap specification is MIT-licensed, actively maintained (latest inspected push 2026-09-14) and defines a stable plugin ABI with versioned extensions and 1.x compatibility. It is a reasonable candidate for a future open-format native companion, not a browser dependency.
+- **VST3:** Steinberg's VST3 SDK 3.8.0 moved to MIT licensing in October 2025. Older dual-licence explanations are stale for that SDK version. Steinberg states that no fees, membership or signed documents are required under the current MIT licence; the VST2 API is not included in that VST3 licence. The official file-level licence guide says most SDK files are MIT, with VSTGUI and mda files under BSD-like licences, so file-level notices still need review. The VST3 name/logo remain trademarked and branding must follow Steinberg's guidelines. The RustAudio/vst3-sys crate still declares GPL-3.0 and its repository was last pushed 2023-06-19; no root LICENSE file was found at the queried path. It should not be confused with the SDK's current MIT licence. The newer coupler-rs/vst3-rs Cargo.toml declares MIT OR Apache-2.0; both LICENSE-MIT and LICENSE-APACHE were inspected. It is a more plausible Rust research lead, but transitive dependencies and host compatibility still need review.
+- **CLAP:** the official free-audio/clap specification is MIT-licensed, actively maintained (latest inspected push 2026-09-14) and defines a stable plugin ABI with versioned extensions and 1.x compatibility. Its `gui.h`, `params.h` and `state.h` contracts were inspected: GUI creation/show/hide and resize negotiation are host-mediated; parameter changes and automation require explicit host/plugin synchronization and gesture events; state persists parameter and non-parameter data. These are native-host contracts, not web-widget APIs. It is a reasonable candidate for a future open-format native companion, not a browser dependency.
+- **JUCE:** the linked framework is dual-licensed under AGPLv3 or a commercial JUCE licence. It is not selected for a closed-source native product without a separate EULA and cost review.
 - **Audio Unit:** AUv3 uses Apple's native Audio Unit extension and AUAudioUnit/AUViewController lifecycle. It is tied to Apple's operating-system and host APIs; it cannot be loaded as a normal browser plug-in.
-- **NIH-plug:** useful Rust framework research, but the VST3 binding/licensing history has a GPL-3.0 caveat. Do not select it for a closed-source native VST3 product without a separate legal and dependency review.
+- **NIH-plug:** useful Rust framework research, but upstream VST3 bindings are GPL-3.0. Issue #274 tracks a move to permissive bindings; a maintainer points to the community `nice-plug` fork, but that fork has not been independently audited in this task. Do not select upstream NIH-plug for a closed-source native VST3 product without a separate legal and dependency review.
 
 No native host or plugin SDK is selected in this task. If Sonora later ships a native companion, evaluate CLAP first, VST3 using the current MIT SDK/bindings second, and AUv3 as a separate Apple-platform target. Keep the native host isolated from the web application and review every transitive licence before distribution.
 
@@ -72,7 +73,7 @@ The parameter schema records parameter key, human label, type, minimum, maximum,
 - All numeric parameters across the 16 processor definitions use one reusable DspParamControl entry point.
 - Rotary knobs are used for continuous tonal, dynamics, time and stereo parameters. Vertical faders are used for input/output level, makeup and ceiling parameters. Boolean and enum parameters retain switches/selects.
 - Each numeric control has an exact number field constrained by the real minimum, maximum and step. The visible readout formats Hz as kHz where useful and ratios as x:1.
-- Knobs support vertical pointer/touch drag, double-click reset, Arrow keys, Page Up/Down, Home and End. Faders support direct pointer/touch positioning and the same keyboard range keys. Focus rings and ARIA slider values/orientation are provided.
+- Knobs and faders support pointer/touch interaction, double-click reset to their real DSP defaults, Arrow keys, Page Up/Down, Home and End. Vertical drag orientation, focus rings and ARIA slider values are exposed.
 - Tooltips state purpose, range, unit, default and whether automation overrides the base value. Controls with an enabled processor automation lane show an AUTO marker; the editable number remains the stored base value, not a fabricated live automation value.
 - Every edit calls the existing updateProcessorParams store action. Existing processor preset actions already call that same action, so the controls are controlled by the current node.params and update immediately after preset application/reset/undo.
 - ProjectRenderer.applyAutomatedParams applies enabled processorId + param lanes to the processor chain at render time. The existing renderer tests cover Dynamic EQ parameter automation. The current AutomationLane type still represents processor lanes through the legacy target union (the existing test uses target=send); the task does not redesign the automation schema.
@@ -82,7 +83,7 @@ The parameter schema records parameter key, human label, type, minimum, maximum,
 
 ## 4. Test coverage and remaining limits
 
-The change adds unit tests for logarithmic mapping, round-trip conversion, clamping, step snapping, unit formatting, control selection and automation indicators. The Playwright browser smoke flow adds a real Compressor and Dynamic EQ to a disposable project, checks pointer and keyboard operation, exact numeric entry, fader orientation, compressor graph, preset-to-control synchronization, Beginner/Engineer visibility and a 390 px layout.
+The change adds unit tests for logarithmic mapping, round-trip conversion, clamping, step snapping, unit formatting, control selection and automation indicators. The Playwright browser smoke flow adds a real Compressor and Dynamic EQ to a disposable project, checks knob/fader pointer operation, double-click reset, keyboard operation, exact numeric entry, fader orientation, compressor graph, preset-to-control synchronization, Beginner/Engineer visibility and a 390 px layout. The new control-specific copy currently uses English fallback strings and is not yet included in the locale catalog.
 
 The GitHub browser-smoke workflow runs the same script separately in Chromium and WebKit. CI status is recorded on the pull request; the existence of these tests is not itself proof that they passed.
 
@@ -108,3 +109,9 @@ The UI does not currently animate a knob to the instantaneous value of a playing
 - Apple Audio Unit API: https://developer.apple.com/documentation/audiotoolbox/auaudiounit and https://developer.apple.com/documentation/audiotoolbox/auaudiounitfactory
 - NIH-plug VST3 binding/licence discussion: https://github.com/robbert-vdh/nih-plug/issues/274
 - W3C Audio EQ Cookbook: https://www.w3.org/2011/audio/audio-eq-cookbook.html
+
+
+## Change log
+
+- Version 1.0 — 2026-12-01: initial processor audit, source/licence review and web control implementation.
+- Version 1.1 — 2026-12-01: verified VST3/CLAP/JUCE licensing details and Rust binding licence files; clarified control reset/accessibility behavior and English-only new control copy.
