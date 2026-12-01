@@ -214,8 +214,9 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
 
       <div ref={assistantStageRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
 
-        <div className="flex h-[52px] shrink-0 items-center justify-center gap-3 border-b border-white/[.07] bg-[#11111F] px-3">
-          <button type="button" data-tour="studio-add-track" title="Add audio or track" aria-label="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
+        <div data-tour="studio-workspace-bar" className="relative flex h-[52px] shrink-0 items-center border-b border-white/[.07] bg-[#11111F] px-3">
+          <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3">
+            <button type="button" data-tour="studio-add-track" title="Add audio or track" aria-label="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
             <Icon name="plus" size={16} />
           </button>
           <div data-tour="studio-workspace-tabs" className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
@@ -224,6 +225,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                 {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
               </button>
             ))}
+          </div>
           </div>
         </div>
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
