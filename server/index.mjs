@@ -558,7 +558,8 @@ const DISBAND_STEM_IDS = [
 ];
 const DISBAND_API_BASE = 'https://api.disband.io/v1';
 const DISBAND_API_KEY = String(process.env.DISBAND_API_KEY || '').trim();
-const MAX_STEM_DOWNLOAD_BYTES = 100 * 1024 * 1024;
+// A 10-minute stereo WAV at 44.1 kHz / 16-bit is about 101 MiB.
+const MAX_STEM_DOWNLOAD_BYTES = 120 * 1024 * 1024;
 
 async function requireStemUser(request) {
   if (process.env.NODE_ENV === 'production' && !SUPABASE_CONFIGURED) {

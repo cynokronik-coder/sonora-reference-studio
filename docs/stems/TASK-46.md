@@ -35,7 +35,7 @@ Disband's current limits page says uploaded audio is removed once read, generate
 - A per-job HMAC token is returned to the user who created the job. Status and download requests require both the Sonora session and that signed token.
 - Signed provider download URLs are not returned to the browser. The server retrieves the signed URL from the provider and proxies the WAV bytes after validating HTTPS.
 - Only a fixed allow-list of separation IDs and stem IDs is accepted.
-- Uploads and individual downloads are capped at 100 MB; filenames are stripped of path separators and unsafe characters.
+- Source uploads are capped at 100 MB; individual WAV downloads are capped at 120 MiB to allow for uncompressed 44.1 kHz / 16-bit stereo output at the 10-minute source limit. Filenames are stripped of path separators and unsafe characters.
 - Separation creation is rate-limited per Sonora user; status checks and downloads have separate rate limits.
 - No Stripe prices, checkout, Sonora AI credits, billing entitlements or Render service settings are modified by this code phase.
 
