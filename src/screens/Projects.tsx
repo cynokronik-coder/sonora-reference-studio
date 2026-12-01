@@ -4,6 +4,7 @@ import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, Panel, useFilePicker } from '../ui/Primitives';
 import { Icon } from '../ui/Icon';
 import { T } from '../i18n';
+import { DawSessionImportDialog } from '../ui/DawSessionImportDialog';
 
 export default function Projects() {
   const { t } = useI18n();
@@ -15,12 +16,14 @@ export default function Projects() {
   const importFiles = useApp((state) => state.importFiles);
   const picker = useFilePicker();
   const [search, setSearch] = useState('');
+  const [dawImportOpen, setDawImportOpen] = useState(false);
   const importSong = () => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'));
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const filtered = projects.filter((project) => project.name.toLowerCase().includes(search.toLowerCase()));
 
   if (projects.length === 0) {
     return (
+      <>
       <div className="mx-auto flex min-h-full w-full max-w-[1400px] items-center justify-center p-5 sm:p-6 lg:p-7">
         <div data-project-empty-panel className="w-full max-w-2xl">
           <Panel dense dataTour="projects-list" className="w-full">
@@ -34,12 +37,15 @@ export default function Projects() {
             </div>
             <div data-tour="projects-create" className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <Button variant="primary" onClick={importSong}>Import a song</Button>
+              <Button onClick={() => setDawImportOpen(true)}>Import DAW session</Button>
               <Button onClick={() => void createProject()}><T message="Create blank project" /></Button>
             </div>
           </div>
           </Panel>
         </div>
       </div>
+      <DawSessionImportDialog open={dawImportOpen} onClose={() => setDawImportOpen(false)} />
+      </>
     );
   }
 
@@ -61,6 +67,7 @@ export default function Projects() {
               placeholder={t("Search projects…")}
               className="focus-ring min-h-11 min-w-0 flex-1 rounded-xl border border-ink-600 bg-ink-900 px-3 text-sm text-ink-100 placeholder:text-ink-500 sm:w-56 sm:flex-none"
             />
+            <Button onClick={() => setDawImportOpen(true)}>Import DAW session</Button>
             <Button variant="primary" onClick={() => void createProject()}>
               New project
             </Button>
@@ -139,6 +146,7 @@ export default function Projects() {
         Deleting a project removes its audio assets and renders from this browser. Duplicated projects currently share the
         same stored audio blobs to avoid duplicating large files; project settings and chains are independent.
       </p>
+      <DawSessionImportDialog open={dawImportOpen} onClose={() => setDawImportOpen(false)} />
     </div>
   );
 }
