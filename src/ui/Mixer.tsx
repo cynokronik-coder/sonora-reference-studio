@@ -8,7 +8,7 @@ import { Badge, Button, HelpTip, IconButton, ParamSlider, Select } from './Primi
 import { Icon } from './Icon';
 import { LevelMeter, useMeters } from './viz';
 
-export function TransportBar() {
+export function TransportBar({ showMoreTools = true }: { showMoreTools?: boolean } = {}) {
   const transport = useApp((state) => state.transport);
   const togglePlay = useApp((state) => state.togglePlay);
   const stop = useApp((state) => state.stop);
@@ -80,7 +80,8 @@ export function TransportBar() {
       <div className="ml-auto flex items-center gap-1.5">
         <IconButton title="Undo (Ctrl/Cmd+Z)" onClick={undo}><Icon name="undo" size={16} /></IconButton>
         <IconButton title="Redo (Ctrl/Cmd+Shift+Z)" onClick={redo}><Icon name="redo" size={16} /></IconButton>
-        <div className="relative" ref={moreRef}>
+        {showMoreTools && (
+          <div className="relative" ref={moreRef}>
           <button
             ref={toolsTriggerRef}
             type="button"
@@ -163,7 +164,8 @@ export function TransportBar() {
               </div>
             </div>
           )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
