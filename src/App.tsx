@@ -183,7 +183,7 @@ export default function App() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_82%_0%,rgba(117,69,234,.12),transparent_35%),radial-gradient(ellipse_at_50%_100%,rgba(137,87,255,.065),transparent_40%)]" />
 
 
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[30px] border border-white/[.12] bg-[#0D0D1B]/80 shadow-[0_24px_80px_rgba(0,0,0,.48)]">
+      <div data-sonora-app-window className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[30px] border border-white/[.12] bg-[#0D0D1B]/80 shadow-[0_24px_80px_rgba(0,0,0,.48)]">
         <TopNavigation
           screen={displayScreen}
           projectOpen={Boolean(project)}
