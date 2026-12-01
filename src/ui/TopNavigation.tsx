@@ -1,12 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen, Mode } from '../state/store';
 import { Icon } from './Icon';
-import { HelpTip, usePresence } from './Primitives';
+import { usePresence } from './Primitives';
 import { FullscreenButton } from './FullscreenButton';
 
 interface TopNavigationProps {
   screen: Screen;
-  projectName?: string;
   projectOpen: boolean;
   mode: Mode;
   onModeChange: (mode: Mode) => void;
@@ -40,7 +39,6 @@ const SECONDARY_LINKS: { label: string; screen: Screen; disabledWithoutProject?:
 
 export default function TopNavigation({
   screen,
-  projectName,
   projectOpen,
   mode,
   onModeChange,
@@ -279,12 +277,6 @@ export default function TopNavigation({
           <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 2xl:inline">⌘K</kbd>
         </button>
         <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
-        {projectName && (
-          <div className="hidden max-w-[170px] items-center gap-2 rounded-lg border border-white/[.07] bg-white/[.025] px-2.5 py-1.5 xl:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#8EDB75]" />
-            <span className="truncate text-[10px] text-ink-300" title={projectName}>{projectName}</span>
-          </div>
-        )}
         <button type="button" onClick={onUndo} title="Undo" aria-label="Undo" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-lg border border-white/[.07] text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100 sm:inline-flex">
           <span className="text-base">↶</span>
         </button>
@@ -300,10 +292,6 @@ export default function TopNavigation({
         >
           <Icon name="sparkles" size={16} /> <span className="hidden sm:inline">Tour</span>
         </button>
-        <HelpTip title="Quick guide" steps={['Import your song to create or open a project.', 'Open Reference Match and add a professional release you like.', 'Generate a chain, then edit or bypass every suggested processor.', 'Use the Mixing Studio timeline to arrange clips and the Mastering workspace to verify the final render.']}>
-          <span className="sr-only">Sonora quick guide</span>
-          Sonora keeps primary actions visible and advanced controls available when needed.
-        </HelpTip>
         <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
           screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'
         }`}>
