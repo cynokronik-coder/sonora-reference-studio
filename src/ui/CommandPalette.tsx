@@ -167,7 +167,7 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleInputKeyDown}
               placeholder={t('Find a workspace or tool…')}
-              aria-label={t('Search Sonora')}
+              aria-label={t('Search Sonora navigation')}
               aria-controls="sonora-command-results"
               aria-activedescendant={activeCommand ? `sonora-command-${activeCommand.id}` : undefined}
               role="combobox"
@@ -177,12 +177,12 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
             />
           </div>
           <kbd className="hidden rounded-md border border-white/[.1] bg-white/[.04] px-2 py-1 font-mono text-[10px] text-ink-400 sm:inline">ESC</kbd>
-          <button type="button" onClick={onClose} aria-label="Close search" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-white/[.06] hover:text-white">
+          <button type="button" onClick={onClose} aria-label={t('Close search')} className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-white/[.06] hover:text-white">
             <Icon name="x" size={18} />
           </button>
         </div>
 
-        <div id="sonora-command-results" role="listbox" aria-label="Sonora destinations" className="max-h-[min(56vh,520px)] overflow-y-auto p-3 sm:p-4">
+        <div id="sonora-command-results" role="listbox" aria-label={t('Sonora destinations')} className="max-h-[min(56vh,520px)] overflow-y-auto p-3 sm:p-4">
           {filtered.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white/[.04] text-ink-400"><Icon name="search" size={20} /></div>
