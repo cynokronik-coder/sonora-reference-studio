@@ -1,12 +1,12 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const roots = ['src/App.tsx', 'src/screens', 'src/ui'];
 const sourceFiles = [];
 
 async function collect(entry) {
-  const stat = await import('node:fs/promises').then(({ stat }) => stat(entry));
-  if (stat.isFile()) {
+  const info = await stat(entry);
+  if (info.isFile()) {
     if (entry.endsWith('.tsx')) sourceFiles.push(entry);
     return;
   }
