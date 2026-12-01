@@ -189,7 +189,7 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
         <SectionButton active={section === 'partners'} onClick={() => setSection('partners')}>Studios & partners</SectionButton>
       </div>
 
-      <ScreenTransition transitionKey={section} className="min-h-0" enterDurationMs={260} exitDurationMs={180}>
+      <ScreenTransition transitionKey={section} className="min-h-0 sonora-pricing-panels-transition" enterDurationMs={260} exitDurationMs={180}>
       {section === 'plans' && (
         <section className="space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
