@@ -1038,7 +1038,11 @@ try {
   assert.ok(touchAddTrackBounds && touchAddTrackBounds.width >= 44 && touchAddTrackBounds.height >= 44,
     `Touch add-track target is ${touchAddTrackBounds?.width ?? 0}×${touchAddTrackBounds?.height ?? 0}px; expected at least 44×44px`);
   assert.equal(await touchPage.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Touch Studio should not show the old track-management shortcut');
-  assert.equal(await touchPage.getByRole('button', { name: 'Settings', exact: true }).count(), 0, 'Touch Studio should not show a Settings shortcut');
+  const touchSettingsButton = touchPage.getByRole('button', { name: 'Settings', exact: true });
+  assert.equal(await touchSettingsButton.count(), 1, 'Touch Studio should expose exactly one Settings action');
+  const touchSettingsBounds = await touchSettingsButton.boundingBox();
+  assert.ok(touchSettingsBounds && touchSettingsBounds.width >= 40 && touchSettingsBounds.height >= 40,
+    `Touch Settings target is ${touchSettingsBounds?.width ?? 0}×${touchSettingsBounds?.height ?? 0}px; expected at least 40×40px`);
   await touchPage.screenshot({ path: `${artifactDir}/studio-touch-tablet.png`, fullPage: true });
 
   await touchPage.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
