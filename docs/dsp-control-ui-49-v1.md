@@ -1,6 +1,6 @@
 # Sonora DSP control interface — task 49
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Audit date:** 2026-12-01  
 **Scope:** Web-based, VST-like effect panels and controls. This is not a native plugin host.
 
@@ -28,12 +28,12 @@ The awesome-audio-plugins-dev category material inspected includes PLUGIN_FRAMEW
 
 The FreeEQ8 sub-repository was inspected as a concrete UI example. It is GPL-3.0, built around a selected-band workflow, rotary controls with numeric text boxes, per-control tooltips, a response graph, level meters, presets, undo/redo and A/B controls. Its PluginEditor source was read to verify those conventions. Sonora adopts only general interaction patterns; no GPL source, images, branding, layout assets or proprietary visual material were copied.
 
-The Chowdhury DSP and JUCE pages are index/summary pages, not evidence that their contents are permissively reusable. The linked CHOW Tape Model repository (jatinchowdhury18/AnalogTapeModel) was checked separately: it is an non-archived physical tape-model plugin (latest push 2025-04-09), but its source declares GPL-3.0. FreeEQ8 is also GPL-3.0. Neither project’s DSP or UI code is copied into Sonora. Any future code reuse requires a separate source and licence review.
+The Chowdhury DSP and JUCE pages are index/summary pages, not evidence that their contents are permissively reusable. The linked CHOW Tape Model repository (jatinchowdhury18/AnalogTapeModel) was checked separately: it is a non-archived physical tape-model plugin (latest push 2025-04-09), but its source declares GPL-3.0. FreeEQ8 is also GPL-3.0. Neither project’s DSP or UI code is copied into Sonora. Any future code reuse requires a separate source and licence review.
 
 ### Native formats and current licensing notes
 
 - **VST2:** discontinued; no new Sonora implementation should be based on VST2 or vst-rs.
-- **VST3:** Steinberg's VST3 SDK 3.8.0 moved to MIT licensing in October 2025. Older dual-licence explanations are stale for that SDK version. Steinberg states that no fees, membership or signed documents are required under the current MIT licence; the VST2 API is not included in that VST3 licence. The official file-level licence guide says most SDK files are MIT, with VSTGUI and mda files under BSD-like licences, so file-level notices still need review. The VST3 name/logo remain trademarked and branding must follow Steinberg's guidelines. The RustAudio/vst3-sys crate still declares GPL-3.0 and its repository was last pushed 2023-06-19; no root LICENSE file was found at the queried path. It should not be confused with the SDK's current MIT licence. The newer coupler-rs/vst3-rs Cargo.toml declares MIT OR Apache-2.0; both LICENSE-MIT and LICENSE-APACHE were inspected. It is a more plausible Rust research lead, but transitive dependencies and host compatibility still need review.
+- **VST3:** Steinberg's VST3 SDK 3.8.0 moved to MIT licensing in October 2025. Older dual-licence explanations are stale for that SDK version. Steinberg states that no fees, membership or signed documents are required under the current MIT licence; the VST2 API is not included in that VST3 licence. The official file-level licence guide says most SDK files are MIT, with VSTGUI and mda files under BSD-like licences, so file-level notices still need review. The VST3 name/logo remain trademarked and branding must follow Steinberg's guidelines. The RustAudio/vst3-sys crate still declares GPL-3.0 and its repository was last pushed 2023-06-19; no root LICENSE file was found at the queried path. It should not be confused with the SDK's current MIT licence. The newer coupler-rs/vst3-rs Cargo.toml declares MIT OR Apache-2.0; both LICENSE-MIT and LICENSE-APACHE were inspected; the repository was last pushed 2026-03-28. It is a more plausible Rust research lead, but transitive dependencies and host compatibility still need review.
 - **CLAP:** the official free-audio/clap specification is MIT-licensed, actively maintained (latest inspected push 2026-09-14) and defines a stable plugin ABI with versioned extensions and 1.x compatibility. Its `gui.h`, `params.h` and `state.h` contracts were inspected: GUI creation/show/hide and resize negotiation are host-mediated; parameter changes and automation require explicit host/plugin synchronization and gesture events; state persists parameter and non-parameter data. These are native-host contracts, not web-widget APIs. It is a reasonable candidate for a future open-format native companion, not a browser dependency.
 - **JUCE:** the linked framework is dual-licensed under AGPLv3 or a commercial JUCE licence. It is not selected for a closed-source native product without a separate EULA and cost review.
 - **Audio Unit:** AUv3 uses Apple's native Audio Unit extension and AUAudioUnit/AUViewController lifecycle. It is tied to Apple's operating-system and host APIs; it cannot be loaded as a normal browser plug-in.
@@ -122,3 +122,4 @@ The UI does not currently animate a knob to the instantaneous value of a playing
 
 - Version 1.0 — 2026-12-01: initial processor audit, source/licence review and web control implementation.
 - Version 1.1 — 2026-12-01: verified VST3/CLAP/JUCE licensing details and Rust binding licence files; clarified control reset/accessibility behavior and English-only new control copy.
+- Version 1.2 — 2026-12-01: verified repository push dates and corrected the CHOW repository status wording.
