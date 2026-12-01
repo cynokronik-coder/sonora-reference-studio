@@ -239,6 +239,16 @@ function DspKnob(props: DspControlProps) {
     applyNormalized(active.startNorm + (active.startY - event.clientY) / 160);
   };
   const finishPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const active = pointer.current;
+    if (active?.id === event.pointerId) {
+      // Apply the final pointer position on release as well as during movement.
+      // This keeps the final value deterministic when a browser coalesces move events.
+      applyNormalized(active.startNorm + (active.startY - event.clientY) / 160);
+      pointer.current = null;
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+  const cancelPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (pointer.current?.id === event.pointerId) pointer.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
@@ -266,7 +276,7 @@ function DspKnob(props: DspControlProps) {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={finishPointer}
-        onPointerCancel={finishPointer}
+        onPointerCancel={cancelPointer}
         onLostPointerCapture={() => { pointer.current = null; }}
         onKeyDown={onKeyDown}
         onDoubleClick={() => onChange(snapDspValue(defaultValue, min, max, step))}
@@ -324,6 +334,13 @@ function DspFader(props: DspControlProps) {
     if (pointerId.current === event.pointerId) applyPointer(event);
   };
   const finishPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (pointerId.current === event.pointerId) {
+      applyPointer(event);
+      pointerId.current = null;
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+  const cancelPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (pointerId.current === event.pointerId) pointerId.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
