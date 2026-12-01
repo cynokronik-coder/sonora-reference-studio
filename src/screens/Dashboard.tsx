@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, HelpTip, Panel, useFilePicker } from '../ui/Primitives';
 import { formatTime } from '../audio/dsp/util';
@@ -38,6 +39,7 @@ const FEATURES = [
 ];
 
 export default function Dashboard() {
+  const { t } = useI18n();
   const project = useApp((state) => state.project);
   const exports = useApp((state) => state.exports);
   const createProject = useApp((state) => state.createProject);
@@ -213,7 +215,7 @@ export default function Dashboard() {
           </div>
           <div
             role="progressbar"
-            aria-label="Project progress"
+            aria-label={t('Project progress')}
             aria-valuemin={0}
             aria-valuemax={4}
             aria-valuenow={completed}
