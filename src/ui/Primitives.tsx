@@ -2,6 +2,27 @@ import type { ReactNode } from 'react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { clamp } from '../audio/dsp/util';
 
+export function usePresence(open: boolean, exitDuration = 2000): { present: boolean; phase: 'enter' | 'exit' } {
+  const [present, setPresent] = useState(open);
+  const [phase, setPhase] = useState<'enter' | 'exit'>(open ? 'enter' : 'exit');
+
+  useEffect(() => {
+    if (open) {
+      setPresent(true);
+      setPhase('enter');
+      return;
+    }
+    if (!present) return;
+
+    setPhase('exit');
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const timer = window.setTimeout(() => setPresent(false), reducedMotion ? 0 : exitDuration);
+    return () => window.clearTimeout(timer);
+  }, [open, present, exitDuration]);
+
+  return { present, phase };
+}
+
 export function Panel({
   children,
   className = '',
@@ -380,6 +401,7 @@ export function Modal({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const presence = usePresence(open);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
   const onCloseRef = useRef(onClose);
@@ -436,11 +458,12 @@ export function Modal({
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!presence.present) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05050c]/75 p-3 backdrop-blur-md sm:p-4"
+      aria-hidden={!open}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#05050c]/75 p-3 backdrop-blur-md sm:p-4 sonora-presence-${presence.phase} ${!open ? 'pointer-events-none' : ''}`}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -554,6 +577,7 @@ export function HelpTip({
   label?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const presence = usePresence(open);
   const id = useId();
   const rootRef = useRef<HTMLSpanElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -606,14 +630,15 @@ export function HelpTip({
           ?
         </span>
       </button>
-      {open && (
+      {presence.present && (
         <span
           ref={popoverRef}
           id={id}
           role="dialog"
           aria-label={title}
+          aria-hidden={!open}
           tabIndex={-1}
-          className="sonora-help-popover absolute right-0 top-9 z-50 block w-[min(300px,85vw)] rounded-xl border border-white/[.10] bg-[#151426]/95 p-3 text-left shadow-floating backdrop-blur-xl"
+          className={`sonora-help-popover absolute right-0 top-9 z-50 block w-[min(300px,85vw)] rounded-xl border border-white/[.10] bg-[#151426]/95 p-3 text-left shadow-floating backdrop-blur-xl sonora-presence-${presence.phase} ${!open ? 'pointer-events-none' : ''}`}
         >
           <span className="flex items-start justify-between gap-3">
             <span className="text-xs font-semibold text-ink-100">{title}</span>
