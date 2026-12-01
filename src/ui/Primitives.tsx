@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { clamp } from '../audio/dsp/util';
 
-export function usePresence(open: boolean, exitDuration = 2000): { present: boolean; phase: 'enter' | 'exit' } {
+export function usePresence(open: boolean, exitDuration = 1300): { present: boolean; phase: 'enter' | 'exit' } {
   const [present, setPresent] = useState(open);
   const [phase, setPhase] = useState<'enter' | 'exit'>(open ? 'enter' : 'exit');
 

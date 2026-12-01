@@ -158,21 +158,18 @@ export default function TopNavigation({
           aria-label="Sonora home"
           className="group flex items-center gap-2.5 rounded-lg text-left focus-ring"
         >
-          <span data-sonora-brand className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
-            <Icon name="audio-lines" size={24} />
-          </span>
-          <span className="hidden min-w-0 sm:block">
-            <span className="block text-base font-semibold tracking-[-.025em] text-white">Sonora</span>
-            <span className="block text-[11px] font-medium text-ink-400">Reference Studio</span>
+          <span data-sonora-brand className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent sm:h-10 sm:w-10">≋</span>
+          <span className="min-w-0">
+            <span className="block text-[11px] font-semibold tracking-[.18em] text-white sm:text-sm">SONORA</span>
           </span>
         </button>
       </div>
 
-      <nav aria-label="Primary navigation" className="flex min-w-0 flex-1 items-center gap-1">
+      <nav aria-label="Primary navigation" className="relative flex min-w-0 flex-1 items-center justify-center">
         <div
           ref={primaryNavRef}
           data-sonora-toolbar="primary"
-          className="sonora-toolbar sonora-primary-nav no-scrollbar flex min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto px-1"
+          className="sonora-toolbar sonora-primary-nav no-scrollbar flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-hidden px-1 pr-24"
         >
         {PRIMARY_LINKS.map((item, index) => {
           const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
@@ -203,7 +200,7 @@ export default function TopNavigation({
         })}
 
         </div>
-        <div className="relative shrink-0" ref={moreRef}>
+        <div className="absolute right-0 top-1/2 z-20 -translate-y-1/2" ref={moreRef}>
           <button
             ref={moreTriggerRef}
             type="button"

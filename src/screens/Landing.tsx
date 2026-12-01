@@ -184,10 +184,10 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
       <header className="relative z-10 border-b border-white/[.07] bg-[#090c10]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-5 py-4 sm:gap-4 sm:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Sonora home">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent  sm:h-10 sm:w-10">≋</span>
-            <span className="min-w-0">
-              <span className="block text-xs font-semibold tracking-[.18em] text-white sm:text-sm">SONORA</span>
-              <span className="mt-0.5 hidden text-[10px] text-ink-400 sm:block">Reference Studio</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent sm:h-10 sm:w-10">≋</span>
+            <span className="flex min-w-0 items-baseline gap-2 sm:gap-2.5">
+              <span className="text-sm font-semibold tracking-[.18em] text-white sm:text-base">SONORA</span>
+              <span className="whitespace-nowrap text-[9px] text-ink-400 sm:text-[11px]">Reference Studio</span>
             </span>
           </a>
           <nav className="hidden items-center gap-7 lg:flex">

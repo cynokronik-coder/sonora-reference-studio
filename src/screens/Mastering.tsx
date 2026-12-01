@@ -82,7 +82,6 @@ export default function Mastering() {
           <p className="mt-1 text-sm text-ink-400">Give your track the final polish, then verify the actual render.</p>
         </div>
         <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
-          <Badge tone="neutral">{master.processors.length} processors</Badge>
           <Button size="md" variant="primary" disabled={busy?.kind === 'render'} onClick={startMastering}>
             <Icon name="sparkles" size={14} /> {busy?.kind === 'render' ? 'Mastering…' : 'Start mastering'}
           </Button>
@@ -92,7 +91,7 @@ export default function Mastering() {
         </div>
       </header>
 
-      <TransportBar />
+      <TransportBar showMoreTools={false} />
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1600px] space-y-5 p-5 sm:p-6 lg:p-7">
@@ -151,7 +150,9 @@ export default function Mastering() {
                     <p className="text-xs font-medium text-ink-200">No mastering styles available</p>
                     <p className="mt-1 text-2xs text-ink-500">Create or save a mastering preset to see it here.</p>
                   </div>
-                ) : masteringPresets.map((preset) => {
+                ) : (
+                  <div data-mastering-style-list className="sonora-style-list max-h-[276px] overflow-y-auto overscroll-contain pr-1">
+                    {masteringPresets.map((preset) => {
                   const active = selectedStyle === preset.id;
                   return (
                     <button
@@ -174,7 +175,9 @@ export default function Mastering() {
                       </span>
                     </button>
                   );
-                })}
+                    })}
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[.07] pt-3">
                   <p className="max-w-[240px] text-2xs leading-relaxed text-ink-500">Choose a factory or saved mastering chain. Loading it replaces the current master chain with editable processors; the change can be undone.</p>
                   <Button size="sm" variant="secondary" disabled={!selectedPreset} onClick={() => selectedPreset && applyPreset(selectedPreset.id, 'master', null)}>

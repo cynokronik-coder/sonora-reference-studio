@@ -109,6 +109,9 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
     return TOUR_STEPS[screen] ?? [];
   }, [screen, hasProjects]);
   const [index, setIndex] = useState(0);
+  const [stepPhase, setStepPhase] = useState<'enter' | 'exit'>('enter');
+  const stepIndexRef = useRef(0);
+  const stepTransitionTimerRef = useRef<number | null>(null);
   const [rect, setRect] = useState<SpotlightRect | null>(null);
   const [tooltip, setTooltip] = useState({ top: 100, left: 24 });
   const dialogRef = useRef<HTMLElement | null>(null);
@@ -116,12 +119,35 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
   const onCloseRef = useRef(onClose);
   const step = steps[index];
 
+  const moveTourStep = (direction: -1 | 1) => {
+    if (stepTransitionTimerRef.current !== null) return;
+    const nextIndex = Math.max(0, Math.min(steps.length - 1, stepIndexRef.current + direction));
+    if (nextIndex === stepIndexRef.current) return;
+
+    stepIndexRef.current = nextIndex;
+    setStepPhase('exit');
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    stepTransitionTimerRef.current = window.setTimeout(() => {
+      setIndex(nextIndex);
+      setStepPhase('enter');
+      stepTransitionTimerRef.current = null;
+    }, reducedMotion ? 0 : 1300);
+  };
+
+  useEffect(() => () => {
+    if (stepTransitionTimerRef.current !== null) window.clearTimeout(stepTransitionTimerRef.current);
+  }, []);
+
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
-    if (open) setIndex(0);
+    if (stepTransitionTimerRef.current !== null) window.clearTimeout(stepTransitionTimerRef.current);
+    stepTransitionTimerRef.current = null;
+    stepIndexRef.current = 0;
+    setIndex(0);
+    setStepPhase('enter');
   }, [open, screen]);
 
   useLayoutEffect(() => {
@@ -209,12 +235,12 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
       }
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        setIndex((current) => Math.min(steps.length - 1, current + 1));
+        moveTourStep(1);
         return;
       }
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        setIndex((current) => Math.max(0, current - 1));
+        moveTourStep(-1);
         return;
       }
       if (event.key !== 'Tab') return;
@@ -259,7 +285,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
 
   const next = () => {
     if (index >= steps.length - 1) finish();
-    else setIndex((current) => current + 1);
+    else moveTourStep(1);
   };
 
   const right = rect ? rect.left + rect.width : 0;
@@ -272,6 +298,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
 
   return createPortal(
     <div aria-hidden={!open} className={`fixed inset-0 z-[1200] sonora-presence-${presence.phase} ${!open ? "pointer-events-none" : ""}`}>
+      <div className={`absolute inset-0 sonora-tour-step-${stepPhase}`}>
       {rect ? (
         <>
           <div className="fixed left-0 top-0 w-full" style={{ ...spotlightStyle, height: rect.top }} />
@@ -315,7 +342,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
           </button>
           <div className="flex items-center gap-1.5">
             {index > 0 && (
-              <Button size="sm" variant="ghost" onClick={() => setIndex((current) => Math.max(0, current - 1))}>
+              <Button size="sm" variant="ghost" onClick={() => moveTourStep(-1)}>
                 Previous
               </Button>
             )}
@@ -325,6 +352,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
           </div>
         </div>
       </section>
+      </div>
     </div>,
     document.body,
   );

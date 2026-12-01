@@ -166,7 +166,7 @@ export default function ReferenceMatch() {
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-400">Compare measured production characteristics and move your mix toward a sound you love, while keeping every creative decision in your hands.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="md" variant="secondary" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'reference'))}>
+          <Button size="sm" variant="secondary" className="!text-[12px]" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'reference'))}>
             <Icon name="upload" size={14} /> Upload reference
           </Button>
           <Button size="sm" onClick={() => void analyzeProjectAssets()} disabled={(!targetId && referenceIds.length === 0) || Boolean(busy)}>
@@ -710,22 +710,6 @@ export default function ReferenceMatch() {
         </Panel>
       )}
 
-      <Panel title="Limits of reference matching">
-        <div className="grid grid-cols-1 min-w-0 gap-3 text-2xs leading-relaxed text-ink-400 md:grid-cols-3">
-          <p>
-            Matching operates on measurable production properties: spectral balance, loudness, dynamics, stereo width and
-            transient behaviour. It never copies the reference waveform, melody, samples or arrangement.
-          </p>
-          <p>
-            If your source is already over-compressed, dynamic range cannot be restored. The engine reports this instead of
-            pretending an expander can recreate lost transients.
-          </p>
-          <p>
-            Prediction values are model-based. Use <span className="text-ink-200">Render &amp; measure master</span> to
-            verify what the chain actually does before exporting.
-          </p>
-        </div>
-      </Panel>
       <Busy />
       {busy && <span className="sr-only">{busy.label}</span>}
     </div>

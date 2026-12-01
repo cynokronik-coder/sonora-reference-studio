@@ -8,7 +8,7 @@ import { Badge, Button, HelpTip, IconButton, ParamSlider, Select } from './Primi
 import { Icon } from './Icon';
 import { LevelMeter, useMeters } from './viz';
 
-export function TransportBar() {
+export function TransportBar({ showMoreTools = true }: { showMoreTools?: boolean } = {}) {
   const transport = useApp((state) => state.transport);
   const togglePlay = useApp((state) => state.togglePlay);
   const stop = useApp((state) => state.stop);
@@ -80,7 +80,8 @@ export function TransportBar() {
       <div className="ml-auto flex items-center gap-1.5">
         <IconButton title="Undo (Ctrl/Cmd+Z)" onClick={undo}><Icon name="undo" size={16} /></IconButton>
         <IconButton title="Redo (Ctrl/Cmd+Shift+Z)" onClick={redo}><Icon name="redo" size={16} /></IconButton>
-        <div className="relative" ref={moreRef}>
+        {showMoreTools && (
+          <div className="relative" ref={moreRef}>
           <button
             ref={toolsTriggerRef}
             type="button"
@@ -163,7 +164,8 @@ export function TransportBar() {
               </div>
             </div>
           )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -392,6 +394,7 @@ function MasterStrip({ selected, onSelect }: { selected: boolean; onSelect: () =
   const project = useApp((s) => s.project)!;
   const setMasterVolume = useApp((s) => s.setMasterVolume);
   const meters = useMeters();
+  const playing = useApp((s) => s.transport.playing);
   const master = meters.peaks.master;
   return (
     <StripShell selected={selected} onSelect={onSelect} accent="#8EDB75" width={118}>
@@ -411,7 +414,7 @@ function MasterStrip({ selected, onSelect }: { selected: boolean; onSelect: () =
           onClick={(e) => e.stopPropagation()}
           className="w-full"
         />
-        <LevelMeter db={master ? gainToDb(Math.max(master.L, master.R)) : meters.peakL} height={64} width={9} peakDb={meters.peakL} />
+        <LevelMeter db={playing && master ? gainToDb(Math.max(master.L, master.R)) : -120} height={64} width={9} peakDb={playing ? meters.peakL : -120} />
       </div>
       <div className="font-mono text-2xs text-ink-400">{project.master.volumeDb.toFixed(1)} dB</div>
       <div className="text-2xs text-ink-500">{meters.peakL > -60 ? `${meters.peakL.toFixed(1)} dB` : 'silent'}</div>
