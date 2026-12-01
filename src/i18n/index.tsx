@@ -260,7 +260,29 @@ export function detectLanguage(preferences: readonly string[]): LanguageCode {
 }
 
 export function translateMessage(language: LanguageCode, key: TranslationKey): string {
-  return dictionaries[language][key] ?? en[key];
+  return dictionaries[language][key] || en[key];
+}
+
+export function translateText(language: LanguageCode, value: string): string {
+  if (!Object.prototype.hasOwnProperty.call(en, value)) return value;
+  return dictionaries[language][value as TranslationKey] || en[value as TranslationKey] || value;
+}
+
+export function formatNumberForLocale(value: number, locale: string, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(locale, options).format(value);
+}
+
+export function formatCurrencyForLocale(value: number, locale: string, currency = 'EUR', options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, ...options }).format(value);
+}
+
+export function formatDateForLocale(value: string | number | Date, locale: string, options?: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(locale, options || { dateStyle: 'medium' }).format(new Date(value));
+}
+
+export function formatCountForLocale(value: number, singular: string, plural: string, locale: string): string {
+  const form = new Intl.PluralRules(locale).select(value);
+  return `${formatNumberForLocale(value, locale)} ${form === 'one' ? singular : plural}`;
 }
 
 const STORAGE_KEY = 'sonora:language';
@@ -284,6 +306,7 @@ interface I18nContextValue {
   language: LanguageCode;
   setLanguage: (language: LanguageCode) => void;
   t: (key: TranslationKey) => string;
+  translate: (value: string) => string;
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
   formatCurrency: (value: number, currency?: string, options?: Intl.NumberFormatOptions) => string;
   formatDate: (value: string | number | Date, options?: Intl.DateTimeFormatOptions) => string;
@@ -306,24 +329,23 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const locale = SUPPORTED_LANGUAGES.find((item) => item.code === language)?.locale || 'en-US';
   const t = useCallback((key: TranslationKey) => translateMessage(language, key), [language]);
+  const translate = useCallback((value: string) => translateText(language, value), [language]);
   const formatNumber = useCallback((value: number, options?: Intl.NumberFormatOptions) =>
-    new Intl.NumberFormat(locale, options).format(value), [locale]);
+    formatNumberForLocale(value, locale, options), [locale]);
   const formatCurrency = useCallback((value: number, currency = 'EUR', options?: Intl.NumberFormatOptions) =>
-    new Intl.NumberFormat(locale, { style: 'currency', currency, ...options }).format(value), [locale]);
+    formatCurrencyForLocale(value, locale, currency, options), [locale]);
   const formatDate = useCallback((value: string | number | Date, options?: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, options || { dateStyle: 'medium' }).format(new Date(value)), [locale]);
-  const formatCount = useCallback((value: number, singular: string, plural: string) => {
-    const form = new Intl.PluralRules(locale).select(value);
-    return `${formatNumber(value)} ${form === 'one' ? singular : plural}`;
-  }, [formatNumber, locale]);
+    formatDateForLocale(value, locale, options), [locale]);
+  const formatCount = useCallback((value: number, singular: string, plural: string) =>
+    formatCountForLocale(value, singular, plural, locale), [locale]);
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
   const value = useMemo(() => ({
-    language, setLanguage, t, formatNumber, formatCurrency, formatDate, formatCount,
-  }), [language, setLanguage, t, formatNumber, formatCurrency, formatDate, formatCount]);
+    language, setLanguage, t, translate, formatNumber, formatCurrency, formatDate, formatCount,
+  }), [language, setLanguage, t, translate, formatNumber, formatCurrency, formatDate, formatCount]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
@@ -332,6 +354,11 @@ export function useI18n(): I18nContextValue {
   const value = useContext(I18nContext);
   if (!value) throw new Error('useI18n must be used inside I18nProvider.');
   return value;
+}
+
+export function T({ message }: { message: TranslationKey }) {
+  const { t } = useI18n();
+  return <>{t(message)}</>;
 }
 
 export function getTranslationCoverage(language: LanguageCode): { translated: number; total: number; percent: number } {
