@@ -80,6 +80,8 @@ function NumericValueInput({
   onChange,
   tooltip,
   automationActive,
+  unit,
+  exactValueSuffix,
 }: {
   label: string;
   paramKey: string;
@@ -90,13 +92,16 @@ function NumericValueInput({
   onChange: (value: number) => void;
   tooltip: string;
   automationActive: boolean;
+  unit?: string;
+  exactValueSuffix: string;
 }) {
   const draft = useNumericDraft(value, min, max, step, onChange);
   return (
-    <input
+    <div className="flex items-center justify-center gap-1">
+      <input
       type="number"
       inputMode="decimal"
-      aria-label={label + ' exact value'}
+      aria-label={label + ' ' + exactValueSuffix}
       data-dsp-value-input={paramKey}
       data-dsp-automated={automationActive ? 'true' : 'false'}
       min={min}
@@ -118,7 +123,9 @@ function NumericValueInput({
       }}
       title={tooltip}
       className="h-7 w-[76px] rounded-md border border-white/[.09] bg-[#090914] px-1.5 text-center font-mono text-[10px] tabular-nums text-ink-200 outline-none transition-colors focus:border-[#A77AFF]/70 focus:ring-2 focus:ring-[#A77AFF]/25"
-    />
+      />
+      {unit && <span className="text-[9px] text-ink-500">{unit}</span>}
+    </div>
   );
 }
 
@@ -146,6 +153,9 @@ type DspControlProps = {
   tooltip: string;
   defaultValue: number;
   automationActive: boolean;
+  ariaDescription: string;
+  exactValueSuffix: string;
+  unit?: string;
   onChange: (value: number) => void;
 };
 
@@ -208,7 +218,7 @@ function arcPath(startAngle: number, endAngle: number, radius: number): string {
 function DspKnob(props: DspControlProps) {
   const {
     spec, value, min, max, step, logarithmic, label, tooltip,
-    defaultValue, automationActive, onChange,
+    defaultValue, automationActive, ariaDescription, exactValueSuffix, unit, onChange,
   } = props;
   const normalized = normalizeDspValue(value, min, max, logarithmic);
   const angle = -135 + normalized * 270;
@@ -248,9 +258,7 @@ function DspKnob(props: DspControlProps) {
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={formatDspValue(spec, value)}
-        aria-description={automationActive
-          ? 'An enabled automation lane overrides this base value during playback.'
-          : 'Drag vertically or use arrow keys. Double-click to reset.'}
+        aria-description={ariaDescription}
         aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End"
         data-dsp-control="knob"
         data-dsp-param={spec.key}
@@ -284,6 +292,8 @@ function DspKnob(props: DspControlProps) {
         onChange={onChange}
         tooltip={tooltip}
         automationActive={automationActive}
+        unit={unit}
+        exactValueSuffix={exactValueSuffix}
       />
     </div>
   );
@@ -292,7 +302,7 @@ function DspKnob(props: DspControlProps) {
 function DspFader(props: DspControlProps) {
   const {
     spec, value, min, max, step, logarithmic, label, tooltip,
-    automationActive, onChange,
+    automationActive, ariaDescription, exactValueSuffix, unit, onChange,
   } = props;
   const normalized = normalizeDspValue(value, min, max, logarithmic);
   const pointerId = useRef<number | null>(null);
@@ -334,9 +344,7 @@ function DspFader(props: DspControlProps) {
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={formatDspValue(spec, value)}
-        aria-description={automationActive
-          ? 'An enabled automation lane overrides this base value during playback.'
-          : 'Drag the fader or use arrow keys.'}
+        aria-description={ariaDescription}
         aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End"
         data-dsp-control="fader"
         data-dsp-param={spec.key}
@@ -358,7 +366,7 @@ function DspFader(props: DspControlProps) {
         />
         <div
           className="pointer-events-none absolute left-1/2 h-3.5 w-8 -translate-x-1/2 rounded-md border border-[#C4A2FF]/50 bg-[#29233E] shadow-[0_2px_8px_rgba(0,0,0,.35)]"
-          style={{ bottom: (8 + normalized * 60) + 'px' }}
+          style={{ bottom: (1 + normalized * 60) + 'px' }}
         />
       </div>
       <NumericValueInput
@@ -404,14 +412,19 @@ export function DspParamControl({
   const step = spec.step ?? 0.01;
   const logarithmic = spec.scale === 'log' && min > 0;
   const range = formatDspValue(spec, min) + ' – ' + formatDspValue(spec, max);
+  const exactValueSuffix = t('exact value');
+  const ariaDescription = automationActive
+    ? t('An enabled automation lane overrides this base value during playback.')
+    : t('Drag vertically or use arrow keys; double-click a knob to reset.');
   const hint = automationActive
-    ? 'An enabled automation lane overrides this base value during playback; editing here changes the base value.'
-    : 'Drag vertically or use arrow keys; double-click a knob to reset.';
+    ? t('An enabled automation lane overrides this base value during playback; editing here changes the base value.')
+    : t('Drag vertically or use arrow keys; double-click a knob to reset.');
   const fullTooltip = tooltip + ' ' + label + '. Range ' + range +
     '. Default ' + formatDspValue(spec, spec.default) + '. ' + hint;
   const props: DspControlProps = {
     spec, value, min, max, step, logarithmic, label,
-    tooltip: fullTooltip, defaultValue: spec.default, automationActive, onChange,
+    tooltip: fullTooltip, defaultValue: spec.default, automationActive,
+    ariaDescription, exactValueSuffix, unit: spec.unit, onChange,
   };
   return dspControlKind(processorType, spec.key) === 'fader'
     ? <DspFader {...props} />
@@ -427,6 +440,7 @@ export function CompressorTransferCurve({
   ratio: number;
   knee: number;
 }) {
+  const { t } = useI18n();
   const safeRatio = Math.max(1, Number.isFinite(ratio) ? ratio : 1);
   const safeKnee = Math.max(0, Number.isFinite(knee) ? knee : 0);
   const safeThreshold = Number.isFinite(threshold) ? threshold : -18;
@@ -455,10 +469,10 @@ export function CompressorTransferCurve({
   return (
     <div data-dsp-graph="compressor-transfer" className="mb-2 rounded-xl border border-white/[.07] bg-black/15 p-3">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-2xs font-medium text-ink-300">Compressor transfer</span>
+        <span className="text-2xs font-medium text-ink-300">{t('Compressor transfer')}</span>
         <span className="truncate text-[9px] text-ink-500">{safeRatio.toFixed(1)}:1 · {safeThreshold.toFixed(1)} dB</span>
       </div>
-      <svg viewBox="0 0 280 124" role="img" aria-label={'Compressor transfer curve. ' + label} className="block w-full">
+      <svg viewBox="0 0 280 124" role="img" aria-label={t('Compressor transfer curve') + '. ' + label} className="block w-full">
         {[-60, -40, -20, 0].map((db) => (
           <g key={db}>
             <line x1={mapX(db)} x2={mapX(db)} y1={top} y2={top + height} stroke="rgba(255,255,255,0.055)" />
@@ -469,8 +483,8 @@ export function CompressorTransferCurve({
         <path d={unity} fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1" strokeDasharray="3 3" />
         <line x1={thresholdX} x2={thresholdX} y1={top} y2={top + height} stroke="#F0B45A" strokeWidth="1" strokeDasharray="2 3" />
         <path d={curve} fill="none" stroke="#A77AFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <text x={left} y="7" fill="rgba(255,255,255,0.45)" fontSize="7">OUTPUT</text>
-        <text x={left + width} y="119" fill="rgba(255,255,255,0.45)" fontSize="7" textAnchor="end">INPUT (dB)</text>
+        <text x={left} y="7" fill="rgba(255,255,255,0.45)" fontSize="7">{t('OUTPUT')}</text>
+        <text x={left + width} y="119" fill="rgba(255,255,255,0.45)" fontSize="7" textAnchor="end">{t('INPUT (dB)')}</text>
       </svg>
     </div>
   );
