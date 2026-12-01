@@ -1065,6 +1065,14 @@ try {
     await localeSelect.waitFor({ state: 'visible' });
     await localeSelect.selectOption(locale);
     await page.waitForFunction((expected) => document.documentElement.lang === expected, locale);
+    const expectedLanguageLabels = { ja: '言語', 'zh-CN': '语言', ko: '언어' };
+    const expectedHeadings = {
+      dashboard: { ja: 'あなたのスタジオ', 'zh-CN': '你的工作室', ko: '내 스튜디오' },
+      projects: { ja: 'プロジェクト', 'zh-CN': '项目', ko: '프로젝트' },
+      settings: { ja: '設定', 'zh-CN': '设置', ko: '설정' },
+    };
+    assert.equal(await localeSelect.getAttribute('aria-label'), expectedLanguageLabels[locale],
+      `Language selector should be accessible in ${locale}`);
     assert.equal(
       await page.evaluate(() => localStorage.getItem('sonora:language')),
       locale,
@@ -1074,6 +1082,9 @@ try {
     for (const route of ['dashboard', 'projects', 'studio', 'settings']) {
       await page.evaluate((nextRoute) => { window.location.hash = nextRoute; }, route);
       await page.waitForTimeout(320);
+      if (expectedHeadings[route]) {
+        await page.getByRole('heading', { name: expectedHeadings[route][locale] }).waitFor({ state: 'visible' });
+      }
       await checkNoHorizontalOverflow(page, 360);
     }
   }
