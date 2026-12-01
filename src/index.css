@@ -61,6 +61,16 @@ html {
   font-size: 18px;
 }
 
+/* Prefer platform-native CJK fonts when the selected UI locale uses these scripts. */
+html:lang(ja),
+html:lang(zh-CN),
+html:lang(ko) {
+  font-family: Inter, "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK KR",
+    "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Microsoft YaHei UI", "Malgun Gothic",
+    ui-sans-serif, system-ui, sans-serif;
+  line-break: strict;
+}
+
 body {
   position: relative;
   isolation: isolate;
