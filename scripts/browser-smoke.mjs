@@ -502,7 +502,9 @@ try {
   await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   await page.waitForURL('**/#studio');
 
-  // Studio Search opens the shared command palette instead of being inert.
+  // The Studio toolbar reveals right-side actions on hover; Search opens the shared command palette.
+  await page.locator('header.sonora-toolbar-shell').hover();
+  await page.waitForFunction(() => Number.parseFloat(getComputedStyle(document.querySelector('.sonora-toolbar-actions')).opacity) > 0.95, undefined, { timeout: 3_000 });
   await page.getByRole('button', { name: 'Search Sonora', exact: true }).click();
   await page.getByRole('combobox', { name: 'Search Sonora navigation' }).waitFor({ state: 'visible' });
   await page.keyboard.press('Escape');
@@ -520,6 +522,8 @@ try {
   await page.getByRole('button', { name: 'Studio', exact: true }).click();
   await page.waitForURL('**/#studio');
 
+  await page.locator('header.sonora-toolbar-shell').hover();
+  await page.waitForFunction(() => Number.parseFloat(getComputedStyle(document.querySelector('.sonora-toolbar-actions')).opacity) > 0.95, undefined, { timeout: 3_000 });
   const addAudioButton = page.getByRole('button', { name: 'Add audio', exact: true });
   await addAudioButton.waitFor({ state: 'visible' });
   const studioBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
