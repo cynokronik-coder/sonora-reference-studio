@@ -44,6 +44,7 @@ export function StemSeparationPanel() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [status, setStatus] = useState<StemSeparationStatus | null>(null);
+  const [jobToken, setJobToken] = useState<string | null>(null);
   const [importedStemIds, setImportedStemIds] = useState<DisbandStemId[]>([]);
   const [activeStemId, setActiveStemId] = useState<DisbandStemId | null>(null);
 
@@ -61,11 +62,11 @@ export function StemSeparationPanel() {
     ),
   );
 
-  const importStem = async (separationId: string, stemId: DisbandStemId, sourceName: string) => {
+  const importStem = async (separationId: string, token: string, stemId: DisbandStemId, sourceName: string) => {
     if (importedStemIds.includes(stemId)) return;
     setActiveStemId(stemId);
     try {
-      const blob = await downloadSeparatedStem(separationId, stemId);
+      const blob = await downloadSeparatedStem(separationId, stemId, token);
       const file = new File(
         [blob],
         `${sourceName} - ${disbandStemLabel(stemId)}.wav`,
@@ -92,6 +93,7 @@ export function StemSeparationPanel() {
     setError('');
     setMessage('');
     setStatus(null);
+    setJobToken(null);
     setImportedStemIds([]);
     setWorking(true);
 
@@ -107,6 +109,7 @@ export function StemSeparationPanel() {
 
       setMessage(t('Sending audio to Sonora’s secure separation service…'));
       const created = await createStemSeparation(sourceFile);
+      setJobToken(created.jobToken);
       setStatus({
         id: created.id,
         status: created.status,
@@ -119,7 +122,7 @@ export function StemSeparationPanel() {
       setMessage(t('Your separation is queued. Sonora is processing your mix…'));
 
       const deadline = Date.now() + 20 * 60 * 1000;
-      let latest = await getStemSeparationStatus(created.id);
+      let latest = await getStemSeparationStatus(created.id, created.jobToken);
       while (WAITING_STATES.has(latest.status)) {
         if (Date.now() > deadline) {
           throw new Error('The separation is taking longer than expected. Reopen this panel and check again; the provider job may still be running.');
@@ -132,7 +135,7 @@ export function StemSeparationPanel() {
               ? t('Sonora is securely transferring the audio…')
               : t('Sonora is separating vocals and instruments…'),
         );
-        latest = await getStemSeparationStatus(created.id);
+        latest = await getStemSeparationStatus(created.id, created.jobToken);
       }
       setStatus(latest);
       if (latest.status === 'failed') {
@@ -149,10 +152,12 @@ export function StemSeparationPanel() {
       }
 
       setMessage(t('Importing your separated tracks into the project…'));
+      let importedCount = 0;
       for (const stem of available) {
-        await importStem(created.id, stem.id, selectedAsset.name);
+        await importStem(created.id, created.jobToken, stem.id, selectedAsset.name);
+        importedCount += 1;
         setMessage(t('Added {count} of {total} stems…')
-          .replace('{count}', String(useApp.getState().assets.length))
+          .replace('{count}', String(importedCount))
           .replace('{total}', String(available.length)));
       }
       setMessage(t('Finished. Your separated stems are now editable tracks in Sonora.'));
@@ -164,10 +169,10 @@ export function StemSeparationPanel() {
   };
 
   const retryImport = async (stemId: DisbandStemId) => {
-    if (!status || !selectedAsset || activeStemId || working) return;
+    if (!status || !jobToken || !selectedAsset || activeStemId || working) return;
     setError('');
     try {
-      await importStem(status.id, stemId, selectedAsset.name);
+      await importStem(status.id, jobToken, stemId, selectedAsset.name);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     }
