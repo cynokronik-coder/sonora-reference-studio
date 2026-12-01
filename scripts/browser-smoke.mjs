@@ -636,7 +636,8 @@ try {
     await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
   }
   // Capture the route and visible content before entering the responsive matrix.
-  // This diagnostic helps distinguish an app-state/storage failure from a locator issue.
+  // Creating a project updates the in-memory project state; explicitly navigate to
+  // Studio so this audit does not depend on incidental route timing or hash state.
   const projectBootstrapDiagnostics = await page.evaluate(() => ({
     hash: window.location.hash,
     headings: Array.from(document.querySelectorAll('h1')).map((element) => ({
@@ -650,6 +651,7 @@ try {
   console.log('Responsive project bootstrap diagnostics:', JSON.stringify(projectBootstrapDiagnostics));
   await page.screenshot({ path: `${artifactDir}/responsive-project-bootstrap.png`, fullPage: true });
 
+  await page.evaluate(() => { window.location.hash = 'studio'; });
   await page.getByRole('heading', { name: 'Sonora', exact: true, level: 1 })
     .waitFor({ state: 'visible' });
 
