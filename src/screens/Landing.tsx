@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Icon, type SonoraIconName } from '../ui/Icon';
+import { T } from '../i18n';
 
 type LandingProps = {
   onEnterStudio: () => void;
@@ -197,7 +198,7 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
             <a href="#faq" className="inline-flex min-h-11 items-center px-1 text-xs text-ink-400 transition hover:text-white">FAQ</a>
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button type="button" onClick={onOpenAccount} className="hidden min-h-11 rounded-lg border border-white/[.12] px-4 py-2.5 text-xs font-medium text-ink-300 transition hover:border-accent/30 hover:text-white lg:inline-flex lg:items-center">Account</button>
+            <button type="button" onClick={onOpenAccount} className="hidden min-h-11 rounded-lg border border-white/[.12] px-4 py-2.5 text-xs font-medium text-ink-300 transition hover:border-accent/30 hover:text-white lg:inline-flex lg:items-center"><T message="Account" /></button>
             <button type="button" onClick={onOpenPricing} className="hidden min-h-11 rounded-lg border border-white/[.12] px-4 py-2.5 text-xs font-medium text-ink-300 transition hover:border-accent/30 hover:text-white lg:inline-flex lg:items-center">Pricing</button>
             <details className="relative lg:hidden">
               <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-lg border border-white/[.12] px-3 text-xs font-medium text-ink-300 transition hover:border-white/25 hover:text-white [&::-webkit-details-marker]:hidden">
@@ -212,11 +213,11 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
                 </nav>
                 <div className="my-1 border-t border-white/[.08]" />
                 <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); onOpenPricing(); }} className="inline-flex min-h-11 w-full items-center rounded-lg px-3 text-left text-xs text-ink-300 transition hover:bg-white/[.05] hover:text-white">Pricing</button>
-                <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); onOpenAccount(); }} className="inline-flex min-h-11 w-full items-center rounded-lg px-3 text-left text-xs text-ink-300 transition hover:bg-white/[.05] hover:text-white">Account</button>
+                <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); onOpenAccount(); }} className="inline-flex min-h-11 w-full items-center rounded-lg px-3 text-left text-xs text-ink-300 transition hover:bg-white/[.05] hover:text-white"><T message="Account" /></button>
               </div>
             </details>
             <button type="button" onClick={onEnterStudio} className="group inline-flex min-h-11 items-center rounded-lg border border-accent/40 bg-accent px-3 py-2.5 text-xs font-semibold text-[#10150a]  transition-colors hover:bg-[#d5fa7a] sm:px-4">
-              <span className="sm:hidden">Studio</span>
+              <span className="sm:hidden"><T message="Studio" /></span>
               <span className="hidden sm:inline">Open the studio</span>
             </button>
           </div>
@@ -285,9 +286,9 @@ export default function Landing({ onEnterStudio, onOpenPricing, onOpenAccount }:
               <h3 className="mt-0 text-lg font-semibold text-white">Guidance when you need it. Detail when you want it.</h3>
               <p className="mt-4 text-sm leading-6 text-ink-300">Start in Beginner mode and follow the guided workflow. Switch to Engineer mode when you want full processor parameters, routing and deeper control.</p>
               <div className="mt-6 flex items-center gap-2">
-                <span className="rounded-md border border-white/10 bg-black/20 px-3 py-2 text-[11px] text-ink-300">Beginner</span>
+                <span className="rounded-md border border-white/10 bg-black/20 px-3 py-2 text-[11px] text-ink-300"><T message="Beginner" /></span>
                 <span className="text-accent">↔</span>
-                <span className="rounded-md border border-accent/30 bg-accent/10 px-3 py-2 text-[11px] text-accent">Engineer</span>
+                <span className="rounded-md border border-accent/30 bg-accent/10 px-3 py-2 text-[11px] text-accent"><T message="Engineer" /></span>
               </div>
             </div>
           </div>
