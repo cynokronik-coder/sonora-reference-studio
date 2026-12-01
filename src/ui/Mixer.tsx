@@ -7,9 +7,10 @@ import { clamp, formatTime, gainToDb } from '../audio/dsp/util';
 import { Badge, Button, HelpTip, IconButton, ParamSlider, Select } from './Primitives';
 import { Icon } from './Icon';
 import { LevelMeter, useMeters } from './viz';
-import { T } from '../i18n';
+import { T, useI18n } from '../i18n';
 
 export function TransportBar({ showMoreTools = true, compactTopPadding = false }: { showMoreTools?: boolean; compactTopPadding?: boolean } = {}) {
+  const { t } = useI18n();
   const transport = useApp((state) => state.transport);
   const togglePlay = useApp((state) => state.togglePlay);
   const stop = useApp((state) => state.stop);
@@ -153,7 +154,7 @@ export function TransportBar({ showMoreTools = true, compactTopPadding = false }
                   <span className="font-mono text-2xs text-ink-200">{monitorDb.toFixed(1)} dB</span>
                 </div>
                 <input
-                  aria-label="Monitor level"
+                  aria-label={t('Monitor level')}
                   type="range"
                   min={-30}
                   max={12}
