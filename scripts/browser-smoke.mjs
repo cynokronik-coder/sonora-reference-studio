@@ -428,6 +428,13 @@ try {
   // test track are local to this CI browser context and are never uploaded.
   await page.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Projects' }).waitFor({ state: 'visible' });
+  const projectStartBounds = await page.locator('[data-project-empty-panel]').boundingBox();
+  const projectsMainBounds = await page.locator('main').boundingBox();
+  assert.ok(projectStartBounds && projectsMainBounds, 'The empty Projects card and main region should have measurable bounds');
+  const cardCenterY = projectStartBounds.y + projectStartBounds.height / 2;
+  const mainCenterY = projectsMainBounds.y + projectsMainBounds.height / 2;
+  assert.ok(Math.abs(cardCenterY - mainCenterY) <= 3,
+    `Empty Projects card should be vertically centered: card center=${cardCenterY}px, main center=${mainCenterY}px`);
   await page.getByRole('button', { name: 'Import a song', exact: true }).waitFor({ state: 'visible' });
   await openGuidedTour(page);
   const firstRunTour = page.getByRole('dialog');
