@@ -1,5 +1,21 @@
-import type { ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n';
+
+function translateTree(children: ReactNode, translate: (value: string) => string): ReactNode {
+  return Children.map(children, (child) => {
+    if (typeof child === 'string') {
+      const leading = child.match(/^\\s*/)?.[0] ?? '';
+      const trailing = child.match(/\\s*$/)?.[0] ?? '';
+      const value = child.trim();
+      return value ? `${leading}${translate(value)}${trailing}` : child;
+    }
+    if (isValidElement<{ children?: ReactNode }>(child) && child.props.children !== undefined) {
+      return cloneElement(child, undefined, translateTree(child.props.children, translate));
+    }
+    return child;
+  });
+}
 import { clamp } from '../audio/dsp/util';
 
 export function usePresence(open: boolean, exitDuration = 1300): { present: boolean; phase: 'enter' | 'exit' } {
@@ -40,13 +56,14 @@ export function Panel({
   dense?: boolean;
   dataTour?: string;
 }) {
+  const { translate } = useI18n();
   return (
     <section data-tour={dataTour} className={`panel shadow-panel ${className}`}>
       {(title || right) && (
         <header className="flex items-center justify-between gap-3 border-b border-white/[.06] px-5 py-4">
           <div className="min-w-0">
-            {title && <h2 className="text-[15px] font-semibold tracking-wide text-ink-100">{title}</h2>}
-            {subtitle && <p className="mt-0.5 truncate text-2xs text-ink-400">{subtitle}</p>}
+            {title && <h2 className="text-[15px] font-semibold tracking-wide text-ink-100">{translate(title)}</h2>}
+            {subtitle && <p className="mt-0.5 truncate text-2xs text-ink-400">{translate(subtitle)}</p>}
           </div>
           {right}
         </header>
@@ -75,6 +92,7 @@ export function Button({
   className?: string;
   type?: 'button' | 'submit';
 }) {
+  const { translate } = useI18n();
   const base =
     'sonora-button-motion inline-flex items-center justify-center gap-2 rounded-control border font-semibold tracking-[.005em] focus-ring disabled:cursor-not-allowed disabled:opacity-40';
   const sizes = size === 'sm' ? 'min-h-11 px-5 py-2.5 text-sm' : 'min-h-13 px-7 py-3 text-base';
@@ -89,10 +107,10 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      title={title}
+      title={title ? translate(title) : undefined}
       className={`${base} ${sizes} ${variants[variant]} ${className}`}
     >
-      {children}
+      {translateTree(children, translate)}
     </button>
   );
 }
@@ -112,11 +130,12 @@ export function IconButton({
   disabled?: boolean;
   className?: string;
 }) {
+  const { translate } = useI18n();
   return (
     <button
       type="button"
-      title={title}
-      aria-label={title}
+      title={title ? translate(title) : undefined}
+      aria-label={title ? translate(title) : undefined}
       onClick={onClick}
       disabled={disabled}
       className={`sonora-icon-button focus-ring inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow] duration-180 disabled:opacity-40 ${
@@ -143,6 +162,7 @@ export function Toggle({
   description?: string;
   disabled?: boolean;
 }) {
+  const { translate } = useI18n();
   const labelId = useId();
   const descriptionId = useId();
 
@@ -152,7 +172,7 @@ export function Toggle({
         type="button"
         role="switch"
         aria-checked={checked}
-        aria-label={label ? undefined : 'Toggle setting'}
+        aria-label={label ? undefined : translate('Toggle setting')}
         aria-labelledby={label ? labelId : undefined}
         aria-describedby={description ? descriptionId : undefined}
         disabled={disabled}
@@ -174,8 +194,8 @@ export function Toggle({
       </button>
       {(label || description) && (
         <span className="min-w-0">
-          {label && <span id={labelId} className="block text-xs font-medium text-ink-100">{label}</span>}
-          {description && <span id={descriptionId} className="mt-0.5 block text-2xs leading-relaxed text-ink-400">{description}</span>}
+          {label && <span id={labelId} className="block text-xs font-medium text-ink-100">{translate(label)}</span>}
+          {description && <span id={descriptionId} className="mt-0.5 block text-2xs leading-relaxed text-ink-400">{translate(description)}</span>}
         </span>
       )}
     </div>
@@ -197,9 +217,10 @@ export function Select<T extends string | number>({
   className?: string;
   disabled?: boolean;
 }) {
+  const { translate } = useI18n();
   return (
     <label className={`block ${className}`}>
-      {label && <span className="mb-1.5 block text-2xs font-medium text-ink-400">{label}</span>}
+      {label && <span className="mb-1.5 block text-2xs font-medium text-ink-400">{translate(label)}</span>}
       <select
         value={value}
         disabled={disabled}
@@ -212,7 +233,7 @@ export function Select<T extends string | number>({
       >
         {options.map((option) => (
           <option key={String(option.value)} value={String(option.value)}>
-            {option.label}
+            {translate(option.label)}
           </option>
         ))}
       </select>
@@ -241,6 +262,7 @@ export function NumberField({
   className?: string;
   disabled?: boolean;
 }) {
+  const { translate } = useI18n();
   const [draft, setDraft] = useState(String(value));
   const focused = useRef(false);
   useEffect(() => {
@@ -256,7 +278,7 @@ export function NumberField({
   };
   return (
     <label className={`block ${className}`}>
-      {label && <span className="mb-1.5 block text-2xs font-medium text-ink-400">{label}</span>}
+      {label && <span className="mb-1.5 block text-2xs font-medium text-ink-400">{translate(label)}</span>}
       <span className="flex items-center rounded-control border border-white/[.09] bg-[#0D0D1B] px-2 focus-within:border-[#A77AFF]/60 focus-within:ring-2 focus-within:ring-[#8957FF]/10">
         <input
           className="num-input w-full bg-transparent py-2.5 text-right font-mono text-sm text-ink-100 outline-none disabled:opacity-40"
@@ -312,6 +334,7 @@ export function ParamSlider({
   format?: (value: number) => string;
   compact?: boolean;
 }) {
+  const { translate } = useI18n();
   const toSlider = (v: number) =>
     logarithmic ? Math.log(Math.max(1e-6, v) / Math.max(1e-6, min)) / Math.log(max / min) : (v - min) / (max - min);
   const fromSlider = (t: number) =>
@@ -320,7 +343,7 @@ export function ParamSlider({
   return (
     <div className={compact ? 'space-y-1' : 'space-y-1.5'}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="truncate text-2xs font-medium text-ink-400">{label}</span>
+        <span className="truncate text-2xs font-medium text-ink-400">{translate(label)}</span>
         <span className="shrink-0 font-mono text-2xs tabular-nums text-ink-200">
           {format ? format(value) : `${Number(value.toFixed(step < 0.1 ? 2 : step < 1 ? 1 : 0))}${unit ? ` ${unit}` : ''}`}
         </span>
@@ -352,6 +375,7 @@ export function Badge({
   tone?: 'neutral' | 'accent' | 'warn' | 'danger' | 'info';
   className?: string;
 }) {
+  const { translate } = useI18n();
   const tones: Record<string, string> = {
     neutral: 'border-white/[.10] bg-white/[.035] text-ink-300',
     accent: 'border-[#A77AFF]/30 bg-[#8957FF]/10 text-[#C4A2FF]',
@@ -363,17 +387,18 @@ export function Badge({
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${tones[tone]} ${className}`}
     >
-      {children}
+      {translateTree(children, translate)}
     </span>
   );
 }
 
 export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 'accent' | 'danger' }) {
+  const { translate } = useI18n();
   const percentage = Math.round(clamp(value, 0, 1) * 100);
   return (
     <div
       role="progressbar"
-      aria-label="Progress"
+      aria-label={translate('Progress')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percentage}
@@ -401,6 +426,7 @@ export function Modal({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const { translate } = useI18n();
   const presence = usePresence(open);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
@@ -477,7 +503,7 @@ export function Modal({
         className={`max-h-[min(85vh,900px)] w-full overflow-auto rounded-panel border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sm:p-4 ${wide ? 'max-w-3xl' : 'max-w-md'}`}
       >
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 id={titleId} className="text-sm font-semibold text-ink-100">{title}</h2>
+          <h2 id={titleId} className="text-sm font-semibold text-ink-100">{translate(title)}</h2>
           <IconButton onClick={onClose} title="Close">
             ×
           </IconButton>
@@ -489,19 +515,21 @@ export function Modal({
 }
 
 export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+  const { translate } = useI18n();
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
-      <p className="text-sm font-medium text-ink-200">{title}</p>
-      <p className="max-w-md text-xs leading-relaxed text-ink-400">{description}</p>
+      <p className="text-sm font-medium text-ink-200">{translate(title)}</p>
+      <p className="max-w-md text-xs leading-relaxed text-ink-400">{translate(description)}</p>
       {action}
     </div>
   );
 }
 
 export function InfoRow({ label, value, tone }: { label: string; value: ReactNode; tone?: string }) {
+  const { translate } = useI18n();
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-white/[.055] py-2 last:border-0">
-      <span className="text-2xs text-ink-400">{label}</span>
+      <span className="text-2xs text-ink-400">{translate(label)}</span>
       <span className={`font-mono text-2xs tabular-nums text-ink-100 ${tone ?? ''}`}>{value}</span>
     </div>
   );
@@ -578,6 +606,7 @@ export function HelpTip({
   label?: string;
   align?: 'start' | 'end';
 }) {
+  const { translate } = useI18n();
   const [open, setOpen] = useState(false);
   const presence = usePresence(open);
   const id = useId();
@@ -619,7 +648,7 @@ export function HelpTip({
       <button
         ref={triggerRef}
         type="button"
-        aria-label={label}
+        aria-label={translate(label)}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => {
@@ -637,29 +666,29 @@ export function HelpTip({
           ref={popoverRef}
           id={id}
           role="dialog"
-          aria-label={title}
+          aria-label={translate(title)}
           aria-hidden={!open}
           tabIndex={-1}
           className={`sonora-help-popover absolute ${align === 'start' ? 'left-0 right-auto' : 'right-0'} top-9 z-[140] block w-[min(300px,85vw)] rounded-xl border border-white/[.10] bg-[#151426]/95 p-3 text-left shadow-floating backdrop-blur-xl sonora-presence-${presence.phase} ${!open ? 'pointer-events-none' : ''}`}
         >
           <span className="flex items-start justify-between gap-3">
-            <span className="text-xs font-semibold text-ink-100">{title}</span>
+            <span className="text-xs font-semibold text-ink-100">{translate(title)}</span>
             <button
               type="button"
-              aria-label="Close explanation"
+              aria-label={translate('Close explanation')}
               onClick={closeHelp}
               className="focus-ring rounded-md px-1 text-ink-500 transition-colors hover:bg-white/[.05] hover:text-ink-100"
             >
               ×
             </button>
           </span>
-          <span className="mt-2 block text-2xs leading-relaxed text-ink-300">{children}</span>
+          <span className="mt-2 block text-2xs leading-relaxed text-ink-300">{translateTree(children, translate)}</span>
           {steps && steps.length > 0 && (
             <span className="mt-2 block space-y-1.5 border-t border-white/[.07] pt-2">
               {steps.map((step, index) => (
                 <span key={step} className="flex gap-2 text-2xs leading-relaxed text-ink-400">
                   <span className="font-mono tabular-nums text-[#A77AFF]">{String(index + 1).padStart(2, '0')}</span>
-                  <span>{step}</span>
+                  <span>{translate(step)}</span>
                 </span>
               ))}
             </span>
