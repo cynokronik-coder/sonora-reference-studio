@@ -402,12 +402,47 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
         )}
       </div>
 
+      <Modal open={tracksOpen} onClose={() => setTracksOpen(false)} title="Session tracks" wide>
+        <div className="grid gap-4 md:grid-cols-[1fr_260px]">
+          <div className="space-y-1">
+            {project.tracks.length === 0 && <p className="py-6 text-center text-xs text-ink-500">No tracks yet. Add audio or create a track.</p>}
+            {project.tracks.map((track) => (
+              <div key={track.id} className={"flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 " + (selectedTrackId === track.id ? "border-violet-400/40 bg-violet-500/10" : "border-ink-700 bg-ink-900/50")}>
+                <button type="button" onClick={() => { chooseTrack(track.id); setTracksOpen(false); }} className="min-w-0 flex-1 text-left">
+                  <span className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: track.color }} /><span className="truncate text-xs font-medium text-ink-100">{track.name}</span>{track.kind === "reference" && <Badge tone="info">Reference</Badge>}</span>
+                  <span className="mt-1 block text-2xs text-ink-500">{track.clips.length} clips · {track.processors.length} processors</span>
+                </button>
+                <button type="button" title={track.muted ? "Unmute track" : "Mute track"} aria-label={track.muted ? "Unmute " + track.name : "Mute " + track.name} aria-pressed={track.muted} onClick={() => updateTrack(track.id, { muted: !track.muted })} className="rounded border border-ink-600 px-2 py-1 text-2xs text-ink-400">M</button>
+                <button type="button" title={track.soloed ? "Unsolo track" : "Solo track"} aria-label={track.soloed ? "Unsolo " + track.name : "Solo " + track.name} aria-pressed={track.soloed} onClick={() => updateTrack(track.id, { soloed: !track.soloed })} className="rounded border border-ink-600 px-2 py-1 text-2xs text-ink-400">S</button>
+                <button type="button" title={"Delete " + track.name} onClick={() => removeTrackById(track.id, track.name)} className="rounded border border-ink-700 px-2 py-1 text-2xs text-ink-500 hover:text-red-300">Delete</button>
+                <div className="flex w-full items-center gap-2">
+                  <input aria-label={track.name + " volume"} type="range" min={-60} max={6} step={0.5} value={track.volumeDb} onChange={(event) => updateTrack(track.id, { volumeDb: Number(event.target.value) })} className="min-w-0 flex-1" />
+                  <span className="w-12 text-right font-mono text-2xs tabular-nums text-ink-400">{track.volumeDb.toFixed(1)} dB</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-xl border border-ink-700 bg-ink-900/60 p-3">
+            <p className="text-xs font-semibold text-ink-100">Track tools</p>
+            <p className="mt-1 text-2xs leading-relaxed text-ink-500">Create and organise the channels in this session.</p>
+            <div className="mt-4 border-t border-ink-700 pt-3">
+              <div className="mb-1 flex items-center justify-between"><span className="text-2xs font-medium text-ink-300">Master output</span><span className="font-mono text-2xs text-ink-400">{project.master.volumeDb.toFixed(1)} dB</span></div>
+              <input aria-label="Master output level" type="range" min={-24} max={6} step={0.1} value={project.master.volumeDb} onChange={(event) => setMasterVolume(Number(event.target.value))} className="w-full" />
+            </div>
+            <label className="mt-4 block text-2xs text-ink-400">Track type<select value={newTrackKind} onChange={(event) => setNewTrackKind(event.target.value as TrackKind)} className="mt-1 w-full rounded border border-ink-600 bg-ink-850 px-2 py-1.5 text-xs text-ink-100">{TRACK_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
+            <Button className="mt-2 w-full" size="sm" onClick={createTrack}>＋ Create track</Button>
+            <Button className="mt-2 w-full" size="sm" variant="ghost" onClick={() => useApp.getState().addBus("Bus " + (project.buses.length + 1))}>＋ Add bus</Button>
+            {project.buses.length > 0 && <div className="mt-4 border-t border-ink-700 pt-3"><p className="text-2xs font-medium text-ink-300">Buses</p>{project.buses.map((bus) => <button key={bus.id} type="button" onClick={() => { setFocus({ scope: "bus", id: bus.id }); setTracksOpen(false); setWorkspace("processing"); }} className="mt-1 block w-full rounded px-2 py-1.5 text-left text-2xs text-ink-400 hover:bg-ink-800 hover:text-ink-100">{bus.name} <span className="text-ink-600">· open chain</span></button>)}</div>}
+          </div>
+        </div>
+      </Modal>
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add to session">
         <div className="grid gap-2">
           <button type="button" onClick={() => openImport('target')} className="rounded-lg border border-ink-700 bg-ink-900/60 p-3 text-left hover:border-violet-400/40"><span className="block text-xs font-medium text-ink-100">Import a song</span><span className="mt-1 block text-2xs text-ink-500">Add the main mix you want to work on.</span></button>
           <button type="button" onClick={() => openImport('stem')} className="rounded-lg border border-ink-700 bg-ink-900/60 p-3 text-left hover:border-violet-400/40"><span className="block text-xs font-medium text-ink-100">Import stems</span><span className="mt-1 block text-2xs text-ink-500">Bring in separate vocal, drum, bass or instrument files.</span></button>
           <button type="button" onClick={() => openImport('reference')} className="rounded-lg border border-ink-700 bg-ink-900/60 p-3 text-left hover:border-violet-400/40"><span className="block text-xs font-medium text-ink-100">Add a reference track</span><span className="mt-1 block text-2xs text-ink-500">Compare your sound with a track you admire.</span></button>
           <div className="mt-2 border-t border-ink-700 pt-3"><p className="mb-2 text-2xs font-medium text-ink-300">Create a track</p><div className="flex gap-2"><select value={newTrackKind} onChange={(event) => setNewTrackKind(event.target.value as TrackKind)} className="min-w-0 flex-1 rounded border border-ink-600 bg-ink-850 px-2 py-1.5 text-xs text-ink-100">{TRACK_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select><Button size="sm" onClick={createTrack}>＋ Track</Button></div></div>
+          <button type="button" onClick={() => { setAddOpen(false); setTracksOpen(true); }} className="rounded-lg border border-ink-700 bg-ink-900/50 px-3 py-2 text-left text-xs font-medium text-ink-300 transition-colors hover:border-ink-500 hover:bg-ink-800 hover:text-ink-100">Edit existing tracks</button>
         </div>
       </Modal>
     </div>
