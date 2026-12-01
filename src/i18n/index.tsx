@@ -197,6 +197,12 @@ const en = {
   "Close search": "Close search",
   "Sonora destinations": "Sonora destinations",
   "Search Sonora navigation": "Search Sonora navigation",
+  'Progress': 'Progress',
+  'Toggle setting': 'Toggle setting',
+  'Explain this': 'Explain this',
+  'Close explanation': 'Close explanation',
+  'Close': 'Close',
+
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -212,6 +218,12 @@ const fr: Record<TranslationKey, string> = {
   "Close search": "Fermer la recherche",
   "Sonora destinations": "Destinations Sonora",
   "Search Sonora navigation": "Rechercher dans la navigation Sonora",
+  'Progress': 'Progression',
+  'Toggle setting': 'Activer ou désactiver le paramètre',
+  'Explain this': 'Expliquer ceci',
+  'Close explanation': 'Fermer l’explication',
+  'Close': 'Fermer',
+
 };
 
 const es: Record<TranslationKey, string> = {
@@ -225,6 +237,12 @@ const es: Record<TranslationKey, string> = {
   "Close search": "Cerrar búsqueda",
   "Sonora destinations": "Destinos de Sonora",
   "Search Sonora navigation": "Buscar en la navegación de Sonora",
+  'Progress': 'Progreso',
+  'Toggle setting': 'Alternar ajuste',
+  'Explain this': 'Explicar esto',
+  'Close explanation': 'Cerrar explicación',
+  'Close': 'Cerrar',
+
 };
 
 const de: Record<TranslationKey, string> = {
@@ -238,6 +256,12 @@ const de: Record<TranslationKey, string> = {
   "Close search": "Suche schließen",
   "Sonora destinations": "Sonora-Ziele",
   "Search Sonora navigation": "Sonora-Navigation durchsuchen",
+  'Progress': 'Fortschritt',
+  'Toggle setting': 'Einstellung umschalten',
+  'Explain this': 'Dies erklären',
+  'Close explanation': 'Erklärung schließen',
+  'Close': 'Schließen',
+
 };
 
 const it: Record<TranslationKey, string> = {
@@ -251,6 +275,12 @@ const it: Record<TranslationKey, string> = {
   "Close search": "Chiudi ricerca",
   "Sonora destinations": "Destinazioni Sonora",
   "Search Sonora navigation": "Cerca nella navigazione di Sonora",
+  'Progress': 'Avanzamento',
+  'Toggle setting': 'Attiva o disattiva l’impostazione',
+  'Explain this': 'Spiega questo',
+  'Close explanation': 'Chiudi spiegazione',
+  'Close': 'Chiudi',
+
 };
 
 const nl: Record<TranslationKey, string> = {
@@ -264,6 +294,12 @@ const nl: Record<TranslationKey, string> = {
   "Close search": "Zoeken sluiten",
   "Sonora destinations": "Sonora-bestemmingen",
   "Search Sonora navigation": "Zoek in Sonora-navigatie",
+  'Progress': 'Voortgang',
+  'Toggle setting': 'Instelling in- of uitschakelen',
+  'Explain this': 'Dit uitleggen',
+  'Close explanation': 'Uitleg sluiten',
+  'Close': 'Sluiten',
+
 };
 
 const ptBR: Record<TranslationKey, string> = {
@@ -277,6 +313,12 @@ const ptBR: Record<TranslationKey, string> = {
   "Close search": "Fechar pesquisa",
   "Sonora destinations": "Destinos do Sonora",
   "Search Sonora navigation": "Pesquisar na navegação do Sonora",
+  'Progress': 'Progresso',
+  'Toggle setting': 'Alternar configuração',
+  'Explain this': 'Explicar isto',
+  'Close explanation': 'Fechar explicação',
+  'Close': 'Fechar',
+
 };
 
 const ja: Record<TranslationKey, string> = {
@@ -290,6 +332,12 @@ const ja: Record<TranslationKey, string> = {
   "Close search": "検索を閉じる",
   "Sonora destinations": "Sonoraの移動先",
   "Search Sonora navigation": "Sonoraのナビゲーションを検索",
+  'Progress': '進行状況',
+  'Toggle setting': '設定を切り替える',
+  'Explain this': 'これを説明',
+  'Close explanation': '説明を閉じる',
+  'Close': '閉じる',
+
 };
 
 const zhCN: Record<TranslationKey, string> = {
@@ -303,6 +351,12 @@ const zhCN: Record<TranslationKey, string> = {
   "Close search": "关闭搜索",
   "Sonora destinations": "Sonora 导航目标",
   "Search Sonora navigation": "搜索 Sonora 导航",
+  'Progress': '进度',
+  'Toggle setting': '切换设置',
+  'Explain this': '说明此项',
+  'Close explanation': '关闭说明',
+  'Close': '关闭',
+
 };
 
 const ko: Record<TranslationKey, string> = {
@@ -316,6 +370,12 @@ const ko: Record<TranslationKey, string> = {
   "Close search": "검색 닫기",
   "Sonora destinations": "Sonora 이동 대상",
   "Search Sonora navigation": "Sonora 탐색 검색",
+  'Progress': '진행 상황',
+  'Toggle setting': '설정 전환',
+  'Explain this': '설명 보기',
+  'Close explanation': '설명 닫기',
+  'Close': '닫기',
+
 };
 
 const dictionaries: Record<LanguageCode, Record<TranslationKey, string>> = {
