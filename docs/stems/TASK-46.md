@@ -1,53 +1,57 @@
-# Task 46 — AI stem separation (Disband API)
+# Task 46 — Sonora-managed AI stem separation
 
-## Delivery boundary
+## Product behaviour
 
-This phase adds an optional, user-key (BYOK) integration for six stems: vocals, drums, bass, guitar, piano and other. Sonora does not provide a shared service key, pay for provider credits, change Sonora plans/entitlements, or reserve Sonora AI credits.
+AI stem separation is a native Sonora feature. A user only needs a Sonora account; they must never register with Disband, buy provider credits, or enter a third-party API key.
 
-The user enters their own Disband API key in the Studio Add-to-session panel. It remains in React component memory only, is sent to Sonora's same-origin API over HTTPS for each operation, and is never written to localStorage, IndexedDB, a project, logs or a URL. The server forwards it as the Disband Bearer token and does not persist it.
+Sonora owns one Disband account and server-side API key. The key is configured once as the server environment secret DISBAND_API_KEY. It is never included in the frontend bundle, browser storage, user-visible form, URL, logs, project data, or response payload. The browser sends the source mix and the user's Sonora access token to the same-origin Sonora API. The server verifies the Sonora account, authenticates to Disband using its own secret, creates the separation, checks its status and proxies each WAV download back to the authenticated user.
 
 ## User flow
 
 1. Import a target mix into a project.
 2. Open Studio → Add audio → AI stem separation.
-3. Enter a personal Disband API key and select the target mix.
-4. Review the estimated charge and explicitly confirm the right to process and upload the audio.
-5. Sonora posts the original file to the provider, waits for completion, downloads each non-silent WAV and imports it as an editable stem track.
-6. If a browser download/import fails, the panel exposes the provider's signed, short-lived download URLs as a manual recovery path.
+3. Confirm that the user has rights to process the recording and agrees to send a temporary copy for separation.
+4. Sonora submits the mix and monitors the separation job.
+5. The six returned stems (vocals, drums, bass, guitar, piano, other) are downloaded through the Sonora API and imported as editable stem tracks.
+6. If one import fails after separation has completed, the panel allows that track to be retried while the provider's one-hour result window remains open.
 
-The original target file remains in the project. The existing import pipeline creates normal Sonora audio assets and tracks for the separated files. The original mix is kept and is muted by the existing stem import behaviour.
+The original target file remains in the project. Existing Sonora import behaviour is used to create normal stem assets/tracks and to keep the original mix available.
 
-## Pricing / limits
+## Provider economics
 
-The Disband six-stem model lists 10 credits per minute, rounded up to a whole credit with a 10-credit minimum. The UI shows an estimate; the actual charge returned by the provider is shown after creation. All provider credit use belongs to the API-key owner. Sonora does not use or alter Sonora billing credits.
+Disband currently lists 200 free provider credits per day. Six stems cost 10 provider credits per audio minute, rounded up, with a 10-credit minimum. Its current $5 pack supplies 2,500 credits; a 3:30 six-stem separation costs 35 credits, or roughly $0.07 at the smallest pack price. The $100 pack has a lower per-credit cost. These are Sonora's costs, not a payment or API key requirement for each Sonora user.
 
-The integration intentionally caps uploads at 100 MB and 10 minutes. It does not implement Disband's reserved-upload path for files over 100 MB. The provider's free lane is documented as 100 MB / 10 minutes and one active job; paid lane limits can be larger but are not enabled by this implementation.
+The provider's free lane supports one concurrent job, audio up to 10 minutes and 100 MB. This Sonora implementation intentionally preserves those conservative limits for memory safety on the current deployment. Files above the limit, paid-lane reserved uploads, batch processing and long-running background recovery are not implemented.
 
 ## Privacy and legal
 
-Disband's terms state that only audio the user has rights to process may be uploaded, the user retains rights to source and stems, uploads are deleted after they have been read, results expire one hour after completion, and the provider does not use audio to train models. The UI requires explicit consent and links to the provider terms. Users are told that the source is sent to a third party.
+Disband's current limits page says uploaded audio is removed once read, generated stems expire one hour after the job ends, and audio is not used to train its models. The UI requires explicit user consent, keeps the original asset local, and informs the user that a temporary copy is sent to Sonora's processing provider. Users must have the rights required to process and upload the source material. The provider terms and privacy policy apply to that processing step.
 
 ## Security
 
-- Production routes require a valid Supabase user when Supabase is configured; production is disabled if server-side Supabase auth is not configured.
-- The API key is accepted only in the X-Disband-Key header, never query strings or response objects.
-- File upload size is capped at 100 MB; filenames are stripped of paths, control characters and unsafe characters.
-- Provider URLs are returned only after an authenticated status lookup and are accepted by the client only over HTTPS.
-- Separation IDs are validated before they are inserted into the fixed provider API URL.
-- Only a fixed allow-list of stem IDs is returned to the browser.
-- Provider failures are mapped to JSON errors; credentials and request bodies are not logged.
-- No new Supabase tables, billing functions, credits, Stripe code or Render settings are introduced.
+- DISBAND_API_KEY is server-only and must never be prefixed with VITE_.
+- Server routes require an authenticated Sonora user in production. When Supabase auth is not configured in production, the route fails closed.
+- The API key is not accepted from the browser; it is read only from the server environment.
+- A per-job HMAC token is returned to the user who created the job. Status and download requests require both the Sonora session and that signed token.
+- Signed provider download URLs are not returned to the browser. The server retrieves the signed URL from the provider and proxies the WAV bytes after validating HTTPS.
+- Only a fixed allow-list of separation IDs and stem IDs is accepted.
+- Uploads and individual downloads are capped at 100 MB; filenames are stripped of path separators and unsafe characters.
+- Separation creation is rate-limited per Sonora user; status checks and downloads have separate rate limits.
+- No Stripe prices, checkout, Sonora AI credits, billing entitlements or Render service settings are modified by this code phase.
+
+## Owner setup required before the feature can run
+
+Create one Disband account for Sonora, create an API key in its API Keys page, then add that value to the Sonora preview service's Render environment as DISBAND_API_KEY. Do not send the key in chat, commit it, put it in .env files checked into Git, or expose it through Vite. Restart/redeploy the preview service after adding it. The same secret must later be configured separately in the production service only after the owner has approved the production release.
 
 ## Known limitations
 
-- API key entry is per open panel/session; after leaving/unmounting the panel the user must enter it again.
-- The current endpoint uploads the file to Disband. This is not a local-only operation.
-- Automatic cross-origin retrieval of provider WAV links depends on the provider's download host CORS policy; the signed links are exposed as a manual fallback.
-- The UI can process one mix at a time; it does not implement batch separation or background job recovery after a page reload.
-- This is not a DAW session splitter and does not preserve MIDI, plugin state, automation or track routing.
-- The quality of source separation is recording-dependent and stems may contain bleed.
-- A successful CI run does not replace a real provider-backed acceptance test with a user's own API key. No provider credentials are committed or added to Render.
+- The browser retains the per-job HMAC token only for the current open panel; a page reload loses the token. The provider result expires after one hour anyway. Persistent recovery is a later enhancement.
+- Rate-limit counters are process-local and reset on service restart. The provider account's credit balance remains the hard global spend boundary.
+- Current integration is single-mix, six-stem, 100 MB / 10-minute maximum.
+- Import uses existing Sonora stem track behaviour; this does not create an AAF/DAW session or preserve third-party plugin state, automation or routing.
+- The UI can retry failed individual stem imports while the provider result remains available.
+- Provider-backed acceptance requires the owner-configured server secret and a disposable audio fixture; CI must never contain a real provider key.
 
 ## Verification
 
-Run the repository unit suite, TypeScript production build, and the existing Chromium/WebKit browser-smoke workflows. Add a dedicated integration test only when a non-production test API key and disposable audio fixture are available; never put a real provider key in CI.
+Run the repository unit suite, TypeScript production build, and the Chromium and WebKit browser-smoke workflows. The browser smoke must confirm that users are never asked for a provider key and that the server fails closed when DISBAND_API_KEY is absent. A provider-backed acceptance test can only run after the owner configures the secret in the private Render environment.
