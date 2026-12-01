@@ -545,6 +545,104 @@ try {
   await page.getByRole('button', { name: 'Enter full screen', exact: true }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Mastering', exact: true }).click();
   await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
+
+  // Exercise real DSP controls through the actual processor store in both Chromium and WebKit.
+  const addDspProcessor = page.getByRole('button', { name: '+ Processor', exact: true });
+  await addDspProcessor.click();
+  const compressorPicker = page.getByRole('dialog', { name: 'Add processor' });
+  await compressorPicker.getByRole('button', { name: /^Compressor\b/ }).click();
+  const compressorRatio = page.locator('[data-dsp-control="knob"][data-dsp-param="ratio"]');
+  await compressorRatio.waitFor({ state: 'visible' });
+  assert.equal(await page.locator('[data-dsp-graph="compressor-transfer"]').count(), 1,
+    'The compressor transfer graph should be present and connected to its current parameters');
+  assert.match(await compressorRatio.getAttribute('title'), /Compressor/,
+    'The rotary control tooltip should explain the processor and its parameter range');
+  await compressorRatio.scrollIntoViewIfNeeded();
+  const ratioBeforeDrag = Number(await compressorRatio.getAttribute('aria-valuenow'));
+  const ratioBounds = await compressorRatio.boundingBox();
+
+  assert.equal(await compressorRatio.getAttribute('aria-orientation'), 'vertical',
+    'A rotary control should announce its vertical drag direction');
+  assert.ok(ratioBounds && ratioBounds.width >= 44 && ratioBounds.height >= 44,
+    'A rotary control should provide a touch-sized hit target');
+  await page.mouse.move(ratioBounds.x + ratioBounds.width / 2, ratioBounds.y + ratioBounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(ratioBounds.x + ratioBounds.width / 2, ratioBounds.y + ratioBounds.height / 2 - 20, { steps: 3 });
+  await page.mouse.up();
+  const ratioAfterDrag = Number(await compressorRatio.getAttribute('aria-valuenow'));
+  assert.notEqual(ratioAfterDrag, ratioBeforeDrag, 'Pointer dragging should change the real compressor parameter');
+  await compressorRatio.focus();
+  const ratioBeforeKey = Number(await compressorRatio.getAttribute('aria-valuenow'));
+  await page.keyboard.press('ArrowRight');
+  const ratioAfterKey = Number(await compressorRatio.getAttribute('aria-valuenow'));
+  assert.ok(ratioAfterKey > ratioBeforeKey, 'Arrow keys should increase a focused DSP knob');
+  const ratioExactInput = page.locator('[data-dsp-value-input="ratio"]');
+  await ratioExactInput.fill('4.2');
+  await ratioExactInput.press('Enter');
+  assert.equal(Number(await compressorRatio.getAttribute('aria-valuenow')), 4.2,
+    'Exact numeric entry should update the controlled DSP parameter');
+  const makeupFader = page.locator('[data-dsp-control="fader"][data-dsp-param="makeup"]');
+  const makeupGroup = page.locator('details').filter({ has: makeupFader }).first();
+  if (await makeupGroup.getAttribute('open') === null) {
+    await makeupGroup.locator('summary').click();
+  }
+  await makeupFader.waitFor({ state: 'visible' });
+  assert.equal(await makeupFader.getAttribute('aria-orientation'), 'vertical',
+    'Level parameters should use accessible vertical faders');
+  const makeupBounds = await makeupFader.boundingBox();
+  assert.ok(makeupBounds && makeupBounds.width >= 40 && makeupBounds.height >= 44,
+    'A vertical fader should provide a touch-sized hit target');
+  const makeupBeforeDrag = Number(await makeupFader.getAttribute('aria-valuenow'));
+  await page.mouse.move(makeupBounds.x + makeupBounds.width / 2, makeupBounds.y + makeupBounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(makeupBounds.x + makeupBounds.width / 2, makeupBounds.y + makeupBounds.height / 2 - 20, { steps: 3 });
+  await page.mouse.up();
+  assert.notEqual(Number(await makeupFader.getAttribute('aria-valuenow')), makeupBeforeDrag,
+    'Pointer dragging should change the real fader parameter');
+  await makeupFader.focus();
+  const makeupBeforeKey = Number(await makeupFader.getAttribute('aria-valuenow'));
+  await page.keyboard.press('ArrowUp');
+  assert.ok(Number(await makeupFader.getAttribute('aria-valuenow')) > makeupBeforeKey,
+    'Arrow keys should operate vertical faders');
+  await makeupFader.dblclick();
+  assert.equal(Number(await makeupFader.getAttribute('aria-valuenow')), 0,
+    'Double-click should restore a fader to its actual DSP default');
+  assert.equal(await makeupFader.getAttribute('data-dsp-automated'), 'false',
+    'A base parameter without an enabled lane should not be marked automated');
+
+  await addDspProcessor.click();
+  const dynamicEqPicker = page.getByRole('dialog', { name: 'Add processor' });
+  await dynamicEqPicker.getByRole('button', { name: /Dynamic EQ/ }).click();
+  const dynamicEqPreset = page.getByRole('combobox', { name: 'Dynamic EQ starting point' });
+  await dynamicEqPreset.selectOption({ label: 'Vocal harshness' });
+  const dynamicEqThreshold = page.locator('[data-dsp-control="knob"][data-dsp-param="b0_threshold"]');
+  await dynamicEqThreshold.waitFor({ state: 'visible' });
+  assert.equal(Number(await dynamicEqThreshold.getAttribute('aria-valuenow')), -28,
+    'Applying a Dynamic EQ preset should immediately update the connected control value');
+  assert.equal(await page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]').count(), 1,
+    'Engineer mode should expose the advanced Dynamic EQ ratio parameter');
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Interface', exact: true }).click();
+  await page.getByRole('button', { name: /^Beginner\b/ }).click();
+  await page.getByRole('button', { name: 'Mastering', exact: true }).click();
+  await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  assert.equal(await page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]').count(), 0,
+    'Beginner mode should hide advanced DSP controls');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Interface', exact: true }).click();
+  await page.getByRole('button', { name: /^Engineer\b/ }).click();
+  await page.getByRole('button', { name: 'Mastering', exact: true }).click();
+  await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  assert.equal(await page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]').count(), 1,
+    'Engineer mode should restore advanced DSP controls');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await checkNoHorizontalOverflow(page, 390);
+  await assertControlInsideViewport(page, dynamicEqThreshold, 'Dynamic EQ threshold knob', 390);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
   assert.equal(await page.getByRole('button', { name: /Playback tools/ }).count(), 0, 'Mastering should hide the More tools action');
   assert.equal(await page.getByText(/^\d+ processors$/).count(), 0, 'Mastering should not show the processor-count header badge');
   const styleList = page.locator('[data-mastering-style-list]');

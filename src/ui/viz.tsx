@@ -138,7 +138,7 @@ export function LevelMeter({ db, height = 96, width = 8, peakDb }: { db: number;
   const peakNorm = peakDb !== undefined ? clamp((peakDb + 60) / 60, 0, 1) : null;
   const color = db > -1 ? '#EF686D' : db > -6 ? '#E6AD3D' : '#8EDB75';
   return (
-    <div className="relative overflow-hidden rounded-sm bg-ink-900 ring-1 ring-inset ring-ink-700" style={{ height, width }}>
+    <div role="meter" aria-label="Audio level" aria-valuemin={-60} aria-valuemax={0} aria-valuenow={clamp(db, -60, 0)} aria-valuetext={db.toFixed(1) + ' dBFS'} className="relative overflow-hidden rounded-sm bg-ink-900 ring-1 ring-inset ring-ink-700" style={{ height, width }}>
       <div
         className="sonora-meter-fill absolute bottom-0 left-0 right-0 h-full"
         style={{ transform: `scaleY(${normalized})`, background: `linear-gradient(to top, ${color}55, ${color})` }}
@@ -158,7 +158,7 @@ export function LevelMeter({ db, height = 96, width = 8, peakDb }: { db: number;
 export function GainReductionMeter({ reductionDb, height = 96 }: { reductionDb: number; height?: number }) {
   const amount = clamp(reductionDb / 20, 0, 1);
   return (
-    <div className="relative overflow-hidden rounded-sm bg-ink-900 ring-1 ring-inset ring-ink-700" style={{ height, width: 6 }}>
+    <div role="meter" aria-label="Gain reduction" aria-valuemin={0} aria-valuemax={20} aria-valuenow={clamp(reductionDb, 0, 20)} aria-valuetext={Math.max(0, reductionDb).toFixed(1) + ' dB gain reduction'} className="relative overflow-hidden rounded-sm bg-ink-900 ring-1 ring-inset ring-ink-700" style={{ height, width: 6 }}>
       <div
         className="sonora-meter-fill sonora-meter-fill--top absolute left-0 right-0 top-0 h-full bg-signal-amber/80"
         style={{ transform: `scaleY(${amount})` }}
@@ -170,7 +170,7 @@ export function GainReductionMeter({ reductionDb, height = 96 }: { reductionDb: 
 export function MiniMeter({ db, width = 60 }: { db: number; width?: number }) {
   const norm = clamp((db + 60) / 60, 0, 1);
   return (
-    <div className="h-1 overflow-hidden rounded-full bg-ink-800" style={{ width }}>
+    <div role="meter" aria-label="Audio level" aria-valuemin={-60} aria-valuemax={0} aria-valuenow={clamp(db, -60, 0)} aria-valuetext={db.toFixed(1) + ' dBFS'} className="h-1 overflow-hidden rounded-full bg-ink-800" style={{ width }}>
       <div
         className="h-full bg-accent transition-[width] duration-75"
         style={{ width: `${norm * 100}%` }}
@@ -401,7 +401,7 @@ export function EQCurve({
           <span className="ml-auto text-ink-600">{Math.round(sampleRate).toLocaleString()} Hz</span>
         </div>
       )}
-      <svg width={width} height={height} className="block">
+      <svg width={width} height={height} className="block" role="img" aria-label={"Equalizer frequency response at " + Math.round(sampleRate) + " Hz"}>
         {[-12, -6, 0, 6, 12].map((db) => (
           <g key={db}>
             <line

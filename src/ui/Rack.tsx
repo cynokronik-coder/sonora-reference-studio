@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { ProcessorNodeState } from '../audio/model/types';
-import { PROCESSOR_DEFINITIONS, getDefinition, formatParam } from '../audio/dsp/registry';
+import type { AutomationLane, ProcessorNodeState } from '../audio/model/types';
+import { PROCESSOR_DEFINITIONS, getDefinition } from '../audio/dsp/registry';
 import type { ParamSpec, ProcessorCategory, ProcessorMeterSnapshot } from '../audio/dsp/types';
 import { useApp } from '../state/store';
 import type { ChainScope } from '../audio/model/project';
-import { Badge, Button, HelpTip, IconButton, Modal, ParamSlider, Select, Toggle } from './Primitives';
+import { Badge, Button, HelpTip, IconButton, Modal, Select, Toggle } from './Primitives';
 import { EQCurve, GainReductionMeter } from './viz';
+import { CompressorTransferCurve, DspParamControl } from './DspControls';
+import { hasEnabledProcessorAutomation } from './dsp-control-model';
 import { clamp } from '../audio/dsp/util';
 import { MULTIBAND_PRESETS } from '../audio/dsp/processors/multiband';
 import { DYNAMIC_EQ_PRESETS } from '../audio/dsp/processors/dynamicEq';
@@ -58,6 +60,13 @@ export function Rack({
   const moveProcessor = useApp((state) => state.moveProcessor);
   const mode = useApp((state) => state.mode);
   const project = useApp((state) => state.project);
+  const automationLanes = useMemo<AutomationLane[]>(() => {
+    if (!project) return [];
+    // MasterState has no automation lanes in the current project schema.
+    if (scope === 'master') return [];
+    if (scope === 'track') return project.tracks.find((track) => track.id === trackId)?.automation ?? [];
+    return project.buses.find((bus) => bus.id === trackId)?.automation ?? [];
+  }, [project, scope, trackId]);
   const selected = processors.find((p) => p.id === selectedId) ?? null;
 
   const visibleDefinitions = useMemo(
@@ -202,6 +211,14 @@ export function Rack({
 
                   {node.type === 'multibandComp' && <MultibandCrossoverView params={node.params} />}
 
+                  {node.type === 'compressor' && (
+                    <CompressorTransferCurve
+                      threshold={node.params.threshold ?? -18}
+                      ratio={node.params.ratio ?? 3}
+                      knee={node.params.knee ?? 6}
+                    />
+                  )}
+
                   {node.type === 'resonance' && processorMeter?.bands && (
                     <div className="mb-3 grid grid-cols-3 gap-2">
                       {processorMeter.bands.map((value, bandIndex) => {
@@ -223,7 +240,7 @@ export function Rack({
                     </div>
                   )}
 
-                  <ProcessorParams scope={scope} trackId={trackId} node={node} advanced={mode === 'advanced'} />
+                  <ProcessorParams scope={scope} trackId={trackId} node={node} advanced={mode === 'advanced'} automationLanes={automationLanes} />
 
                   {node.type === 'limiter' && processorMeter && (
                     <div className="mb-3 grid grid-cols-2 gap-2">
@@ -417,7 +434,7 @@ function MultibandCrossoverView({ params }: { params: Record<string, number> }) 
     ? `${(frequency / 1000).toFixed(frequency % 1000 === 0 ? 0 : 1)} kHz`
     : `${Math.round(frequency)} Hz`;
   return (
-    <div className="mb-2 rounded-xl border border-white/[.07] bg-black/15 p-3">
+    <div role="img" aria-label={'Three-band LR4 crossover layout: low ends at ' + formatHz(low) + ', high begins at ' + formatHz(high)} className="mb-2 rounded-xl border border-white/[.07] bg-black/15 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="text-2xs font-medium text-ink-300">LR4 crossover layout</span>
         <span className="text-[9px] text-ink-600">24 dB/oct · logarithmic</span>
@@ -441,11 +458,13 @@ function ProcessorParams({
   trackId,
   node,
   advanced,
+  automationLanes,
 }: {
   scope: ChainScope;
   trackId: string | null;
   node: ProcessorNodeState;
   advanced: boolean;
+  automationLanes: AutomationLane[];
 }) {
   const [multibandPreset, setMultibandPreset] = useState('');
   const [dynamicEqPreset, setDynamicEqPreset] = useState('');
@@ -745,23 +764,19 @@ function ProcessorParams({
                   />
                 );
               }
+              const automationActive = hasEnabledProcessorAutomation(automationLanes, node.id, spec.key);
               return (
-                <ParamSlider
+                <DspParamControl
                   key={spec.key}
-                  label={isShelfSlope ? 'Shelf slope (S)' : spec.label}
+                  processorType={node.type}
+                  spec={spec}
+                  labelOverride={isShelfSlope ? 'Shelf slope (S)' : undefined}
                   value={value}
                   min={min}
                   max={max}
-                  step={spec.step ?? 0.01}
-                  unit={spec.unit}
-                  logarithmic={spec.scale === 'log'}
-                  compact
+                  automationActive={automationActive}
+                  tooltip={def.name + '. ' + def.purpose}
                   onChange={(next) => update(spec.key, clamp(next, min, max))}
-                  format={
-                    spec.scale === 'log' && (spec.max ?? 0) >= 1000
-                      ? (v) => `${v >= 1000 ? `${(v / 1000).toFixed(1)}k` : Math.round(v)} ${spec.unit ?? ''}`.trim()
-                      : undefined
-                  }
                 />
               );
             })}
@@ -777,4 +792,3 @@ function ProcessorParams({
   );
 }
 
-void formatParam;
