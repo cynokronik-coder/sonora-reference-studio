@@ -179,7 +179,7 @@ export default function App() {
   const displayScreen: Screen = blocked ? 'projects' : screen;
 
   return (
-    <div className="relative flex h-screen w-full overflow-hidden bg-sonora-canvas p-3 text-ink-100 sm:p-5 lg:p-7">
+    <div className="relative flex h-[100dvh] min-h-0 w-full overflow-hidden bg-sonora-canvas p-2 text-ink-100 sm:p-3 lg:p-4 xl:p-5 2xl:p-6">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_82%_0%,rgba(117,69,234,.12),transparent_35%),radial-gradient(ellipse_at_50%_100%,rgba(137,87,255,.065),transparent_40%)]" />
 
 
@@ -192,8 +192,6 @@ export default function App() {
           onOpenAssistant={openAssistantFullScreen}
           onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           onNavigate={navigateToScreen}
-          onUndo={undo}
-          onRedo={redo}
           onOpenLanding={openLanding}
           onStartTour={() => setTourOpen(true)}
         />
@@ -214,7 +212,7 @@ export default function App() {
         )}
 
         <main className="relative z-0 min-h-0 flex-1 overflow-hidden rounded-b-[26px]">
-          <ScreenTransition transitionKey={displayScreen} resetScrollOnChange className="sonora-screen-scroll h-full min-h-0">
+          <ScreenTransition transitionKey={displayScreen} resetScrollOnChange enterDurationMs={260} exitDurationMs={180} className="sonora-screen-scroll h-full min-h-0">
           {displayScreen === 'dashboard' ? (
             <Dashboard />
           ) : displayScreen === 'projects' ? (
@@ -224,7 +222,7 @@ export default function App() {
           ) : displayScreen === 'account' ? (
             <Account />
           ) : displayScreen === 'studio' ? (
-            <Studio onStartTour={() => setTourOpen(true)} onExpandAssistant={openAssistantFullScreen} onOpenAccount={openAccount} onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
+            <Studio onStartTour={() => setTourOpen(true)} onExpandAssistant={openAssistantFullScreen} onOpenAccount={openAccount} onOpenCommandPalette={() => setCommandPaletteOpen(true)} onOpenSettings={() => navigateToScreen("settings")} />
           ) : displayScreen === 'reference' ? (
             <ReferenceMatch />
           ) : displayScreen === 'mastering' ? (
