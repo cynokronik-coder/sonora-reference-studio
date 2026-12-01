@@ -62,7 +62,8 @@ export function Rack({
   const project = useApp((state) => state.project);
   const automationLanes = useMemo<AutomationLane[]>(() => {
     if (!project) return [];
-    if (scope === 'master') return project.master.automation;
+    // MasterState has no automation lanes in the current project schema.
+    if (scope === 'master') return [];
     if (scope === 'track') return project.tracks.find((track) => track.id === trackId)?.automation ?? [];
     return project.buses.find((bus) => bus.id === trackId)?.automation ?? [];
   }, [project, scope, trackId]);
