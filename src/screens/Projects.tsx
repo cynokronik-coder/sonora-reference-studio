@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useState } from 'react';
 import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, Panel, useFilePicker } from '../ui/Primitives';
@@ -5,6 +6,7 @@ import { Icon } from '../ui/Icon';
 import { T } from '../i18n';
 
 export default function Projects() {
+  const { t } = useI18n();
   const projects = useApp((state) => state.projects);
   const createProject = useApp((state) => state.createProject);
   const openProject = useApp((state) => state.openProject);
@@ -56,7 +58,7 @@ export default function Projects() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search projects…"
+              placeholder={t("Search projects…")}
               className="focus-ring min-h-11 min-w-0 flex-1 rounded-xl border border-ink-600 bg-ink-900 px-3 text-sm text-ink-100 placeholder:text-ink-500 sm:w-56 sm:flex-none"
             />
             <Button variant="primary" onClick={() => void createProject()}>
