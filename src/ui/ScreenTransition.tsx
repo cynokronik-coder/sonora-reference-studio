@@ -12,19 +12,22 @@ const EXIT_DURATION_MS = 2000;
 export function ScreenTransition({ transitionKey, children, className = '' }: ScreenTransitionProps) {
   const latest = useRef({ key: transitionKey, content: children });
   const current = useRef({ key: transitionKey, content: children });
-  latest.current = { key: transitionKey, content: children };
-
   const [displayedKey, setDisplayedKey] = useState(transitionKey);
   const [phase, setPhase] = useState<'enter' | 'exit'>('enter');
 
-  // Keep the latest render for the currently displayed route without triggering
-  // another render (important for Studio meter and transport updates).
-  if (displayedKey === transitionKey) {
-    current.current = { key: transitionKey, content: children };
-  }
+  // Track current and latest React content without triggering a render. This
+  // avoids extra Studio renders when meters or transport state update.
+  useEffect(() => {
+    const snapshot = { key: transitionKey, content: children };
+    latest.current = snapshot;
+    if (displayedKey === transitionKey) current.current = snapshot;
+  }, [transitionKey, displayedKey, children]);
 
   useEffect(() => {
-    if (transitionKey === displayedKey) return;
+    if (transitionKey === displayedKey) {
+      setPhase('enter');
+      return;
+    }
 
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setPhase('exit');
