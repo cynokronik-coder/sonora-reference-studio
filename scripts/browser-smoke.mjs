@@ -126,8 +126,10 @@ async function openGuidedTour(page) {
     return;
   }
 
-  await page.getByRole('button', { name: 'More', exact: true }).click();
-  const menu = page.getByRole('menu', { name: 'More workspace navigation' });
+  await page.locator('header.sonora-toolbar-shell').hover();
+  await page.waitForFunction(() => Number.parseFloat(getComputedStyle(document.querySelector('.sonora-toolbar-actions')).opacity) > 0.95, undefined, { timeout: 3_000 });
+  await page.getByRole('button', { name: 'Workspace menu', exact: true }).click();
+  const menu = page.getByRole('menu', { name: 'Workspace navigation' });
   await menu.getByRole('menuitem', { name: 'Start guided tour', exact: true }).click();
 }
 
@@ -257,7 +259,7 @@ try {
 
   // The dedicated Studio workspace intentionally owns its own header and hides
   // the global TopNavigation. Verify the Studio route above, then return to the
-  // Dashboard at a desktop width before exercising the global "More" menu.
+  // Dashboard at a desktop width before exercising the global workspace menu.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
@@ -271,9 +273,9 @@ try {
   const primaryNavBounds = await scrollableLinks.boundingBox();
   const firstPrimaryLink = scrollableLinks.locator('button').first();
   const firstPrimaryLinkBounds = await firstPrimaryLink.boundingBox();
-  const moreControl = primaryNavigation.getByRole('button', { name: 'More', exact: true });
-  await moreControl.waitFor({ state: 'visible' });
-  const moreControlBounds = await moreControl.boundingBox();
+  const workspaceMenuButton = primaryNavigation.getByRole('button', { name: 'Workspace menu', exact: true });
+  await workspaceMenuButton.waitFor({ state: 'visible' });
+  const workspaceMenuBounds = await workspaceMenuButton.boundingBox();
   const fullNavigationBounds = await primaryNavigation.boundingBox();
   const primaryNavMetrics = await scrollableLinks.evaluate((element) => ({
     scrollLeft: element.scrollLeft,
@@ -313,7 +315,7 @@ try {
     fullNavigation: fullNavigationBounds,
     scrollableLinks: primaryNavBounds,
     firstItem: firstPrimaryLinkBounds,
-    moreControl: moreControlBounds,
+    workspaceMenu: workspaceMenuBounds,
     ...primaryNavMetrics,
   }));
   assert.ok(primaryNavBounds && firstPrimaryLinkBounds &&
@@ -322,30 +324,30 @@ try {
     'The first primary navigation item should be fully visible inside its scroll viewport');
   assert.ok(primaryNavMetrics.scrollWidth <= primaryNavMetrics.clientWidth + 1,
     'All primary navigation items should fit at the 1440px desktop viewport without clipping or hidden horizontal scrolling');
-  assert.ok(fullNavigationBounds && moreControlBounds &&
-    moreControlBounds.x >= fullNavigationBounds.x - 1 &&
-    moreControlBounds.x + moreControlBounds.width <= fullNavigationBounds.x + fullNavigationBounds.width + 1,
-    'The More navigation control should remain fully visible outside the scrollable links');
+  assert.ok(fullNavigationBounds && workspaceMenuBounds &&
+    workspaceMenuBounds.x >= fullNavigationBounds.x - 1 &&
+    workspaceMenuBounds.x + workspaceMenuBounds.width <= fullNavigationBounds.x + fullNavigationBounds.width + 1,
+    'The Workspace navigation control should remain fully visible outside the scrollable links');
   await checkNoHorizontalOverflow(page, 1440);
 
-  const moreButton = page.getByRole('button', { name: 'More', exact: true });
+  const moreButton = page.getByRole('button', { name: 'Workspace menu', exact: true });
   await moreButton.waitFor({ state: 'visible', timeout: 15_000 });
   await moreButton.click();
-  const moreMenu = page.getByRole('menu', { name: 'More workspace navigation' });
+  const moreMenu = page.getByRole('menu', { name: 'Workspace navigation' });
   await moreMenu.waitFor({ state: 'visible' });
   const disabledPresetLink = moreMenu.locator('button:disabled').filter({ hasText: 'Preset Library' });
   assert.equal(await disabledPresetLink.getAttribute('title'), 'Open a project first',
-    'Disabled More-menu destinations should explain the missing project prerequisite');
+    'Disabled Workspace-menu destinations should explain the missing project prerequisite');
   assert.equal(await disabledPresetLink.getAttribute('aria-label'), 'Preset Library, open a project first',
-    'Disabled More-menu destinations should expose the prerequisite to assistive technology');
+    'Disabled Workspace-menu destinations should expose the prerequisite to assistive technology');
   const menuItems = moreMenu.locator('[role^="menuitem"]:not(:disabled)');
-  assert.ok(await menuItems.count() > 1, 'More menu should contain multiple keyboard-accessible items');
+  assert.ok(await menuItems.count() > 1, 'Workspace menu should contain multiple keyboard-accessible items');
   await page.keyboard.press('ArrowDown');
   const focusedRole = await page.evaluate(() => document.activeElement?.getAttribute('role'));
   assert.ok(focusedRole?.startsWith('menuitem'), `Expected a focused menu item after ArrowDown; got ${focusedRole}`);
   await page.keyboard.press('Escape');
   await moreMenu.waitFor({ state: 'detached' });
-  assert.equal(await moreButton.evaluate((element) => element === document.activeElement), true, 'Escape should restore focus to the More trigger');
+  assert.equal(await moreButton.evaluate((element) => element === document.activeElement), true, 'Escape should restore focus to the Workspace menu trigger');
 
   // Clear the focus retained by the preceding keyboard test so screenshots show the resting state.
   await moreButton.evaluate((element) => element.blur());
@@ -490,9 +492,9 @@ try {
     await responsiveTour.getByRole('button', { name: 'Finish', exact: true }).click();
     await responsiveTour.waitFor({ state: 'detached' });
     if (breakpoint.width === 375) {
-      const moreTrigger = page.getByRole('button', { name: 'More', exact: true });
-      assert.equal(await moreTrigger.evaluate((element) => element === document.activeElement), true,
-        'Closing the mobile guided tour should restore focus to the More trigger');
+      const workspaceTrigger = page.getByRole('button', { name: 'Workspace menu', exact: true });
+      assert.equal(await workspaceTrigger.evaluate((element) => element === document.activeElement), true,
+        'Closing the mobile guided tour should restore focus to the Workspace menu trigger');
     }
   }
 
@@ -522,10 +524,18 @@ try {
   await addAudioButton.waitFor({ state: 'visible' });
   const studioBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
   const addAudioBounds = await addAudioButton.boundingBox();
-  const tracksButtonBounds = await page.getByRole('button', { name: /Open tracks,/ }).boundingBox();
-  assert.ok(studioBrandBounds && addAudioBounds && tracksButtonBounds, 'Studio brand and header controls should have measurable bounds');
-  assert.ok(Math.abs(addAudioBounds.height - tracksButtonBounds.height) <= 1,
-    `Add audio height ${addAudioBounds.height}px should match Tracks height ${tracksButtonBounds.height}px`);
+  const addTrackButton = page.getByRole('button', { name: 'Add audio or track', exact: true });
+  const addTrackBounds = await addTrackButton.boundingBox();
+  assert.ok(studioBrandBounds && addAudioBounds && addTrackBounds, 'Studio brand and toolbar controls should have measurable bounds');
+  assert.ok(Math.abs(addAudioBounds.height - addTrackBounds.height) <= 4,
+    `Add audio height ${addAudioBounds.height}px should align with Add audio or track height ${addTrackBounds.height}px`);
+  const studioToolbarGroup = addTrackButton.locator('..');
+  const studioToolbarGroupBounds = await studioToolbarGroup.boundingBox();
+  assert.ok(studioToolbarGroupBounds && Math.abs((studioToolbarGroupBounds.x + studioToolbarGroupBounds.width / 2) - 720) <= 4,
+    'Add audio or track and the workspace tabs should form a centered toolbar group');
+  assert.equal(await page.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Studio should not show the Manage tracks and buses shortcut');
+  assert.equal(await page.getByRole('button', { name: 'Settings', exact: true }).count(), 0, 'Studio should not show a Settings shortcut');
+  assert.equal(await page.getByText(/^Tracks\\s+\\d+$/).count(), 0, 'Studio should not repeat a Tracks count in the toolbar');
 
   // A new Studio session should prioritize the arrangement, while keeping the assistant one click away.
   const assistantToggle = page.getByRole('button', { name: 'AI Assistant', exact: true });
@@ -594,17 +604,12 @@ try {
     'Escape should return focus to the playback-tools trigger',
   );
 
-  // Add a harmless, empty audio track so the contextual track-settings flyout
-  // becomes available; no source audio or DSP parameters are changed.
+  // Create a harmless, empty audio track and verify the new centered add-track workflow.
   await page.getByRole('button', { name: 'Add audio', exact: true }).click();
   const addDialog = page.getByRole('dialog', { name: 'Add to session' });
   await addDialog.waitFor({ state: 'visible' });
   await addDialog.getByRole('button', { name: '＋ Track' }).click();
-  const tracksDialog = page.getByRole('dialog', { name: 'Session tracks' });
-  await tracksDialog.waitFor({ state: 'visible' });
-  await tracksDialog.getByRole('button', { name: 'Close' }).click();
-  await tracksDialog.waitFor({ state: 'detached' });
-
+  await page.getByRole('button', { name: /^(Solo|Unsolo) Audio 1$/ }).waitFor({ state: 'visible' });
   const soloTrack = page.getByRole('button', { name: /^(Solo|Unsolo) Audio 1$/ });
   const muteTrack = page.getByRole('button', { name: /^(Mute|Unmute) Audio 1$/ });
   for (const control of [soloTrack, muteTrack]) {
@@ -618,55 +623,9 @@ try {
     assert.equal(await control.getAttribute('aria-pressed'), 'false', 'Track control should return to its inactive state');
   }
 
-  const trackSettingsTrigger = page.locator('[data-tour="studio-tracks"] button[aria-haspopup="dialog"]').first();
-  await trackSettingsTrigger.waitFor({ state: 'visible' });
-  const trackSettingsSize = await trackSettingsTrigger.evaluate((element) => {
-    const bounds = element.getBoundingClientRect();
-    return { width: bounds.width, height: bounds.height };
-  });
-  assert.ok(trackSettingsSize.height >= 40, `Desktop track settings target is ${trackSettingsSize.height}px; expected at least 40px`);
-  assert.ok(trackSettingsSize.width >= 40, `Desktop track settings target is ${trackSettingsSize.width}px; expected at least 40px`);
-
-  await trackSettingsTrigger.click();
-  const trackSettingsDialog = page.getByRole('dialog', { name: /settings$/ });
-  await trackSettingsDialog.waitFor({ state: 'visible' });
-  await page.waitForFunction(
-    () => {
-      const dialog = Array.from(document.querySelectorAll('[role="dialog"]'))
-        .find((element) => /settings$/i.test(element.getAttribute('aria-label') ?? ''));
-      return Boolean(dialog && dialog.contains(document.activeElement));
-    },
-    undefined,
-    { timeout: 3_000 },
-  );
-  assert.equal(
-    await trackSettingsDialog.evaluate((element) => element.contains(document.activeElement)),
-    true,
-    'Opening track settings should move focus into the contextual flyout',
-  );
-
-  const polaritySwitch = trackSettingsDialog.getByRole('switch', { name: 'Invert polarity' });
-  const switchBounds = await polaritySwitch.boundingBox();
-  assert.ok(switchBounds && switchBounds.width >= 44 && switchBounds.height >= 44,
-    `Track toggle hit area is ${switchBounds?.width ?? 0}×${switchBounds?.height ?? 0}px; expected at least 44×44px`);
-  const initialPolarity = await polaritySwitch.getAttribute('aria-checked');
-  await polaritySwitch.click();
-  assert.notEqual(await polaritySwitch.getAttribute('aria-checked'), initialPolarity,
-    'Activating a switch should update its aria-checked state');
-  await polaritySwitch.click();
-  assert.equal(await polaritySwitch.getAttribute('aria-checked'), initialPolarity,
-    'The isolated test track switch should be reversible');
-
-  await page.keyboard.press('Escape');
-  await trackSettingsDialog.waitFor({ state: 'detached' });
-  assert.equal(
-    await trackSettingsTrigger.evaluate((element) => element === document.activeElement),
-    true,
-    'Escape should return focus to the track settings trigger',
-  );
-
-  await page.screenshot({ path: `${artifactDir}/studio-track-settings.png`, fullPage: true });
-
+  assert.equal(await page.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Studio should not expose track-management shortcuts');
+  assert.equal(await page.getByRole('button', { name: /Track settings/ }).count(), 0, 'Studio should not expose the old track-settings flyout');
+  await page.screenshot({ path: `${artifactDir}/studio-toolbar-controls.png`, fullPage: true });
   // Reference Match uses the shared HelpTip control. Verify the larger target
   // and the non-modal dialog's keyboard focus lifecycle on a real product page.
   await page.goto(`${baseUrl}#reference`, { waitUntil: 'domcontentloaded' });
@@ -675,6 +634,17 @@ try {
   const uploadReference = page.getByRole('button', { name: 'Upload reference', exact: true }).first();
   const uploadReferenceFontSize = await uploadReference.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
   assert.ok(uploadReferenceFontSize <= 13, `Upload reference font size ${uploadReferenceFontSize}px should match compact action typography`);
+  const referenceActions = [
+    uploadReference,
+    page.getByRole('button', { name: 'Analyse all', exact: true }),
+    page.getByRole('button', { name: 'Generate chain', exact: true }),
+  ];
+  const referenceActionMetrics = await Promise.all(referenceActions.map((action) => action.evaluate((element) => ({
+    fontSize: getComputedStyle(element).fontSize,
+    height: Math.round(element.getBoundingClientRect().height),
+  }))));
+  assert.equal(new Set(referenceActionMetrics.map((item) => item.fontSize)).size, 1, 'Reference Match primary actions should use one shared font size');
+  assert.equal(new Set(referenceActionMetrics.map((item) => item.height)).size, 1, 'Reference Match primary actions should use one shared height');
   const referenceBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
   assert.ok(referenceBrandBounds, 'Reference navigation should render the Sonora brand marker');
   assert.ok(Math.abs(referenceBrandBounds.x - studioBrandBounds.x) <= 1,
@@ -851,10 +821,10 @@ try {
   );
   await touchPage.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
   await touchPage.getByRole('navigation', { name: 'Primary navigation' }).waitFor({ state: 'visible' });
-  const touchMoreButton = touchPage.getByRole('button', { name: 'More', exact: true });
+  const touchMoreButton = touchPage.getByRole('button', { name: 'Workspace menu', exact: true });
   await touchMoreButton.waitFor({ state: 'visible' });
   await touchMoreButton.click();
-  const touchMoreMenu = touchPage.getByRole('menu', { name: 'More workspace navigation' });
+  const touchMoreMenu = touchPage.getByRole('menu', { name: 'Workspace navigation' });
   await touchMoreMenu.getByRole('menuitem', { name: 'Projects', exact: true }).click();
   await touchPage.getByRole('heading', { name: 'Projects', exact: true, level: 1 }).waitFor({ state: 'visible' });
   const touchCreateDiagnostics = await touchPage.evaluate(() => {
@@ -885,20 +855,12 @@ try {
   const touchAddDialog = touchPage.getByRole('dialog', { name: 'Add to session' });
   await touchAddDialog.waitFor({ state: 'visible' });
   await touchAddDialog.getByRole('button', { name: '＋ Track' }).click();
-  const touchTracksDialog = touchPage.getByRole('dialog', { name: 'Session tracks' });
-  await touchTracksDialog.waitFor({ state: 'visible' });
-  await touchTracksDialog.getByRole('button', { name: 'Close' }).click();
-  await touchTracksDialog.waitFor({ state: 'detached' });
-  const touchTrackSettings = touchPage.locator('[data-tour="studio-tracks"] button[aria-haspopup="dialog"]').first();
-  await touchTrackSettings.waitFor({ state: 'visible' });
-  const touchTrackSettingsSize = await touchTrackSettings.evaluate((element) => {
-    const bounds = element.getBoundingClientRect();
-    return { width: bounds.width, height: bounds.height };
-  });
-  assert.ok(touchTrackSettingsSize.height >= 44,
-    `Touch tablet track-settings target is ${touchTrackSettingsSize.height}px; expected at least 44px`);
-  assert.ok(touchTrackSettingsSize.width >= 44,
-    `Touch tablet track-settings target is ${touchTrackSettingsSize.width}px; expected at least 44px`);
+  const touchAddTrackButton = touchPage.getByRole('button', { name: 'Add audio or track', exact: true });
+  const touchAddTrackBounds = await touchAddTrackButton.boundingBox();
+  assert.ok(touchAddTrackBounds && touchAddTrackBounds.width >= 44 && touchAddTrackBounds.height >= 44,
+    `Touch add-track target is ${touchAddTrackBounds?.width ?? 0}×${touchAddTrackBounds?.height ?? 0}px; expected at least 44×44px`);
+  assert.equal(await touchPage.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Touch Studio should not show the old track-management shortcut');
+  assert.equal(await touchPage.getByRole('button', { name: 'Settings', exact: true }).count(), 0, 'Touch Studio should not show a Settings shortcut');
   await touchPage.screenshot({ path: `${artifactDir}/studio-touch-tablet.png`, fullPage: true });
 
   await touchPage.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
