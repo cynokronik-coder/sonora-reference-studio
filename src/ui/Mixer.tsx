@@ -91,7 +91,7 @@ export function TransportBar({ showMoreTools = true, compactTopPadding = false }
             onClick={() => setToolsOpen((open) => !open)}
             className={`focus-ring inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold transition-colors ${toolsOpen ? 'border-[#A77AFF]/40 bg-[#8957FF]/[.12] text-[#C4A2FF]' : 'border-white/[.07] bg-transparent text-ink-300 hover:border-white/[.14] hover:bg-white/[.045] hover:text-white'}`}
           >
-            <Icon name="sliders" size={16} /> More tools <Icon name="chevron-down" size={14} className={`transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
+            <Icon name="sliders" size={16} /> More tools
           </button>
           {toolsOpen && (
             <div ref={toolsPanelRef} id="transport-more-tools" role="dialog" aria-label="More playback tools" tabIndex={-1} className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-white/[.10] bg-[#151426]/[.98] p-4 text-left shadow-floating backdrop-blur-xl">
@@ -493,7 +493,7 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
             {aiStatus?.configured ? (
               <Badge tone="accent">{draggable ? 'Online' : 'AI online'}</Badge>
             ) : (
-              <Badge tone="neutral">{draggable ? 'Offline' : 'Offline mode'}</Badge>
+              <Badge tone="neutral">Offline mode</Badge>
             )}
             <HelpTip title="How Sonora AI works" steps={['The AI receives project metadata and measured analysis, not the raw audio file.', 'It can request local audio analysis when a report is missing.', 'It proposes real processors and parameter changes from the DSP registry.', 'Nothing is changed until you accept the proposal.']}>
               The connected model reasons about your project. If the API is not configured, Sonora uses its built-in offline command interpreter.
