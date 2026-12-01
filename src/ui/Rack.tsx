@@ -17,6 +17,7 @@ import { CLIPPER_PRESETS, LIMITER_PRESETS } from '../audio/dsp/processors/limite
 import { STEREO_PRESETS } from '../audio/dsp/processors/stereo';
 import { REVERB_PRESETS } from '../audio/dsp/processors/reverb';
 import { DELAY_PRESETS } from '../audio/dsp/processors/delay';
+import { T } from '../i18n';
 
 const CATEGORY_ORDER: ProcessorCategory[] = ['eq', 'dynamics', 'saturation', 'stereo', 'time', 'vocal', 'mastering', 'utility'];
 const CATEGORY_LABELS: Record<ProcessorCategory, string> = {
@@ -81,7 +82,7 @@ export function Rack({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-white/[.07] px-4 py-3">
         <div>
-          <div className="flex items-center gap-2"><div className="section-label">Processing chain</div><HelpTip title="What is a processing chain?">Audio flows through processors in order. Each processor changes the signal before it reaches the next one. Drag processors to reorder them, bypass one to compare, or select it to edit its settings.</HelpTip></div>
+          <div className="flex items-center gap-2"><div className="section-label"><T message="Processing chain" /></div><HelpTip title="What is a processing chain?">Audio flows through processors in order. Each processor changes the signal before it reaches the next one. Drag processors to reorder them, bypass one to compare, or select it to edit its settings.</HelpTip></div>
           <div className="mt-0.5 text-2xs text-ink-500">
             {processors.filter((p) => p.enabled).length} active · {processors.length} total
           </div>
@@ -96,7 +97,7 @@ export function Rack({
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {processors.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-            <p className="text-xs text-ink-300">No processors on this chain.</p>
+            <p className="text-xs text-ink-300"><T message="No processors on this chain." /></p>
             <p className="max-w-xs text-2xs leading-relaxed text-ink-500">
               {emptyHint ?? 'Add a processor, load a preset, or generate a chain from a reference track.'}
             </p>
@@ -108,7 +109,7 @@ export function Rack({
           <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
             <p className="text-xs text-ink-300">No {filterCategory === 'effects' ? 'effects' : filterCategory} processors on this chain.</p>
             <p className="max-w-xs text-2xs leading-relaxed text-ink-500">Choose another processing view or add a compatible processor.</p>
-            <Button size="sm" onClick={() => setAddOpen(true)}>Browse processors</Button>
+            <Button size="sm" onClick={() => setAddOpen(true)}><T message="Browse processors" /></Button>
           </div>
         ) : null}
         {visibleProcessors.map(({ node, index, definition: def }) => {
