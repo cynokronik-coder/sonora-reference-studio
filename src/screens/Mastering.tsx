@@ -96,7 +96,7 @@ export default function Mastering() {
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1600px] space-y-5 p-5 sm:p-6 lg:p-7">
-          <section className="grid gap-3 xl:grid-cols-[1.05fr_.95fr]">
+          <section className="grid grid-cols-1 min-w-0 gap-3 xl:grid-cols-[1.05fr_.95fr]">
             <Panel dataTour="mastering-upload" title="Your track" subtitle="The original audio remains untouched; mastering uses the current project chain.">
               <div
                 onDragOver={(event) => event.preventDefault()}
@@ -185,9 +185,9 @@ export default function Mastering() {
             </Panel>
           </section>
 
-          <div className="grid gap-3 xl:grid-cols-[1.15fr_.85fr]">
+          <div className="grid grid-cols-1 min-w-0 gap-3 xl:grid-cols-[1.15fr_.85fr]">
             <Panel dataTour="mastering-metering" title="Master metering" subtitle="Peak and gain reduction are live; LUFS, LRA and Annex 2 FIR true peak are measured offline." right={<HelpTip title="Understanding the meters">Peak is the live sample level. Gain reduction shows how much a dynamics processor is turning the signal down. LUFS and LRA are measured offline using the BS.1770-5 and EBU analysis windows; dBTP uses the Annex 2 FIR interpolation meter. The realtime limiter still uses its separate conservative IIR estimate.</HelpTip>}>
-              <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
+              <div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-[auto_1fr]">
                 <div className="flex gap-3">
                   <div className="text-center">
                     <LevelMeter db={meters.peakL} peakDb={meters.peakL} height={132} width={14} />
@@ -198,7 +198,7 @@ export default function Mastering() {
                     <span className="mt-1 block font-mono text-2xs text-ink-500">GR</span>
                   </div>
                 </div>
-                <div className="grid gap-x-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 min-w-0 gap-x-4 sm:grid-cols-2">
                   <InfoRow label="Peak" value={`${meters.peakL.toFixed(1)} dB`} />
                   <InfoRow label="Gain reduction" value={`${limiterReduction.toFixed(1)} dB`} />
                   <InfoRow label="Measured LUFS" value={measured ? measured.lufs.toFixed(1) : 'render to measure'} />
