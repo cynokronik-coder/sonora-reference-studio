@@ -144,7 +144,7 @@ export function IconButton({
           : 'border-white/[.08] bg-[#171727] text-ink-300 hover:border-white/[.16] hover:bg-[#252538] hover:text-ink-100'
       } ${className}`}
     >
-      {children}
+      {translateTree(children, translate)}
     </button>
   );
 }
@@ -544,6 +544,7 @@ export function Tabs<T extends string>({
   onChange: (value: T) => void;
   tabs: { value: T; label: string; badge?: string }[];
 }) {
+  const { translate } = useI18n();
   return (
     <div className="inline-flex max-w-full gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
       {tabs.map((tab) => (
@@ -558,8 +559,8 @@ export function Tabs<T extends string>({
               : 'border border-transparent text-ink-400 hover:bg-white/[.04] hover:text-ink-200'
           }`}
         >
-          {tab.label}
-          {tab.badge && <span className="ml-1 opacity-60">{tab.badge}</span>}
+          {translate(tab.label)}
+          {tab.badge && <span className="ml-1 opacity-60">{translate(tab.badge)}</span>}
         </button>
       ))}
     </div>
