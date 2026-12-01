@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useApp } from '../state/store';
@@ -32,6 +33,7 @@ const ASSISTANT_TOOLBAR_CLEARANCE = 112;
 const TRACK_KINDS: TrackKind[] = ['audio', 'vocal', 'instrument', 'drums', 'bass', 'instrumental', 'stem'];
 
 export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, onOpenCommandPalette, onOpenSettings }: { onStartTour?: () => void; onExpandAssistant?: () => void; onOpenAccount?: () => void; onOpenCommandPalette?: () => void; onOpenSettings?: () => void } = {}) {
+  const { t } = useI18n();
   const project = useApp((s) => s.project);
   const selectedTrackId = useApp((state) => state.selectedTrackId);
   const selectTrack = useApp((state) => state.selectTrack);
@@ -143,7 +145,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
   }, [focus, project]);
 
   if (!project) {
-    return <div className="p-5"><Panel><EmptyState title="No project open" description="Create a project to access the mixing studio." action={<Button variant="primary" onClick={() => useApp.getState().setScreen('projects')}>Go to projects</Button>} /></Panel></div>;
+    return <div className="p-5"><Panel><EmptyState title={t("No project open")} description="Create a project to access the mixing studio." action={<Button variant="primary" onClick={() => useApp.getState().setScreen('projects')}>Go to projects</Button>} /></Panel></div>;
   }
 
   const focusTrack = effectiveFocus.scope === 'track' ? findTrack(project, effectiveFocus.id) : null;
@@ -180,15 +182,15 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
         </div>
 
         <nav data-sonora-toolbar="studio" aria-label="Studio navigation" className="sonora-toolbar no-scrollbar flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-hidden">
-          <button type="button" onClick={() => setWorkspace('arrangement')} aria-label="Studio" title="Studio" aria-current="page" className="relative flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#8957FF]/15 px-0 text-xs font-medium text-white transition-colors sm:h-11 sm:w-auto sm:px-4 sm:text-sm">
+          <button type="button" onClick={() => setWorkspace('arrangement')} aria-label={t("Studio")} title={t("Studio")} aria-current="page" className="relative flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#8957FF]/15 px-0 text-xs font-medium text-white transition-colors sm:h-11 sm:w-auto sm:px-4 sm:text-sm">
             <Icon name="waveform" size={15} className="text-[#C4A2FF]" /><span className="sonora-toolbar-label hidden sm:inline"><T message="Studio" /></span>
             <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />
           </button>
-          <button type="button" onClick={() => useApp.getState().setScreen('reference')} aria-label="Reference" title="Reference" className="focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:h-11 sm:w-auto sm:px-4 sm:text-sm">
+          <button type="button" onClick={() => useApp.getState().setScreen('reference')} aria-label={t("Reference")} title={t("Reference")} className="focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:h-11 sm:w-auto sm:px-4 sm:text-sm">
             <Icon name="target" size={15} className="text-[#C4A2FF]" /><span className="sonora-toolbar-label hidden sm:inline"><T message="Reference" /></span>
           </button>
-          <button type="button" onClick={() => useApp.getState().setScreen("mastering")} aria-label="Mastering" title="Mastering" className="focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:h-11 sm:w-auto sm:px-4 sm:text-sm"><Icon name="equalizer" size={15} /><span className="sonora-toolbar-label hidden sm:inline"><T message="Mastering" /></span></button>
-          <button type="button" onClick={() => setAssistantOpen((open) => !open)} aria-label="AI Assistant" title="AI Assistant" aria-pressed={assistantOpen} className={`focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium transition-colors sm:h-11 sm:w-auto sm:px-4 sm:text-sm ${assistantOpen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-400 hover:bg-white/[.04] hover:text-white'}`}>
+          <button type="button" onClick={() => useApp.getState().setScreen("mastering")} aria-label={t("Mastering")} title={t("Mastering")} className="focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:h-11 sm:w-auto sm:px-4 sm:text-sm"><Icon name="equalizer" size={15} /><span className="sonora-toolbar-label hidden sm:inline"><T message="Mastering" /></span></button>
+          <button type="button" onClick={() => setAssistantOpen((open) => !open)} aria-label={t("AI Assistant")} title={t("AI Assistant")} aria-pressed={assistantOpen} className={`focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium transition-colors sm:h-11 sm:w-auto sm:px-4 sm:text-sm ${assistantOpen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-400 hover:bg-white/[.04] hover:text-white'}`}>
             <Icon name="sparkles" size={15} /><span className="sonora-toolbar-label hidden sm:inline"><T message="AI Assistant" /></span>
           </button>
         </nav>
@@ -199,14 +201,14 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
             <SearchButton onClick={() => onOpenCommandPalette?.()} />
             <FullscreenButton className="hidden h-9 w-9 sm:inline-flex sm:h-10 sm:w-10" />
             <Button size="sm" variant="primary" className="!h-9 !min-h-9 !w-9 !min-w-9 !gap-0 !px-0 !py-0 !text-xs sm:!h-10 sm:!w-auto sm:!min-w-0 sm:!gap-1.5 sm:!px-3 sm:!py-1.5" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /><span className="hidden sm:inline"><T message="Add audio" /></span><span className="sr-only sm:hidden"><T message="Add audio" /></span></Button>
-            <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 lg:inline-flex">
+            <button type="button" onClick={onStartTour} title="Guided tour" aria-label={t("Start guided tour")} className="focus-ring hidden h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 lg:inline-flex">
               <Icon name="sparkles" size={14} /> <span className="hidden md:inline"><T message="Tour" /></span>
             </button>
           </div>
-          <button type="button" onClick={() => { if (onOpenSettings) onOpenSettings(); else useApp.getState().setScreen('settings'); }} aria-label="Settings" title="Settings" className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#1D1D30] text-ink-300 transition-colors hover:border-white/[.2] hover:text-white">
+          <button type="button" onClick={() => { if (onOpenSettings) onOpenSettings(); else useApp.getState().setScreen('settings'); }} aria-label={t("Settings")} title={t("Settings")} className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#1D1D30] text-ink-300 transition-colors hover:border-white/[.2] hover:text-white">
             <Icon name="sliders" size={17} />
           </button>
-          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] sm:flex">S</button>
+          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title={t("Account")} className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] sm:flex">S</button>
         </div>
       </header>
 
