@@ -564,13 +564,13 @@ try {
   assert.ok(studioBrandBounds && addAudioBounds && addTrackBounds, 'Studio brand and toolbar controls should have measurable bounds');
   assert.ok(Math.abs(addAudioBounds.height - addTrackBounds.height) <= 4,
     `Add audio height ${addAudioBounds.height}px should align with Add audio or track height ${addTrackBounds.height}px`);
-  const processingTab = page.getByRole('button', { name: 'Processing', exact: true });
-  const processingTabBounds = await processingTab.boundingBox();
+  const workspaceTabs = page.locator('[data-tour="studio-workspace-tabs"]');
+  const workspaceTabsBounds = await workspaceTabs.boundingBox();
   const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
-  const controlsGroupCenter = addTrackBounds && processingTabBounds
-    ? (addTrackBounds.x + processingTabBounds.x + processingTabBounds.width) / 2
+  const controlsGroupCenter = addTrackBounds && workspaceTabsBounds
+    ? (addTrackBounds.x + workspaceTabsBounds.x + workspaceTabsBounds.width) / 2
     : Number.NaN;
-  assert.ok(Number.isFinite(controlsGroupCenter) && Math.abs(controlsGroupCenter - viewportWidth / 2) <= 6,
+  assert.ok(Number.isFinite(controlsGroupCenter) && Math.abs(controlsGroupCenter - viewportWidth / 2) <= 3,
     `Add audio or track and the workspace tabs should be centered; group center=${controlsGroupCenter}px, viewport center=${viewportWidth / 2}px`);
   assert.equal(await page.getByRole('button', { name: /Manage tracks and buses/ }).count(), 0, 'Studio should not show the Manage tracks and buses shortcut');
   assert.equal(await page.getByRole('button', { name: 'Settings', exact: true }).count(), 0, 'Studio should not show a Settings shortcut');
