@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useApp } from '../state/store';
-import { AUDIO_ACCEPT, Button, EmptyState, Modal, Panel, useFilePicker } from '../ui/Primitives';
+import { AUDIO_ACCEPT, Badge, Button, EmptyState, Modal, Panel, useFilePicker } from '../ui/Primitives';
 import { Icon } from '../ui/Icon';
 import { ScreenTransition } from '../ui/ScreenTransition';
 import { FullscreenButton } from '../ui/FullscreenButton';
@@ -36,9 +36,11 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
   const importFiles = useApp((state) => state.importFiles);
   const updateTrack = useApp((state) => state.updateTrack);
   const addTrack = useApp((state) => state.addTrack);
+  const removeTrack = useApp((state) => state.removeTrack);
   const picker = useFilePicker();
   const [focus, setFocus] = useState<Focus>({ scope: 'master', id: null });
   const [workspace, setWorkspace] = useState<Workspace>('arrangement');
+  const [tracksOpen, setTracksOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const assistantStageRef = useRef<HTMLDivElement | null>(null);
@@ -160,9 +162,14 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
     if (nextTrack) chooseTrack(nextTrack.id);
     setAddOpen(false); setWorkspace('arrangement');
   };
+  const removeTrackById = (trackId: string, name: string) => {
+    if (window.confirm(`Delete track ${name}?`)) {
+      removeTrack(trackId);
+    }
+  };
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
-      <header className="sonora-toolbar-shell relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-1 border-b border-white/[.07] bg-[#0D0D1B] px-3 sm:gap-3 sm:px-5 lg:px-10>
+      <header className="sonora-toolbar-shell relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-1 border-b border-white/[.07] bg-[#0D0D1B] px-3 sm:gap-3 sm:px-5 lg:px-10">
         <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <div data-sonora-brand className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent sm:h-10 sm:w-10">≋</div>
           <div className="hidden min-w-0 sm:block">
