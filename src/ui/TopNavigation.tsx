@@ -148,7 +148,7 @@ export default function TopNavigation({
   };
 
   return (
-    <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-4 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8 lg:px-10">
+    <header className="sonora-toolbar-shell relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-4 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8 lg:px-10">
       <div className="flex min-w-0 shrink-0 items-center gap-2.5">
         <button
           type="button"
@@ -189,7 +189,7 @@ export default function TopNavigation({
             >
               {index === 0 && <Icon name="waveform" size={17} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 1 && <Icon name="equalizer" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
-              {index === 2 && <Icon name="target" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
+              {index === 2 && <Icon name="target" size={15} className={selected ? 'text-[#E1D2FF]' : 'text-[#C4A2FF]'} />}
               {index === 3 && <Icon name="sparkles" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               <span className="sonora-toolbar-label">{item.label}</span>
               {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />}
@@ -205,15 +205,17 @@ export default function TopNavigation({
             aria-haspopup="menu"
             aria-expanded={moreOpen}
             aria-controls={moreMenuId}
+            aria-label="Workspace menu"
+            title="Workspace menu"
             onClick={() => { if (moreOpen) setMoreOpen(false); else openMoreMenu(); }}
-            className={`flex h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors sm:px-5 sm:text-sm ${
+            className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
               moreOpen ? 'bg-white/[.06] text-white' : 'text-ink-400 hover:bg-white/[.04] hover:text-ink-100'
             }`}
           >
-            More <Icon name="chevron-down" size={14} />
+            <Icon name="grid" size={17} />
           </button>
           {morePresence.present && (
-            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="More workspace navigation" aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
+            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="Workspace navigation" aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
               <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">Workspace</div>
               {SECONDARY_LINKS.map((item) => {
                 const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
@@ -271,33 +273,23 @@ export default function TopNavigation({
       </nav>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <button type="button" onClick={onOpenCommandPalette} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
-          <Icon name="search" size={17} />
-          <span className="hidden text-xs font-medium 2xl:inline">Search</span>
-          <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 2xl:inline">⌘K</kbd>
-        </button>
-        <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
-        <button type="button" onClick={onUndo} title="Undo" aria-label="Undo" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-lg border border-white/[.07] text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100 sm:inline-flex">
-          <span className="text-base">↶</span>
-        </button>
-        <button type="button" onClick={onRedo} title="Redo" aria-label="Redo" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-lg border border-white/[.07] text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100 sm:inline-flex">
-          <span className="text-base">↷</span>
-        </button>
-        <button
-          type="button"
-          onClick={onStartTour}
-          title="Start guided tour"
-          aria-label="Start guided tour"
-          className="focus-ring hidden h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 sm:inline-flex"
-        >
-          <Icon name="sparkles" size={16} /> <span className="hidden sm:inline">Tour</span>
-        </button>
-        <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
-          screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'
-        }`}>
+        <div className="sonora-toolbar-actions flex items-center gap-1.5">
+          <button type="button" onClick={onOpenCommandPalette} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
+            <Icon name="search" size={17} />
+            <span className="hidden text-xs font-medium 2xl:inline">Search</span>
+            <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 2xl:inline">⌘K</kbd>
+          </button>
+          <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
+          <button type="button" onClick={onStartTour} title="Start guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 sm:inline-flex">
+            <Icon name="sparkles" size={16} /> <span className="hidden sm:inline">Tour</span>
+          </button>
+        </div>
+        <button type="button" onClick={onUndo} title="Undo" aria-label="Undo" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-lg border border-white/[.07] text-[10px] font-semibold text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100 sm:inline-flex">Undo</button>
+        <button type="button" onClick={onRedo} title="Redo" aria-label="Redo" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-lg border border-white/[.07] text-[10px] font-semibold text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100 sm:inline-flex">Redo</button>
+        <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'}`}>
           <Icon name="sliders" size={17} />
         </button>
-        <button type="button" onClick={() => navigate('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] hover:text-white sm:flex">S</button>
+        <button type="button" onClick={() => navigate('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] sm:flex">S</button>
       </div>
     </header>
   );

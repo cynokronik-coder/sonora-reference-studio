@@ -5,12 +5,15 @@ interface ScreenTransitionProps {
   children: ReactNode;
   className?: string;
   resetScrollOnChange?: boolean;
+  enterDurationMs?: number;
+  exitDurationMs?: number;
 }
 
-const EXIT_DURATION_MS = 1300;
+const DEFAULT_ENTER_DURATION_MS = 2100;
+const DEFAULT_EXIT_DURATION_MS = 1300;
 
 /** Keeps the outgoing screen mounted, then fades in the latest destination. */
-export function ScreenTransition({ transitionKey, children, className = '', resetScrollOnChange = false }: ScreenTransitionProps) {
+export function ScreenTransition({ transitionKey, children, className = '', resetScrollOnChange = false, enterDurationMs = DEFAULT_ENTER_DURATION_MS, exitDurationMs = DEFAULT_EXIT_DURATION_MS }: ScreenTransitionProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const latest = useRef({ key: transitionKey, content: children });
   const current = useRef({ key: transitionKey, content: children });
@@ -41,10 +44,10 @@ export function ScreenTransition({ transitionKey, children, className = '', rese
       current.current = next;
       setDisplayedKey(next.key);
       setPhase('enter');
-    }, reducedMotion ? 0 : EXIT_DURATION_MS);
+    }, reducedMotion ? 0 : exitDurationMs);
 
     return () => window.clearTimeout(timer);
-  }, [transitionKey, displayedKey, resetScrollOnChange]);
+  }, [transitionKey, displayedKey, resetScrollOnChange, exitDurationMs]);
 
   const content = displayedKey === transitionKey ? children : current.current.content;
 
@@ -53,6 +56,7 @@ export function ScreenTransition({ transitionKey, children, className = '', rese
       ref={rootRef}
       aria-hidden={phase === 'exit'}
       className={`sonora-transition-surface sonora-transition-${phase} ${phase === 'exit' ? 'pointer-events-none' : ''} ${className}`}
+      style={{ animationDuration: `${phase === 'exit' ? exitDurationMs : enterDurationMs}ms` }}
     >
       {content}
     </div>

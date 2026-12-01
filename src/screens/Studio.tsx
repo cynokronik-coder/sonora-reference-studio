@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useApp } from '../state/store';
-import { AUDIO_ACCEPT, Badge, Button, EmptyState, IconButton, Modal, Panel, ParamSlider, Toggle, useFilePicker } from '../ui/Primitives';
-import { FlyoutMenu } from '../ui/FlyoutMenu';
+import { AUDIO_ACCEPT, Badge, Button, EmptyState, Modal, Panel, useFilePicker } from '../ui/Primitives';
 import { Icon } from '../ui/Icon';
 import { ScreenTransition } from '../ui/ScreenTransition';
 import { FullscreenButton } from '../ui/FullscreenButton';
@@ -36,8 +35,8 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
   const selectTrack = useApp((state) => state.selectTrack);
   const importFiles = useApp((state) => state.importFiles);
   const updateTrack = useApp((state) => state.updateTrack);
-  const removeTrack = useApp((state) => state.removeTrack);
   const addTrack = useApp((state) => state.addTrack);
+  const removeTrack = useApp((state) => state.removeTrack);
   const picker = useFilePicker();
   const [focus, setFocus] = useState<Focus>({ scope: 'master', id: null });
   const [workspace, setWorkspace] = useState<Workspace>('arrangement');
@@ -53,7 +52,6 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
   const meters = useMeters();
   const transportPlaying = useApp((state) => state.transport.playing);
   const selectedProcessorId = useApp((s) => s.selectedProcessorId);
-  const activeTrack = project?.tracks.find((track) => track.id === selectedTrackId) ?? null;
   const setMasterVolume = useApp((s) => s.setMasterVolume);
 
   useEffect(() => {
@@ -162,20 +160,16 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
     addTrack(newTrackKind);
     const nextTrack = useApp.getState().project?.tracks.at(-1);
     if (nextTrack) chooseTrack(nextTrack.id);
-    setAddOpen(false); setTracksOpen(true); setWorkspace('arrangement');
+    setAddOpen(false); setWorkspace('arrangement');
   };
   const removeTrackById = (trackId: string, name: string) => {
-    if (window.confirm('Delete track "' + name + '"?')) {
+    if (window.confirm(`Delete track ${name}?`)) {
       removeTrack(trackId);
-      if (focus.scope === 'track' && focus.id === trackId) setFocus({ scope: 'master', id: null });
     }
   };
-
-
-
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
-      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-1 border-b border-white/[.07] bg-[#0D0D1B] px-3 sm:gap-3 sm:px-5 lg:px-10">
+      <header className="sonora-toolbar-shell relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-1 border-b border-white/[.07] bg-[#0D0D1B] px-3 sm:gap-3 sm:px-5 lg:px-10">
         <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <div data-sonora-brand className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent sm:h-10 sm:w-10">≋</div>
           <div className="hidden min-w-0 sm:block">
@@ -189,7 +183,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
             <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />
           </button>
           <button type="button" onClick={() => useApp.getState().setScreen('reference')} aria-label="Reference" title="Reference" className="focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:h-11 sm:w-auto sm:px-4 sm:text-sm">
-            <Icon name="target" size={15} className="text-ink-500" /><span className="sonora-toolbar-label hidden sm:inline">Reference</span>
+            <Icon name="target" size={15} className="text-[#C4A2FF]" /><span className="sonora-toolbar-label hidden sm:inline">Reference</span>
           </button>
           <button type="button" onClick={() => useApp.getState().setScreen("mastering")} aria-label="Mastering" title="Mastering" className="focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:h-11 sm:w-auto sm:px-4 sm:text-sm"><Icon name="equalizer" size={15} /><span className="sonora-toolbar-label hidden sm:inline">Mastering</span></button>
           <button type="button" onClick={() => setAssistantOpen((open) => !open)} aria-label="AI Assistant" title="AI Assistant" aria-pressed={assistantOpen} className={`focus-ring flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl px-0 text-xs font-medium transition-colors sm:h-11 sm:w-auto sm:px-4 sm:text-sm ${assistantOpen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-400 hover:bg-white/[.04] hover:text-white'}`}>
@@ -197,24 +191,21 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           </button>
         </nav>
 
+
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <button type="button" onClick={() => onOpenCommandPalette?.()} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
-            <Icon name="search" size={17} />
-            <span className="hidden text-xs font-medium xl:inline">Search</span>
-            <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 xl:inline">⌘K</kbd>
-          </button>
-          <FullscreenButton className="hidden h-9 w-9 sm:inline-flex sm:h-10 sm:w-10" />
-          <button type="button" data-tour="studio-tracks" onClick={() => setTracksOpen(true)} title="Manage tracks and buses" aria-label={`Open tracks, ${project.tracks.length} tracks`} className="hidden h-10 items-center rounded-lg border border-white/[.08] bg-white/[.025] px-2.5 text-xs text-ink-300 transition-colors hover:bg-white/[.06] hover:text-white md:inline-flex">
-            Tracks <span className="ml-1 text-ink-500">{project.tracks.length}</span>
-          </button>
-          <Button size="sm" variant="primary" className="!h-9 !min-h-9 !w-9 !min-w-9 !gap-0 !px-0 !py-0 !text-xs sm:!h-10 sm:!w-auto sm:!min-w-0 sm:!gap-1.5 sm:!px-3 sm:!py-1.5" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /><span className="hidden sm:inline">Add audio</span><span className="sr-only sm:hidden">Add audio</span></Button>
-          <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 lg:inline-flex">
-            <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
-          </button>
-          <button type="button" onClick={() => useApp.getState().setScreen('settings')} aria-label="Settings" title="Settings" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#1D1D30] text-ink-300 transition-colors hover:border-[#A77AFF]/50 hover:text-white sm:inline-flex">
-            <Icon name="sliders" size={17} />
-          </button>
-          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] hover:text-white sm:flex">S</button>
+          <div className="sonora-toolbar-actions flex items-center gap-1 sm:gap-1.5">
+            <button type="button" onClick={() => onOpenCommandPalette?.()} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
+              <Icon name="search" size={17} />
+              <span className="hidden text-xs font-medium xl:inline">Search</span>
+              <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 xl:inline">⌘K</kbd>
+            </button>
+            <FullscreenButton className="hidden h-9 w-9 sm:inline-flex sm:h-10 sm:w-10" />
+            <Button size="sm" variant="primary" className="!h-9 !min-h-9 !w-9 !min-w-9 !gap-0 !px-0 !py-0 !text-xs sm:!h-10 sm:!w-auto sm:!min-w-0 sm:!gap-1.5 sm:!px-3 sm:!py-1.5" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /><span className="hidden sm:inline">Add audio</span><span className="sr-only sm:hidden">Add audio</span></Button>
+            <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 lg:inline-flex">
+              <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
+            </button>
+          </div>
+          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] sm:flex">S</button>
         </div>
       </header>
 
@@ -222,53 +213,19 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
       <StudioTimeline />
 
       <div ref={assistantStageRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="grid h-[52px] shrink-0 grid-cols-1 border-b border-white/[.07] bg-[#11111F] lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)]">
-          <div data-tour="studio-tracks" className="hidden h-full min-w-0 items-center justify-between gap-2 border-r border-white/[.07] px-3 lg:flex">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-ink-100">Tracks</span>
-              <span className="font-mono text-[9px] text-ink-500">{project.tracks.length}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <IconButton title="Manage tracks and buses" onClick={() => setTracksOpen(true)}><Icon name="sliders" size={14} /></IconButton>
-              <FlyoutMenu
-                label=""
-                icon="sliders"
-                title={activeTrack ? `${activeTrack.name} settings` : 'Track settings'}
-                description="Secondary channel controls. The main level, mute and solo controls stay visible beside the timeline."
-                placement="bottom-start"
-                width="md"
-                triggerClassName="sonora-flyout-icon-trigger"
-                disabled={!activeTrack}
-              >
-                {activeTrack ? (
-                  <>
-                    <ParamSlider
-                      label="Pan"
-                      value={activeTrack.pan}
-                      min={-100}
-                      max={100}
-                      step={1}
-                      format={(value) => value === 0 ? 'Center' : `${Math.abs(value).toFixed(0)}${value > 0 ? ' R' : ' L'}`}
-                      onChange={(value) => updateTrack(activeTrack.id, { pan: value })}
-                    />
-                    <Toggle checked={activeTrack.polarity} onChange={(value) => updateTrack(activeTrack.id, { polarity: value })} label="Invert polarity" description="Flip the track's signal polarity." />
-                    <Toggle checked={activeTrack.mono} onChange={(value) => updateTrack(activeTrack.id, { mono: value })} label="Mono fold-down" description="Sum this track to mono before its processor chain." />
-                  </>
-                ) : <p className="text-2xs text-ink-500">Select a track to edit its secondary channel settings.</p>}
-              </FlyoutMenu>
-              <button type="button" title="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-10 w-10 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
-                <Icon name="plus" size={16} />
+
+        <div data-tour="studio-workspace-bar" className="relative flex h-[52px] shrink-0 items-center border-b border-white/[.07] bg-[#11111F] px-3">
+          <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3">
+            <button type="button" data-tour="studio-add-track" title="Add audio or track" aria-label="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
+            <Icon name="plus" size={16} />
+          </button>
+          <div data-tour="studio-workspace-tabs" className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
+            {(['arrangement', 'mixer', 'processing'] as Workspace[]).map((tab) => (
+              <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={workspace === tab ? "rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors text-ink-500 hover:text-ink-200"}>
+                {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
               </button>
-            </div>
+            ))}
           </div>
-          <div className="flex min-w-0 items-center justify-center px-3">
-            <div className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
-              {(['arrangement', 'mixer', 'processing'] as Workspace[]).map((tab) => (
-                <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={`rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors ${workspace === tab ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'}`}>
-                  {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
@@ -430,7 +387,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                   }}
                   className="absolute bottom-1.5 right-1.5 z-10 flex h-6 w-6 touch-none items-center justify-center rounded-md border border-white/[.10] bg-[#171727]/90 text-sm leading-none text-ink-500 shadow-lg hover:border-[#A77AFF]/45 hover:text-[#C4A2FF]"
                 >
-                  ⤢
+                  <Icon name="expand" size={14} />
                 </button>
               </div>
             )}
@@ -452,28 +409,42 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <div className="space-y-1">
             {project.tracks.length === 0 && <p className="py-6 text-center text-xs text-ink-500">No tracks yet. Add audio or create a track.</p>}
             {project.tracks.map((track) => (
-              <div key={track.id} className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 ${selectedTrackId === track.id ? 'border-violet-400/40 bg-violet-500/10' : 'border-ink-700 bg-ink-900/50'}`}>
-                <button type="button" onClick={() => { chooseTrack(track.id); setTracksOpen(false); }} className="min-w-0 flex-1 text-left"><span className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: track.color }} /><span className="truncate text-xs font-medium text-ink-100">{track.name}</span>{track.kind === 'reference' && <Badge tone="info">Reference</Badge>}</span><span className="mt-1 block text-2xs text-ink-500">{track.clips.length} clips · {track.processors.length} processors</span></button>
-                <button type="button" title={track.muted ? 'Unmute track' : 'Mute track'} aria-label={track.muted ? `Unmute ${track.name}` : `Mute ${track.name}`} aria-pressed={track.muted} onClick={() => updateTrack(track.id, { muted: !track.muted })} className="rounded border border-ink-600 px-2 py-1 text-2xs text-ink-400">M</button>
-                <button type="button" title={track.soloed ? 'Unsolo track' : 'Solo track'} aria-label={track.soloed ? `Unsolo ${track.name}` : `Solo ${track.name}`} aria-pressed={track.soloed} onClick={() => updateTrack(track.id, { soloed: !track.soloed })} className="rounded border border-ink-600 px-2 py-1 text-2xs text-ink-400">S</button>
-                <button type="button" title={`Delete ${track.name}`} onClick={() => removeTrackById(track.id, track.name)} className="rounded border border-ink-700 px-2 py-1 text-2xs text-ink-500 hover:text-red-300">Delete</button>
+              <div key={track.id} className={"flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 " + (selectedTrackId === track.id ? "border-violet-400/40 bg-violet-500/10" : "border-ink-700 bg-ink-900/50")}>
+                <button type="button" onClick={() => { chooseTrack(track.id); setTracksOpen(false); }} className="min-w-0 flex-1 text-left">
+                  <span className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: track.color }} /><span className="truncate text-xs font-medium text-ink-100">{track.name}</span>{track.kind === "reference" && <Badge tone="info">Reference</Badge>}</span>
+                  <span className="mt-1 block text-2xs text-ink-500">{track.clips.length} clips · {track.processors.length} processors</span>
+                </button>
+                <button type="button" title={track.muted ? "Unmute track" : "Mute track"} aria-label={track.muted ? "Unmute " + track.name : "Mute " + track.name} aria-pressed={track.muted} onClick={() => updateTrack(track.id, { muted: !track.muted })} className="rounded border border-ink-600 px-2 py-1 text-2xs text-ink-400">M</button>
+                <button type="button" title={track.soloed ? "Unsolo track" : "Solo track"} aria-label={track.soloed ? "Unsolo " + track.name : "Solo " + track.name} aria-pressed={track.soloed} onClick={() => updateTrack(track.id, { soloed: !track.soloed })} className="rounded border border-ink-600 px-2 py-1 text-2xs text-ink-400">S</button>
+                <button type="button" title={"Delete " + track.name} onClick={() => removeTrackById(track.id, track.name)} className="rounded border border-ink-700 px-2 py-1 text-2xs text-ink-500 hover:text-red-300">Delete</button>
                 <div className="flex w-full items-center gap-2">
-                  <input aria-label={`${track.name} volume`} type="range" min={-60} max={6} step={0.5} value={track.volumeDb} onChange={(event) => updateTrack(track.id, { volumeDb: Number(event.target.value) })} className="min-w-0 flex-1" />
+                  <input aria-label={track.name + " volume"} type="range" min={-60} max={6} step={0.5} value={track.volumeDb} onChange={(event) => updateTrack(track.id, { volumeDb: Number(event.target.value) })} className="min-w-0 flex-1" />
                   <span className="w-12 text-right font-mono text-2xs tabular-nums text-ink-400">{track.volumeDb.toFixed(1)} dB</span>
                 </div>
               </div>
             ))}
           </div>
-          <div className="rounded-xl border border-ink-700 bg-ink-900/60 p-3"><p className="text-xs font-semibold text-ink-100">Track tools</p><p className="mt-1 text-2xs leading-relaxed text-ink-500">Create and organise the channels in this session.</p><div className="mt-4 border-t border-ink-700 pt-3"><div className="mb-1 flex items-center justify-between"><span className="text-2xs font-medium text-ink-300">Master output</span><span className="font-mono text-2xs text-ink-400">{project.master.volumeDb.toFixed(1)} dB</span></div><input aria-label="Master output level" type="range" min={-24} max={6} step={0.1} value={project.master.volumeDb} onChange={(event) => setMasterVolume(Number(event.target.value))} className="w-full" /></div><label className="mt-4 block text-2xs text-ink-400">Track type<select value={newTrackKind} onChange={(event) => setNewTrackKind(event.target.value as TrackKind)} className="mt-1 w-full rounded border border-ink-600 bg-ink-850 px-2 py-1.5 text-xs text-ink-100">{TRACK_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label><Button className="mt-2 w-full" size="sm" onClick={createTrack}>＋ Create track</Button><Button className="mt-2 w-full" size="sm" variant="ghost" onClick={() => useApp.getState().addBus('Bus ' + (project.buses.length + 1))}>＋ Add bus</Button>{project.buses.length > 0 && <div className="mt-4 border-t border-ink-700 pt-3"><p className="text-2xs font-medium text-ink-300">Buses</p>{project.buses.map((bus) => <button key={bus.id} type="button" onClick={() => { setFocus({ scope: 'bus', id: bus.id }); setTracksOpen(false); setWorkspace('processing'); }} className="mt-1 block w-full rounded px-2 py-1.5 text-left text-2xs text-ink-400 hover:bg-ink-800 hover:text-ink-100">{bus.name} <span className="text-ink-600">· open chain</span></button>)}</div>}</div>
+          <div className="rounded-xl border border-ink-700 bg-ink-900/60 p-3">
+            <p className="text-xs font-semibold text-ink-100">Track tools</p>
+            <p className="mt-1 text-2xs leading-relaxed text-ink-500">Create and organise the channels in this session.</p>
+            <div className="mt-4 border-t border-ink-700 pt-3">
+              <div className="mb-1 flex items-center justify-between"><span className="text-2xs font-medium text-ink-300">Master output</span><span className="font-mono text-2xs text-ink-400">{project.master.volumeDb.toFixed(1)} dB</span></div>
+              <input aria-label="Master output level" type="range" min={-24} max={6} step={0.1} value={project.master.volumeDb} onChange={(event) => setMasterVolume(Number(event.target.value))} className="w-full" />
+            </div>
+            <label className="mt-4 block text-2xs text-ink-400">Track type<select value={newTrackKind} onChange={(event) => setNewTrackKind(event.target.value as TrackKind)} className="mt-1 w-full rounded border border-ink-600 bg-ink-850 px-2 py-1.5 text-xs text-ink-100">{TRACK_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></label>
+            <Button className="mt-2 w-full" size="sm" onClick={createTrack}>＋ Create track</Button>
+            <Button className="mt-2 w-full" size="sm" variant="ghost" onClick={() => useApp.getState().addBus("Bus " + (project.buses.length + 1))}>＋ Add bus</Button>
+            {project.buses.length > 0 && <div className="mt-4 border-t border-ink-700 pt-3"><p className="text-2xs font-medium text-ink-300">Buses</p>{project.buses.map((bus) => <button key={bus.id} type="button" onClick={() => { setFocus({ scope: "bus", id: bus.id }); setTracksOpen(false); setWorkspace("processing"); }} className="mt-1 block w-full rounded px-2 py-1.5 text-left text-2xs text-ink-400 hover:bg-ink-800 hover:text-ink-100">{bus.name} <span className="text-ink-600">· open chain</span></button>)}</div>}
+          </div>
         </div>
       </Modal>
-
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add to session">
         <div className="grid gap-2">
           <button type="button" onClick={() => openImport('target')} className="rounded-lg border border-ink-700 bg-ink-900/60 p-3 text-left hover:border-violet-400/40"><span className="block text-xs font-medium text-ink-100">Import a song</span><span className="mt-1 block text-2xs text-ink-500">Add the main mix you want to work on.</span></button>
           <button type="button" onClick={() => openImport('stem')} className="rounded-lg border border-ink-700 bg-ink-900/60 p-3 text-left hover:border-violet-400/40"><span className="block text-xs font-medium text-ink-100">Import stems</span><span className="mt-1 block text-2xs text-ink-500">Bring in separate vocal, drum, bass or instrument files.</span></button>
           <button type="button" onClick={() => openImport('reference')} className="rounded-lg border border-ink-700 bg-ink-900/60 p-3 text-left hover:border-violet-400/40"><span className="block text-xs font-medium text-ink-100">Add a reference track</span><span className="mt-1 block text-2xs text-ink-500">Compare your sound with a track you admire.</span></button>
           <div className="mt-2 border-t border-ink-700 pt-3"><p className="mb-2 text-2xs font-medium text-ink-300">Create a track</p><div className="flex gap-2"><select value={newTrackKind} onChange={(event) => setNewTrackKind(event.target.value as TrackKind)} className="min-w-0 flex-1 rounded border border-ink-600 bg-ink-850 px-2 py-1.5 text-xs text-ink-100">{TRACK_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select><Button size="sm" onClick={createTrack}>＋ Track</Button></div></div>
+          <button type="button" onClick={() => { setAddOpen(false); setTracksOpen(true); }} className="rounded-lg border border-ink-700 bg-ink-900/50 px-3 py-2 text-left text-xs font-medium text-ink-300 transition-colors hover:border-ink-500 hover:bg-ink-800 hover:text-ink-100">Edit existing tracks</button>
         </div>
       </Modal>
     </div>

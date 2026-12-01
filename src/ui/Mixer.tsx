@@ -91,10 +91,10 @@ export function TransportBar({ showMoreTools = true, compactTopPadding = false }
             onClick={() => setToolsOpen((open) => !open)}
             className={`focus-ring inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold transition-colors ${toolsOpen ? 'border-[#A77AFF]/40 bg-[#8957FF]/[.12] text-[#C4A2FF]' : 'border-white/[.07] bg-transparent text-ink-300 hover:border-white/[.14] hover:bg-white/[.045] hover:text-white'}`}
           >
-            <Icon name="sliders" size={16} /> More tools <Icon name="chevron-down" size={14} className={`transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
+            <Icon name="sliders" size={16} /> Playback tools
           </button>
           {toolsOpen && (
-            <div ref={toolsPanelRef} id="transport-more-tools" role="dialog" aria-label="More playback tools" tabIndex={-1} className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-white/[.10] bg-[#151426]/[.98] p-4 text-left shadow-floating backdrop-blur-xl">
+            <div ref={toolsPanelRef} id="transport-more-tools" role="dialog" aria-label="Playback tools" tabIndex={-1} className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-white/[.10] bg-[#151426]/[.98] p-4 text-left shadow-floating backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-ink-100">More playback tools</p>
                 <button type="button" onClick={closeTools} className="focus-ring rounded px-1 text-ink-500 hover:text-ink-100" aria-label="Close playback tools">×</button>
@@ -472,46 +472,41 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
 
   return (
     <div className="flex h-full min-h-0 min-w-0 w-full flex-col overflow-hidden">
-      <div data-assistant-drag-handle={draggable ? '' : undefined} className={`flex min-w-0 flex-wrap items-start justify-between gap-y-3 border-b border-white/[.07] sm:flex-nowrap sm:items-center ${draggable ? 'gap-x-2 px-3 py-3 sm:px-3 sm:py-3' : 'gap-x-4 px-4 py-3 sm:px-5 sm:py-4'} ${draggable ? 'cursor-grab touch-none select-none active:cursor-grabbing' : ''}`}>
-        <div className="min-w-0 flex-1">
+
+      <div data-assistant-drag-handle={draggable ? 'true' : undefined} className={draggable ? "flex min-w-0 flex-col gap-2 border-b border-white/[.07] px-3 py-2.5 cursor-grab touch-none select-none active:cursor-grabbing" : "flex min-w-0 flex-col gap-2 border-b border-white/[.07] px-4 py-3 sm:px-5 sm:py-4"}>
+        <div className="flex min-w-0 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-[-.02em] text-ink-100 sm:text-lg">
             {draggable && <span aria-hidden="true" className="text-xs tracking-[-.2em] text-ink-500">⠿</span>}
             <Icon name="sparkles" size={15} className="shrink-0 text-[#A77AFF]" />
             <span className={draggable ? 'whitespace-nowrap' : 'truncate'}>Sonora AI</span>
           </div>
-          
-          {track && (
-            <div className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/[.08] bg-black/20 p-0.5">
-              <button type="button" aria-pressed={assistantScope === 'master'} onClick={() => setAssistantScope('master')} className={`rounded-md px-2 py-1 text-[9px] font-medium transition-colors ${assistantScope === 'master' ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'}`}>Full mix</button>
-              <button type="button" aria-pressed={assistantScope === 'track'} onClick={() => setAssistantScope('track')} className={`max-w-[130px] truncate rounded-md px-2 py-1 text-[9px] font-medium transition-colors ${assistantScope === 'track' ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'}`}>Selected track</button>
-            </div>
-          )}
-        </div>
-        <div className={`flex min-w-0 flex-wrap items-center justify-end gap-1 ${draggable ? 'w-auto shrink-0' : 'w-full sm:w-auto sm:shrink-0'}`}>
-          {aiStatus?.configured ? (
-            <Badge tone="accent">{draggable ? 'Online' : 'AI online'}</Badge>
-          ) : (
-            <Badge tone="neutral">{draggable ? 'Offline' : 'Offline mode'}</Badge>
-          )}
-          <HelpTip title="How Sonora AI works" steps={['The AI receives project metadata and measured analysis, not the raw audio file.', 'It can request local audio analysis when a report is missing.', 'It proposes real processors and parameter changes from the DSP registry.', 'Nothing is changed until you accept the proposal.']}>
-            The connected model reasons about your project. If the API is not configured, Sonora uses its built-in offline command interpreter.
-          </HelpTip>
-          {onExpand && (
-            <button
-              type="button"
-              onClick={onExpand}
-              title="Open AI Assistant full screen"
-              aria-label="Open AI Assistant full screen"
-              className={`focus-ring flex h-9 shrink-0 items-center justify-center rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] text-xs font-semibold text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/15 ${draggable ? 'w-9 px-0' : 'gap-1.5 px-2.5'}`}
-            >
-              <Icon name="expand" size={14} />
-              {!draggable && <span>Full screen</span>}
-            </button>
-          )}
           <button type="button" onClick={() => { if (onClose) onClose(); else useApp.getState().toggleAssistant(); }} aria-label="Close assistant" className="focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base text-ink-500 transition-colors hover:bg-white/[.05] hover:text-ink-100">×</button>
         </div>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          {track ? (
+            <div className="inline-flex min-w-0 items-center gap-1 rounded-lg border border-white/[.08] bg-black/20 p-0.5">
+              <button type="button" aria-pressed={assistantScope === 'master'} onClick={() => setAssistantScope('master')} className={assistantScope === 'master' ? "rounded-md px-2 py-1 text-[9px] font-medium transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "rounded-md px-2 py-1 text-[9px] font-medium transition-colors text-ink-500 hover:text-ink-200"}>Full mix</button>
+              <button type="button" aria-pressed={assistantScope === 'track'} onClick={() => setAssistantScope('track')} className={assistantScope === 'track' ? "max-w-[130px] truncate rounded-md px-2 py-1 text-[9px] font-medium transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "max-w-[130px] truncate rounded-md px-2 py-1 text-[9px] font-medium transition-colors text-ink-500 hover:text-ink-200"}>Selected track</button>
+            </div>
+          ) : <span className="min-w-0 flex-1" />}
+          <div className="flex shrink-0 items-center gap-1">
+            {aiStatus?.configured ? (
+              <Badge tone="accent">{draggable ? 'Online' : 'AI online'}</Badge>
+            ) : (
+              <Badge tone="neutral">Offline mode</Badge>
+            )}
+            <HelpTip title="How Sonora AI works" steps={['The AI receives project metadata and measured analysis, not the raw audio file.', 'It can request local audio analysis when a report is missing.', 'It proposes real processors and parameter changes from the DSP registry.', 'Nothing is changed until you accept the proposal.']}>
+              The connected model reasons about your project. If the API is not configured, Sonora uses its built-in offline command interpreter.
+            </HelpTip>
+            {onExpand && (
+              <button type="button" onClick={onExpand} title="Open AI Assistant full screen" aria-label="Open AI Assistant full screen" className="focus-ring flex h-9 shrink-0 items-center justify-center rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] text-xs font-semibold text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/15 gap-1.5 px-2.5">
+                <Icon name="expand" size={14} />
+                {!draggable && <span>Full screen</span>}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
-
       <div
         ref={scrollRef}
         role="log"
