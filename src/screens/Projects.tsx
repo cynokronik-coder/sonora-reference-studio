@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, Panel, useFilePicker } from '../ui/Primitives';
+import { Icon } from '../ui/Icon';
 
 export default function Projects() {
   const projects = useApp((state) => state.projects);
@@ -14,6 +15,28 @@ export default function Projects() {
   const importSong = () => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'));
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const filtered = projects.filter((project) => project.name.toLowerCase().includes(search.toLowerCase()));
+
+  if (projects.length === 0) {
+    return (
+      <div className="mx-auto flex min-h-full w-full max-w-[1400px] items-center justify-center p-5 sm:p-6 lg:p-7">
+        <Panel dense dataTour="projects-list" className="w-full max-w-2xl">
+          <div className="flex flex-col items-center gap-4 px-6 py-9 text-center sm:px-10 sm:py-12">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
+              <Icon name="audio-lines" size={26} />
+            </div>
+            <div className="max-w-lg">
+              <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Start a new project</h1>
+              <p className="mt-2 text-sm leading-6 text-ink-400">Bring in the song you want to improve, or create an empty workspace and add audio later. Your original audio stays untouched.</p>
+            </div>
+            <div data-tour="projects-create" className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <Button variant="primary" onClick={importSong}>Import a song</Button>
+              <Button onClick={() => void createProject()}>Create blank project</Button>
+            </div>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-5 p-5 sm:p-6 lg:p-7">
