@@ -630,6 +630,11 @@ try {
   await page.keyboard.press('Escape');
   await arrangementHelpDialog.waitFor({ state: 'detached' });
 
+  await page.locator('header.sonora-toolbar-shell').hover();
+  await page.waitForFunction(() => {
+    const element = document.querySelector('header.sonora-toolbar-shell .sonora-toolbar-actions');
+    return Boolean(element && Number.parseFloat(getComputedStyle(element).opacity) > 0.95);
+  }, undefined, { timeout: 3_000 });
   await page.getByRole('button', { name: 'Start guided tour', exact: true }).click();
   const studioTour = page.locator('[role="dialog"][aria-labelledby="sonora-tour-title"]');
   await studioTour.getByRole('heading', { name: 'Manage your tracks', exact: true }).waitFor({ state: 'visible' });
