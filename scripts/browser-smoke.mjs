@@ -633,7 +633,7 @@ try {
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Interface', exact: true }).click();
-  await page.getByRole('button', { name: 'Engineer', exact: true }).click();
+  await page.getByRole('button', { name: /^Engineer\b/ }).click();
   await page.getByRole('button', { name: 'Mastering', exact: true }).click();
   await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
   assert.equal(await page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]').count(), 1,
