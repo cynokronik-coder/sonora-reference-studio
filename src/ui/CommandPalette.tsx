@@ -4,7 +4,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen } from '../state/store';
 import { Icon, type SonoraIconName } from './Icon';
 import { usePresence } from './Primitives';
-import { T } from '../i18n';
+import { T, useI18n } from '../i18n';
 
 type CommandGroup = 'Workspace' | 'Production' | 'Support';
 
@@ -44,6 +44,7 @@ interface CommandPaletteProps {
 }
 
 export function CommandPalette({ open, hasProject, onClose, onNavigate }: CommandPaletteProps) {
+  const { t, translate } = useI18n();
   const [query, setQuery] = useState('');
   const presence = usePresence(open);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -165,8 +166,8 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleInputKeyDown}
-              placeholder="Find a workspace or tool…"
-              aria-label="Search Sonora navigation"
+              placeholder={t('Find a workspace or tool…')}
+              aria-label={t('Search Sonora')}
               aria-controls="sonora-command-results"
               aria-activedescendant={activeCommand ? `sonora-command-${activeCommand.id}` : undefined}
               role="combobox"
@@ -194,7 +195,7 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
               if (items.length === 0) return null;
               return (
                 <div key={group} className="mb-3 last:mb-0">
-                  <p className="px-3 pb-2 pt-2 text-[10px] font-semibold uppercase tracking-[.16em] text-ink-500">{group}</p>
+                  <p className="px-3 pb-2 pt-2 text-[10px] font-semibold uppercase tracking-[.16em] text-ink-500">{translate(group)}</p>
                   <div className="space-y-1">
                     {items.map((command) => {
                       const index = filtered.findIndex((item) => item.id === command.id);
@@ -222,8 +223,8 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
                             <Icon name={command.icon} size={18} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-ink-100">{command.label}</span>
-                            <span className="mt-0.5 block text-xs leading-5 text-ink-400">{disabled ? 'Open a project first to use this workspace' : command.description}</span>
+                            <span className="block text-sm font-semibold text-ink-100">{translate(command.label)}</span>
+                            <span className="mt-0.5 block text-xs leading-5 text-ink-400">{disabled ? t('Open a project first') : translate(command.description)}</span>
                           </span>
                           {selected && !disabled && <Icon name="chevron-right" size={17} className="shrink-0 text-[#C4A2FF]" />}
                           {disabled && <span className="shrink-0 text-[10px] text-ink-500">Locked</span>}
