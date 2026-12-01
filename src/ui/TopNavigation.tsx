@@ -4,6 +4,7 @@ import { Icon } from './Icon';
 import { usePresence } from './Primitives';
 import { FullscreenButton } from './FullscreenButton';
 import { SearchButton } from './SearchButton';
+import { T } from '../i18n';
 
 interface TopNavigationProps {
   screen: Screen;
@@ -213,7 +214,7 @@ export default function TopNavigation({
           </button>
           {morePresence.present && (
             <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="Workspace navigation" aria-hidden={!moreOpen} onKeyDown={handleMoreMenuKeyDown} className={`absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl sonora-presence-${morePresence.phase} ${!moreOpen ? 'pointer-events-none' : ''}`}>
-              <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">Workspace</div>
+              <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400"><T message="Workspace" /></div>
               {SECONDARY_LINKS.map((item) => {
                 const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
                 return (
@@ -237,7 +238,7 @@ export default function TopNavigation({
                 );
               })}
               <div className="mt-1 border-t border-white/[.07] px-2.5 pb-1 pt-2">
-                <div className="mb-2 text-xs font-medium text-ink-400">Interface mode</div>
+                <div className="mb-2 text-xs font-medium text-ink-400"><T message="Interface mode" /></div>
                 <div role="group" aria-label="Interface mode" className="flex rounded-lg border border-white/[.08] bg-black/20 p-1">
                   {(['beginner', 'advanced'] as const).map((option) => (
                     <button
@@ -257,11 +258,11 @@ export default function TopNavigation({
                 </div>
               </div>
               <button type="button" role="menuitem" onClick={() => { onOpenLanding(); setMoreOpen(false); }} className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-xs text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100">
-                About Sonora
+                <T message="About Sonora" />
               </button>
               <div className="mt-1 border-t border-white/[.07] pt-1 sm:hidden">
                 <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); moreTriggerRef.current?.focus(); onStartTour(); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2.5 text-left text-xs font-medium text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/[.08]">
-                  <Icon name="sparkles" size={15} /> Start guided tour
+                  <Icon name="sparkles" size={15} /> <T message="Start guided tour" />
                 </button>
               </div>
             </div>
@@ -274,7 +275,7 @@ export default function TopNavigation({
           <SearchButton onClick={onOpenCommandPalette} />
           <FullscreenButton className="hidden h-10 w-10 sm:inline-flex" />
           <button type="button" onClick={onStartTour} title="Start guided tour" aria-label="Start guided tour" className="focus-ring hidden h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 sm:inline-flex">
-            <Icon name="sparkles" size={16} /> <span className="hidden sm:inline">Tour</span>
+            <Icon name="sparkles" size={16} /> <span className="hidden sm:inline"><T message="Tour" /></span>
           </button>
         </div>
         <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'}`}>
