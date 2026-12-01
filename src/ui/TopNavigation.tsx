@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen, Mode } from '../state/store';
 import { Icon } from './Icon';
 import { HelpTip } from './Primitives';
@@ -52,7 +52,40 @@ export default function TopNavigation({
   onStartTour,
 }: TopNavigationProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const moreMenuId = useId();
+  const primaryNavRef = useRef<HTMLDivElement | null>(null);
   const moreRef = useRef<HTMLDivElement | null>(null);
+  const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const nav = primaryNavRef.current;
+    if (!nav) return;
+
+    const selected = nav.querySelector<HTMLButtonElement>('[aria-current="page"]');
+    if (!selected) {
+      // Secondary destinations live in More; when returning to them, keep
+      // the primary navigation's first action visible instead of preserving
+      // an old horizontal scroll position from another route.
+      nav.scrollLeft = 0;
+      return;
+    }
+
+    const navBounds = nav.getBoundingClientRect();
+    const selectedBounds = selected.getBoundingClientRect();
+    if (selectedBounds.left < navBounds.left) {
+      nav.scrollLeft -= navBounds.left - selectedBounds.left;
+    } else if (selectedBounds.right > navBounds.right) {
+      nav.scrollLeft += selectedBounds.right - navBounds.right;
+    }
+  }, [screen]);
+
+  useLayoutEffect(() => {
+    if (!moreOpen) return;
+    moreMenuRef.current
+      ?.querySelector<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')
+      ?.focus();
+  }, [moreOpen]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -62,7 +95,10 @@ export default function TopNavigation({
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreOpen(false);
+      if (event.key === 'Escape') {
+        setMoreOpen(false);
+        moreTriggerRef.current?.focus();
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -80,8 +116,39 @@ export default function TopNavigation({
     setMoreOpen(false);
   };
 
+  const openMoreMenu = () => {
+    setMoreOpen(true);
+  };
+
+  const handleMoreMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(moreMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)') ?? []);
+    if (items.length === 0) return;
+
+    const activeIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+    let nextIndex: number | null = null;
+
+    if (event.key === 'ArrowDown') nextIndex = activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
+    else if (event.key === 'ArrowUp') nextIndex = activeIndex < 0 ? items.length - 1 : (activeIndex - 1 + items.length) % items.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = items.length - 1;
+    else if (event.key === 'Escape') {
+      event.preventDefault();
+      setMoreOpen(false);
+      moreTriggerRef.current?.focus();
+      return;
+    } else if (event.key === 'Tab') {
+      setMoreOpen(false);
+      return;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      items[nextIndex]?.focus();
+    }
+  };
+
   return (
-    <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-4 border-b border-white/[.07] bg-[#0D0D1B]/88 px-6 shadow-[0_8px_30px_rgba(0,0,0,.14)] backdrop-blur-xl sm:px-8 lg:px-10">
+    <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-4 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8 lg:px-10">
       <div className="flex min-w-0 shrink-0 items-center gap-2.5">
         <button
           type="button"
@@ -89,17 +156,21 @@ export default function TopNavigation({
           aria-label="Sonora home"
           className="group flex items-center gap-2.5 rounded-lg text-left focus-ring"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/30 bg-gradient-to-br from-[#8957FF]/25 to-[#7545EA]/10 text-[#C4A2FF] shadow-violet-soft">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </span>
           <span className="hidden min-w-0 sm:block">
             <span className="block text-base font-semibold tracking-[-.025em] text-white">Sonora</span>
-            <span className="block text-[10px] font-medium uppercase tracking-[.18em] text-ink-500">Reference Studio</span>
+            <span className="block text-[11px] font-medium text-ink-400">Reference Studio</span>
           </span>
         </button>
       </div>
 
-      <nav aria-label="Primary navigation" className="no-scrollbar flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto px-1">
+      <nav aria-label="Primary navigation" className="flex min-w-0 flex-1 items-center gap-1">
+        <div
+          ref={primaryNavRef}
+          className="sonora-primary-nav no-scrollbar flex min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto px-1"
+        >
         {PRIMARY_LINKS.map((item, index) => {
           const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
           const selected = item.label !== 'AI Assistant' && item.screen === screen;
@@ -108,11 +179,13 @@ export default function TopNavigation({
               key={item.label}
               type="button"
               disabled={disabled}
+              title={disabled ? 'Open a project first' : undefined}
+              aria-label={disabled ? `${item.label}, open a project first` : undefined}
               onClick={() => { if (item.label === 'AI Assistant') { onOpenAssistant(); setMoreOpen(false); } else navigate(item.screen); }}
               aria-current={selected ? 'page' : undefined}
-              className={`relative flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors duration-180 disabled:cursor-not-allowed disabled:opacity-35 sm:px-5 sm:text-sm ${
+              className={`relative flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-semibold transition-colors duration-180 disabled:cursor-not-allowed disabled:opacity-35 sm:px-3 sm:text-sm ${
                 selected
-                  ? 'bg-[#8957FF]/15 text-white shadow-[0_4px_18px_rgba(117,69,234,.12)]'
+                  ? 'bg-[#8957FF]/15 text-white'
                   : 'text-ink-400 hover:bg-white/[.04] hover:text-ink-100'
               }`}
             >
@@ -121,17 +194,20 @@ export default function TopNavigation({
               {index === 2 && <Icon name="audio-lines" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               {index === 3 && <Icon name="sparkles" size={15} className={selected ? 'text-[#C4A2FF]' : 'text-ink-500'} />}
               <span>{item.label}</span>
-              {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-gradient-to-r from-[#8957FF] to-[#C4A2FF]" />}
+              {selected && <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />}
             </button>
           );
         })}
 
+        </div>
         <div className="relative shrink-0" ref={moreRef}>
           <button
+            ref={moreTriggerRef}
             type="button"
             aria-haspopup="menu"
             aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((open) => !open)}
+            aria-controls={moreMenuId}
+            onClick={() => { if (moreOpen) setMoreOpen(false); else openMoreMenu(); }}
             className={`flex h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors sm:px-5 sm:text-sm ${
               moreOpen ? 'bg-white/[.06] text-white' : 'text-ink-400 hover:bg-white/[.04] hover:text-ink-100'
             }`}
@@ -139,8 +215,8 @@ export default function TopNavigation({
             More <Icon name="chevron-down" size={14} />
           </button>
           {moreOpen && (
-            <div role="menu" className="absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl">
-              <div className="px-3 pb-2 pt-2.5 text-[10px] font-semibold uppercase tracking-[.16em] text-ink-500">Workspace</div>
+            <div id={moreMenuId} ref={moreMenuRef} role="menu" aria-label="More workspace navigation" onKeyDown={handleMoreMenuKeyDown} className="absolute right-0 top-[calc(100%+12px)] z-50 w-72 rounded-2xl border border-white/[.10] bg-[#151426]/95 p-3 shadow-floating backdrop-blur-xl">
+              <div className="px-3 pb-2 pt-2.5 text-xs font-medium text-ink-400">Workspace</div>
               {SECONDARY_LINKS.map((item) => {
                 const disabled = Boolean(item.disabledWithoutProject && !projectOpen);
                 return (
@@ -148,7 +224,11 @@ export default function TopNavigation({
                     key={item.screen}
                     type="button"
                     role="menuitem"
+                    tabIndex={-1}
+                    aria-current={screen === item.screen ? 'page' : undefined}
                     disabled={disabled}
+                    title={disabled ? 'Open a project first' : undefined}
+                    aria-label={disabled ? `${item.label}, open a project first` : undefined}
                     onClick={() => navigate(item.screen)}
                     className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-xs font-medium transition-colors sm:px-4 sm:text-sm disabled:cursor-not-allowed disabled:opacity-35 ${
                       screen === item.screen ? 'bg-[#8957FF]/15 text-[#C4A2FF]' : 'text-ink-300 hover:bg-white/[.05] hover:text-white'
@@ -160,12 +240,15 @@ export default function TopNavigation({
                 );
               })}
               <div className="mt-1 border-t border-white/[.07] px-2.5 pb-1 pt-2">
-                <div className="mb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-ink-500">Interface mode</div>
-                <div className="flex rounded-lg border border-white/[.08] bg-black/20 p-1">
+                <div className="mb-2 text-xs font-medium text-ink-400">Interface mode</div>
+                <div role="group" aria-label="Interface mode" className="flex rounded-lg border border-white/[.08] bg-black/20 p-1">
                   {(['beginner', 'advanced'] as const).map((option) => (
                     <button
                       key={option}
                       type="button"
+                      role="menuitemradio"
+                      aria-checked={mode === option}
+                      tabIndex={-1}
                       onClick={() => onModeChange(option)}
                       className={`flex-1 rounded-md px-3 py-2 text-xs capitalize transition-colors ${
                         mode === option ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'
@@ -179,6 +262,11 @@ export default function TopNavigation({
               <button type="button" role="menuitem" onClick={() => { onOpenLanding(); setMoreOpen(false); }} className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-xs text-ink-400 transition-colors hover:bg-white/[.05] hover:text-ink-100">
                 About Sonora
               </button>
+              <div className="mt-1 border-t border-white/[.07] pt-1 sm:hidden">
+                <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); moreTriggerRef.current?.focus(); onStartTour(); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2.5 text-left text-xs font-medium text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/[.08]">
+                  <Icon name="sparkles" size={15} /> Start guided tour
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -187,8 +275,8 @@ export default function TopNavigation({
       <div className="flex shrink-0 items-center gap-1.5">
         <button type="button" onClick={onOpenCommandPalette} title="Search Sonora (⌘K / Ctrl+K)" aria-label="Search Sonora" className="focus-ring inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-2.5 text-ink-300 transition-colors hover:border-[#A77AFF]/35 hover:bg-[#8957FF]/[.08] hover:text-[#C4A2FF] sm:px-3">
           <Icon name="search" size={17} />
-          <span className="hidden text-xs font-medium xl:inline">Search</span>
-          <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 xl:inline">⌘K</kbd>
+          <span className="hidden text-xs font-medium 2xl:inline">Search</span>
+          <kbd className="hidden rounded border border-white/[.1] px-1.5 py-0.5 font-mono text-[9px] text-ink-500 2xl:inline">⌘K</kbd>
         </button>
         {projectName && (
           <div className="hidden max-w-[170px] items-center gap-2 rounded-lg border border-white/[.07] bg-white/[.025] px-2.5 py-1.5 xl:flex">
@@ -207,7 +295,7 @@ export default function TopNavigation({
           onClick={onStartTour}
           title="Start guided tour"
           aria-label="Start guided tour"
-          className="focus-ring inline-flex h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15"
+          className="focus-ring hidden h-10 items-center gap-2 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15 sm:inline-flex"
         >
           <Icon name="sparkles" size={16} /> <span className="hidden sm:inline">Tour</span>
         </button>
@@ -215,12 +303,12 @@ export default function TopNavigation({
           <span className="sr-only">Sonora quick guide</span>
           Sonora keeps primary actions visible and advanced controls available when needed.
         </HelpTip>
-        <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
+        <button type="button" onClick={() => navigate('settings')} title="Settings" aria-label="Settings" className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
           screen === 'settings' ? 'border-[#A77AFF]/60 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.10] bg-[#1D1D30] text-ink-300 hover:border-white/[.2] hover:text-white'
         }`}>
           <Icon name="sliders" size={17} />
         </button>
-        <button type="button" onClick={() => navigate('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-[#A77AFF]/40 bg-gradient-to-br from-[#8957FF]/35 to-[#7545EA]/15 text-[11px] font-semibold text-white transition hover:border-[#A77AFF]/70 hover:brightness-110 sm:flex">S</button>
+        <button type="button" onClick={() => navigate('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] hover:text-white sm:flex">S</button>
       </div>
     </header>
   );

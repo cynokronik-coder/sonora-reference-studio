@@ -37,7 +37,6 @@ const PLANS = [
     credits: '400 AI credits / month',
     features: ['Everything in Creator', '400 connected AI assistant credits each month', 'Optional one-time AI credit refills', 'A higher allowance for ongoing production work'],
     cta: 'Choose Pro',
-    popular: true,
   },
   {
     key: 'studio',
@@ -81,8 +80,9 @@ function SectionButton({ active, children, onClick }: { active: boolean; childre
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
-      className={`rounded-lg border px-3.5 py-2 text-xs transition ${active ? 'border-accent/40 bg-accent/10 text-accent' : 'border-white/[.07] bg-white/[.025] text-ink-400 hover:border-white/15 hover:text-white'}`}
+      className={`min-h-11 rounded-lg border px-4 py-2.5 text-xs transition ${active ? 'border-accent/40 bg-accent/10 text-accent' : 'border-white/[.07] bg-white/[.025] text-ink-400 hover:border-white/15 hover:text-white'}`}
     >
       {children}
     </button>
@@ -208,8 +208,7 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
             {PLANS.map((plan) => {
               const price = annual ? plan.annual : plan.monthly;
               return (
-                <article key={plan.key} className={`relative flex flex-col rounded-2xl border p-4 shadow-panel ${'popular' in plan && plan.popular ? 'border-accent/45 bg-gradient-to-b from-accent/[.09] to-[#101318]' : 'border-white/[.08] bg-[#101318]/90'}`}>
-                  {'popular' in plan && plan.popular && <span className="absolute -top-2.5 right-4 rounded-full bg-accent px-2.5 py-1 font-mono text-[8px] font-semibold uppercase tracking-[.12em] text-[#10150a]">Most popular</span>}
+                <article key={plan.key} className="relative flex flex-col rounded-2xl border border-white/[.08] bg-[#101318]/90 p-4 shadow-panel">
                   <div>
                     <p className="font-mono text-[9px] uppercase tracking-[.16em] text-ink-500">{plan.name}</p>
                     <h3 className="mt-2 text-xl font-semibold text-white">{plan.name}</h3>
@@ -238,7 +237,7 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
                       type="button"
                       disabled={!billingReady || busyPlan !== null}
                       onClick={() => void choosePlan(plan.key)}
-                      className={`w-full rounded-lg border px-3 py-2.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${'popular' in plan && plan.popular ? 'border-accent/40 bg-accent text-[#10150a] hover:bg-[#d5fa7a]' : 'border-white/[.1] bg-white/[.045] text-white hover:border-accent/35'}`}
+                      className="w-full rounded-lg border border-white/[.1] bg-white/[.045] px-3 py-2.5 text-xs font-medium text-white transition hover:border-accent/35 disabled:cursor-not-allowed disabled:opacity-45"
                       title={!billingReady ? 'Configure Supabase and Stripe server credentials and all Price IDs to enable checkout.' : !session ? 'Sign in to subscribe.' : 'Continue to secure Stripe Checkout.'}
                     >
                       {busyPlan === plan.key ? 'Opening secure checkout…' : entitlements?.subscriptionStatus ? 'Manage subscription' : !billingReady ? 'Billing setup required' : session ? 'Choose ' + plan.name : 'Sign in to subscribe'}
@@ -253,8 +252,8 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
             <div className="border-b border-white/[.07] px-4 py-3"><h3 className="text-sm font-semibold text-white">Plan comparison</h3></div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                <thead><tr className="bg-white/[.025] text-ink-400"><th className="px-4 py-3 font-medium">Included</th><th className="px-3 py-3 font-medium">Free</th><th className="px-3 py-3 font-medium">Creator</th><th className="px-3 py-3 font-medium text-accent">Pro</th><th className="px-3 py-3 font-medium">Studio</th></tr></thead>
-                <tbody>{COMPARISON.map((row) => <tr key={row[0]} className="border-t border-white/[.055]"><th className="px-4 py-2.5 font-medium text-ink-300">{row[0]}</th>{row.slice(1).map((value, i) => <td key={i} className={`px-3 py-2.5 ${i === 2 ? 'text-accent' : 'text-ink-400'}`}>{value}</td>)}</tr>)}</tbody>
+                <thead><tr className="bg-white/[.025] text-ink-400"><th className="px-4 py-3 font-medium">Included</th><th className="px-3 py-3 font-medium">Free</th><th className="px-3 py-3 font-medium">Creator</th><th className="px-3 py-3 font-medium">Pro</th><th className="px-3 py-3 font-medium">Studio</th></tr></thead>
+                <tbody>{COMPARISON.map((row) => <tr key={row[0]} className="border-t border-white/[.055]"><th className="px-4 py-2.5 font-medium text-ink-300">{row[0]}</th>{row.slice(1).map((value, i) => <td key={i} className="px-3 py-2.5 text-ink-400">{value}</td>)}</tr>)}</tbody>
               </table>
             </div>
           </div>

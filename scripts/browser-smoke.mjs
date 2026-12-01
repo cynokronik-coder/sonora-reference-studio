@@ -1,0 +1,868 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { chromium, webkit } from 'playwright';
+
+const baseUrl = process.env.SONORA_BASE_URL || 'http://127.0.0.1:3000';
+const artifactDir = process.env.SONORA_BROWSER_ARTIFACT_DIR || 'artifacts/browser';
+const designScreenshotDir = process.env.SONORA_DESIGN_SCREENSHOT_DIR || '.design/projects-onboarding/screenshots';
+const landingScreenshotDir = process.env.SONORA_LANDING_SCREENSHOT_DIR || '.design/landing-page/screenshots';
+const browserName = process.env.SONORA_BROWSER || 'chromium';
+if (!['chromium', 'webkit'].includes(browserName)) {
+  throw new Error(`Unsupported SONORA_BROWSER ${browserName}; use chromium or webkit.`);
+}
+const browserType = browserName === 'webkit' ? webkit : chromium;
+const server = spawn(process.execPath, ['scripts/dev.mjs'], {
+  stdio: 'inherit',
+  env: {
+    ...process.env,
+    HOST: '127.0.0.1',
+    PORT: '8787',
+    SONORA_AI_HOST: '127.0.0.1',
+    SONORA_AI_PORT: '8787',
+  },
+});
+
+let browser;
+const pageErrors = [];
+const consoleErrors = [];
+const failedRequests = [];
+let serverReady = false;
+
+async function waitForServer() {
+  const deadline = Date.now() + 45_000;
+  let lastError;
+  while (Date.now() < deadline) {
+    if (server.exitCode !== null) {
+      throw new Error(`Sonora dev server exited with code ${server.exitCode}`);
+    }
+    try {
+      const response = await fetch(baseUrl);
+      if (response.ok) {
+        serverReady = true;
+        return;
+      }
+    } catch (error) {
+      lastError = error;
+    }
+    await delay(500);
+  }
+  throw new Error(`Sonora did not become ready at ${baseUrl}: ${String(lastError || 'timeout')}`);
+}
+
+async function checkNoHorizontalOverflow(page, width) {
+  const metrics = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    mains: Array.from(document.querySelectorAll('main'))
+      .filter((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.width > 0 && bounds.height > 0;
+      })
+      .map((element) => {
+        const bounds = element.getBoundingClientRect();
+        const offenders = Array.from(element.querySelectorAll('*'))
+          .filter((child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && (
+              rect.left < bounds.left - 1 ||
+              rect.right > bounds.right + 1 ||
+              child.scrollWidth > child.clientWidth + 4
+            );
+          })
+          .slice(0, 12)
+          .map((child) => {
+            const rect = child.getBoundingClientRect();
+            return {
+              tag: child.tagName,
+              className: typeof child.className === 'string' ? child.className.slice(0, 180) : '',
+              scrollWidth: child.scrollWidth,
+              clientWidth: child.clientWidth,
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+            };
+          });
+        return {
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          offenders,
+        };
+      }),
+  }));
+  assert.ok(
+    metrics.document <= metrics.viewport + 1,
+    `Horizontal overflow at ${width}px: document=${metrics.document}px, viewport=${metrics.viewport}px`,
+  );
+  for (const [index, main] of metrics.mains.entries()) {
+    assert.ok(
+      main.scrollWidth <= main.clientWidth + 1,
+      `Horizontal overflow inside main[${index}] at ${width}px: content=${main.scrollWidth}px, viewport=${main.clientWidth}px; elements=${JSON.stringify(main.offenders)}`,
+    );
+  }
+}
+
+async function assertControlInsideViewport(page, locator, label, width) {
+  await locator.waitFor({ state: 'visible' });
+  const bounds = await locator.boundingBox();
+  assert.ok(bounds && bounds.width > 0 && bounds.height > 0,
+    `${label} should have a measurable visible target at ${width}px`);
+  assert.ok(bounds.x >= -1 && bounds.x + bounds.width <= width + 1,
+    `${label} is clipped horizontally at ${width}px: x=${bounds.x}, width=${bounds.width}`);
+}
+
+async function revealLandingTagline(page) {
+  await page.locator('#difference h2').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const words = Array.from(document.querySelectorAll('#difference [data-tagline-word]'));
+    return words.length > 0 && words.every((word) => word.classList.contains('is-visible'));
+  }, null, { timeout: 5000 });
+}
+
+async function openGuidedTour(page) {
+  const desktopTrigger = page.getByRole('button', { name: 'Start guided tour', exact: true });
+  if (await desktopTrigger.isVisible()) {
+    await desktopTrigger.click();
+    return;
+  }
+
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  const menu = page.getByRole('menu', { name: 'More workspace navigation' });
+  await menu.getByRole('menuitem', { name: 'Start guided tour', exact: true }).click();
+}
+
+async function assertTourControlTargets(dialog, viewportLabel) {
+  const closeBounds = await dialog.getByRole('button', { name: 'Close tour' }).boundingBox();
+  assert.ok(closeBounds && closeBounds.width >= 40 && closeBounds.height >= 40,
+    `Tour close target at ${viewportLabel} is ${closeBounds?.width ?? 0}×${closeBounds?.height ?? 0}px; expected at least 40×40px`);
+  const skipBounds = await dialog.getByRole('button', { name: 'Skip', exact: true }).boundingBox();
+  assert.ok(skipBounds && skipBounds.height >= 44,
+    `Tour Skip target at ${viewportLabel} is ${skipBounds?.height ?? 0}px high; expected at least 44px`);
+}
+
+try {
+  await waitForServer();
+  await mkdir(artifactDir, { recursive: true });
+  await mkdir(designScreenshotDir, { recursive: true });
+  await mkdir(landingScreenshotDir, { recursive: true });
+  console.log(`Starting Sonora browser smoke checks in ${browserName}.`);
+  browser = await browserType.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const appOrigin = new URL(baseUrl).origin;
+  page.on('console', (message) => {
+    const sourceUrl = message.location().url;
+    if (message.type() === 'error' && (!sourceUrl || sourceUrl.startsWith(appOrigin))) {
+      consoleErrors.push(message.text());
+    }
+  });
+  page.on('requestfailed', (request) => {
+    const url = request.url();
+    if (url.startsWith(appOrigin)) {
+      failedRequests.push({ url, error: request.failure()?.errorText || 'request failed' });
+    }
+  });
+
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible', timeout: 15_000 });
+  assert.match(await page.title(), /Sonora/i);
+  assert.match(await page.getByRole('heading', { level: 1 }).innerText(), /Mix with a reference/i);
+  const landingStudioButton = page.locator('header').getByRole('button', { name: /Open the studio/ });
+  await landingStudioButton.waitFor({ state: 'visible' });
+  const landingButtonSurface = await landingStudioButton.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { backgroundImage: style.backgroundImage, boxShadow: style.boxShadow };
+  });
+  assert.equal(landingButtonSurface.boxShadow, 'none', 'Landing primary actions should not glow');
+  assert.equal(await page.getByText('Illustrative view', { exact: true }).evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize) >= 11),
+    true, 'The product preview disclosure should be readable at normal viewport sizes');
+  const landingBodyCopy = page.locator('#capabilities p.text-sm.leading-6').first();
+  await landingBodyCopy.waitFor({ state: 'visible' });
+  const landingBodyFontSize = await landingBodyCopy.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+  assert.ok(landingBodyFontSize >= 14, `Landing explanatory copy is ${landingBodyFontSize}px; expected at least 14px`);
+  assert.equal((await page.getByRole('heading', { level: 1 }).innerText()).replace(/\s+/g, ' ').trim(), 'Mix with a reference. Stay in control.');
+  assert.equal(await page.locator('#capabilities article').count(), 5, 'The landing page should group related analysis and reference features into five clear capabilities');
+  await page.getByText('Free plan includes local audio tools, analysis and exports. No payment required.', { exact: true }).waitFor({ state: 'visible' });
+  await page.getByText('16 built-in processors', { exact: true }).waitFor({ state: 'visible' });
+  assert.equal(await page.locator('main .section-label').count(), 0,
+    'Landing headings should not repeat their meaning in tracked-cap eyebrow labels');
+  assert.equal(await page.getByText('SESSION OVERVIEW', { exact: true }).count(), 0,
+    'The illustrative product preview should use readable sentence-case labels');
+  await checkNoHorizontalOverflow(page, 1440);
+  await revealLandingTagline(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: `${artifactDir}/landing-desktop.png`, fullPage: true });
+  await page.screenshot({ path: `${landingScreenshotDir}/landing-desktop-1440.png`, fullPage: true });
+
+  const reducedMotionPage = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  await reducedMotionPage.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await reducedMotionPage.locator('#difference h2').scrollIntoViewIfNeeded();
+  await reducedMotionPage.waitForFunction(() => {
+    const words = Array.from(document.querySelectorAll('#difference [data-tagline-word]'));
+    return words.length > 0 && words.every((word) => word.classList.contains('is-visible'));
+  }, null, { timeout: 5000 });
+  assert.equal(
+    await reducedMotionPage.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+    true,
+    'The reduced-motion test page must actually emulate the visitor preference',
+  );
+  const reducedMotionTransitionMs = await reducedMotionPage.locator('#difference [data-tagline-word]').first()
+    .evaluate((element) => Math.max(...getComputedStyle(element).transitionDuration.split(',').map((duration) => {
+      const value = duration.trim();
+      const amount = Number.parseFloat(value);
+      return value.endsWith('ms') ? amount : amount * 1000;
+    })));
+  assert.ok(reducedMotionTransitionMs <= 0.01 + 0.000001,
+    `The Landing tagline transition is ${reducedMotionTransitionMs}ms; expected at most 0.01ms for reduced motion`);
+  await reducedMotionPage.close();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible' });
+  await checkNoHorizontalOverflow(page, 390);
+  await revealLandingTagline(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  await page.setViewportSize({ width: 360, height: 780 });
+  await checkNoHorizontalOverflow(page, 360);
+  await page.screenshot({ path: `${artifactDir}/landing-mobile-360.png`, fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileMenu = page.locator('header details');
+  const menuSummary = mobileMenu.locator('summary');
+  await menuSummary.waitFor({ state: 'visible' });
+  const menuHeight = await menuSummary.evaluate((element) => element.getBoundingClientRect().height);
+  assert.ok(menuHeight >= 44, `Mobile menu target is ${menuHeight}px; expected at least 44px`);
+
+  const studioCta = page.locator('header').getByRole('button', { name: 'Studio', exact: true });
+  await studioCta.waitFor({ state: 'visible' });
+  const ctaHeight = await studioCta.evaluate((element) => element.getBoundingClientRect().height);
+  assert.ok(ctaHeight >= 44, `Mobile Studio CTA is ${ctaHeight}px; expected at least 44px`);
+  await page.screenshot({ path: `${artifactDir}/landing-mobile-390.png`, fullPage: true });
+  await page.screenshot({ path: `${landingScreenshotDir}/landing-mobile-390.png`, fullPage: true });
+
+  await menuSummary.click();
+  const mobileNav = page.getByRole('navigation', { name: 'Website navigation' });
+  await mobileNav.getByRole('link', { name: 'How it works' }).waitFor({ state: 'visible' });
+  await mobileNav.getByRole('link', { name: 'How it works' }).click();
+  assert.equal(new URL(page.url()).hash, '#workflow');
+  assert.equal(await mobileMenu.getAttribute('open'), null, 'Mobile disclosure should close after in-page navigation');
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await studioCta.click();
+  await page.waitForURL('**/#studio');
+  assert.equal(new URL(page.url()).hash, '#studio');
+
+  // The dedicated Studio workspace intentionally owns its own header and hides
+  // the global TopNavigation. Verify the Studio route above, then return to the
+  // Dashboard at a desktop width before exercising the global "More" menu.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
+  const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
+  await primaryNavigation.waitFor({ state: 'visible' });
+  const disabledStudioLink = primaryNavigation.locator('button:disabled').filter({ hasText: 'Studio' });
+  assert.equal(await disabledStudioLink.getAttribute('title'), 'Open a project first',
+    'Disabled primary destinations should explain the missing project prerequisite');
+  assert.equal(await disabledStudioLink.getAttribute('aria-label'), 'Studio, open a project first',
+    'Disabled primary destinations should expose the prerequisite to assistive technology');
+  const scrollableLinks = primaryNavigation.locator('.sonora-primary-nav');
+  const primaryNavBounds = await scrollableLinks.boundingBox();
+  const firstPrimaryLink = scrollableLinks.locator('button').first();
+  const firstPrimaryLinkBounds = await firstPrimaryLink.boundingBox();
+  const moreControl = primaryNavigation.getByRole('button', { name: 'More', exact: true });
+  await moreControl.waitFor({ state: 'visible' });
+  const moreControlBounds = await moreControl.boundingBox();
+  const fullNavigationBounds = await primaryNavigation.boundingBox();
+  const primaryNavMetrics = await scrollableLinks.evaluate((element) => ({
+    scrollLeft: element.scrollLeft,
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  const dashboardTitle = page.getByRole('heading', { name: 'Your studio', exact: true });
+  const dashboardWorkflowHeading = page.getByRole('heading', { name: 'From first upload to final export', exact: true });
+  await dashboardTitle.waitFor({ state: 'visible' });
+  const dashboardProgress = page.getByRole('progressbar', { name: 'Project progress' });
+  await dashboardProgress.waitFor({ state: 'visible' });
+  assert.equal(await dashboardProgress.getAttribute('aria-valuemin'), '0');
+  assert.equal(await dashboardProgress.getAttribute('aria-valuemax'), '4');
+  assert.equal(await dashboardProgress.getAttribute('aria-valuenow'), '0');
+  assert.equal(await dashboardProgress.getAttribute('aria-valuetext'), '0 of 4 milestones completed');
+  assert.equal(await page.locator('main .section-label').count(), 0,
+    'Dashboard headings should not repeat their meaning in tracked-cap eyebrow labels');
+  assert.equal(await page.getByText('Spectral signature', { exact: true }).count(), 0,
+    'The in-app Dashboard should not show a decorative spectrum that is not tied to the open project');
+  const dashboardImport = page.getByRole('button', { name: 'Import your song', exact: true });
+  const dashboardImportBounds = await dashboardImport.boundingBox();
+  const importSurface = await dashboardImport.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { backgroundImage: style.backgroundImage, boxShadow: style.boxShadow };
+  });
+  assert.equal(importSurface.backgroundImage, 'none', 'Primary buttons should use a solid Sonora accent surface');
+  assert.equal(importSurface.boxShadow, 'none', 'Primary buttons should not glow on dark surfaces');
+  const dashboardWorkflowBounds = await dashboardWorkflowHeading.boundingBox();
+  assert.ok(dashboardImportBounds && dashboardImportBounds.height >= 44,
+    'The primary Dashboard import action should remain a comfortable touch target');
+  assert.ok(dashboardWorkflowBounds && dashboardWorkflowBounds.y < 680,
+    'The first workflow content should appear in the initial desktop viewport');
+  await page.screenshot({ path: `${artifactDir}/dashboard-desktop.png`, fullPage: true });
+  console.log('Primary navigation geometry:', JSON.stringify({
+    viewport: await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight })),
+    header: await page.locator('header').first().boundingBox(),
+    fullNavigation: fullNavigationBounds,
+    scrollableLinks: primaryNavBounds,
+    firstItem: firstPrimaryLinkBounds,
+    moreControl: moreControlBounds,
+    ...primaryNavMetrics,
+  }));
+  assert.ok(primaryNavBounds && firstPrimaryLinkBounds &&
+    firstPrimaryLinkBounds.x >= primaryNavBounds.x - 1 &&
+    firstPrimaryLinkBounds.x + firstPrimaryLinkBounds.width <= primaryNavBounds.x + primaryNavBounds.width + 1,
+    'The first primary navigation item should be fully visible inside its scroll viewport');
+  assert.ok(primaryNavMetrics.scrollWidth <= primaryNavMetrics.clientWidth + 1,
+    'All primary navigation items should fit at the 1440px desktop viewport without clipping or hidden horizontal scrolling');
+  assert.ok(fullNavigationBounds && moreControlBounds &&
+    moreControlBounds.x >= fullNavigationBounds.x - 1 &&
+    moreControlBounds.x + moreControlBounds.width <= fullNavigationBounds.x + fullNavigationBounds.width + 1,
+    'The More navigation control should remain fully visible outside the scrollable links');
+  await checkNoHorizontalOverflow(page, 1440);
+
+  const moreButton = page.getByRole('button', { name: 'More', exact: true });
+  await moreButton.waitFor({ state: 'visible', timeout: 15_000 });
+  await moreButton.click();
+  const moreMenu = page.getByRole('menu', { name: 'More workspace navigation' });
+  await moreMenu.waitFor({ state: 'visible' });
+  const disabledPresetLink = moreMenu.locator('button:disabled').filter({ hasText: 'Preset Library' });
+  assert.equal(await disabledPresetLink.getAttribute('title'), 'Open a project first',
+    'Disabled More-menu destinations should explain the missing project prerequisite');
+  assert.equal(await disabledPresetLink.getAttribute('aria-label'), 'Preset Library, open a project first',
+    'Disabled More-menu destinations should expose the prerequisite to assistive technology');
+  const menuItems = moreMenu.locator('[role^="menuitem"]:not(:disabled)');
+  assert.ok(await menuItems.count() > 1, 'More menu should contain multiple keyboard-accessible items');
+  await page.keyboard.press('ArrowDown');
+  const focusedRole = await page.evaluate(() => document.activeElement?.getAttribute('role'));
+  assert.ok(focusedRole?.startsWith('menuitem'), `Expected a focused menu item after ArrowDown; got ${focusedRole}`);
+  await page.keyboard.press('Escape');
+  await moreMenu.waitFor({ state: 'detached' });
+  assert.equal(await moreButton.evaluate((element) => element === document.activeElement), true, 'Escape should restore focus to the More trigger');
+
+  // Clear the focus retained by the preceding keyboard test so screenshots show the resting state.
+  await moreButton.evaluate((element) => element.blur());
+
+  // Capture the full app Dashboard at product-relevant responsive widths, not just the landing page.
+  for (const breakpoint of [
+    { width: 768, height: 1024, suffix: 'tablet-768' },
+    { width: 390, height: 844, suffix: 'mobile-390' },
+  ]) {
+    await page.setViewportSize({ width: breakpoint.width, height: breakpoint.height });
+    await page.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
+    await dashboardTitle.waitFor({ state: 'visible' });
+    await dashboardWorkflowHeading.waitFor({ state: 'visible' });
+    await checkNoHorizontalOverflow(page, breakpoint.width);
+    const importBounds = await page.getByRole('button', { name: 'Import your song', exact: true }).boundingBox();
+    assert.ok(importBounds && importBounds.x >= 0 &&
+      importBounds.x + importBounds.width <= breakpoint.width + 1 &&
+      importBounds.height >= 44,
+      `Dashboard import action should fit and remain tappable at ${breakpoint.width}px`);
+    await page.screenshot({
+      path: `${artifactDir}/dashboard-${breakpoint.suffix}.png`,
+      fullPage: true,
+    });
+  }
+
+  // Pricing is a commercial-model preview. Capture it at real desktop and mobile widths.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`${baseUrl}#plans`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Make room for your next record.', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('heading', { name: 'Straightforward plans', exact: true }).waitFor({ state: 'visible' });
+  assert.equal(await page.getByText('Most popular', { exact: true }).count(), 0,
+    'Pricing must not imply a popularity ranking without observed customer data');
+  await page.getByText('Illustrative launch pricing in euros. Final limits and VAT presentation should be confirmed before launch.', { exact: true }).waitFor({ state: 'visible' });
+  await page.getByText('Prices are proposed, not yet live offers. Confirm applicable VAT and terms before taking payments.', { exact: true }).waitFor({ state: 'visible' });
+  await page.getByText('Plan differences currently apply to connected AI usage only.', { exact: false }).waitFor({ state: 'visible' });
+  const planSection = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Straightforward plans', exact: true }) });
+  assert.equal(await planSection.locator('article').count(), 4, 'The pricing preview should show the four documented plans');
+  const creatorCard = planSection.locator('article').filter({ has: page.getByRole('heading', { name: 'Creator', exact: true }) });
+  const annualCreatorPrice = await creatorCard.locator('.text-3xl').innerText();
+  await page.getByRole('button', { name: 'Monthly', exact: true }).click();
+  const monthlyCreatorPrice = await creatorCard.locator('.text-3xl').innerText();
+  assert.notEqual(annualCreatorPrice, monthlyCreatorPrice, 'Monthly and yearly price views should show their respective proposal values');
+  await page.getByRole('button', { name: 'Yearly · 2 months free', exact: true }).click();
+  await checkNoHorizontalOverflow(page, 1440);
+  await page.screenshot({ path: `${artifactDir}/plans-desktop.png`, fullPage: true });
+  await planSection.locator('article').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${artifactDir}/plans-cards-desktop.png` });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await checkNoHorizontalOverflow(page, 390);
+  // The app shell's main element is its scroll container. Reset it explicitly:
+  // WebKit can preserve the desktop card scroll position across a viewport resize.
+  const mobileMain = page.locator('main');
+  await mobileMain.evaluate((element) => { element.scrollTop = 0; });
+  await mobileMain.getByRole('heading', { name: 'Straightforward plans', exact: true }).waitFor({ state: 'visible' });
+  const mobilePlanSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Straightforward plans', exact: true }),
+  });
+  await mobilePlanSection.locator('article').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${artifactDir}/plans-mobile-390.png`, fullPage: true });
+  await mobilePlanSection.locator('article').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${artifactDir}/plans-cards-mobile-390.png` });
+
+  for (const width of [768, 1024, 1280, 1440]) {
+    const height = width === 768 ? 1024 : width === 1280 ? 800 : 1000;
+    await page.setViewportSize({ width, height });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible' });
+    await checkNoHorizontalOverflow(page, width);
+    if (width === 768 || width === 1280) {
+      await revealLandingTagline(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const suffix = width === 768 ? 'tablet-768' : 'desktop-1280';
+      await page.screenshot({ path: `${landingScreenshotDir}/landing-${suffix}.png`, fullPage: true });
+    }
+  }
+  await page.getByRole('link', { name: 'Capabilities' }).waitFor({ state: 'visible' });
+
+  // Exercise the real Studio in an isolated browser profile. The project and
+  // test track are local to this CI browser context and are never uploaded.
+  await page.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Projects' }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Import a song', exact: true }).waitFor({ state: 'visible' });
+  await openGuidedTour(page);
+  const firstRunTour = page.getByRole('dialog');
+  await firstRunTour.getByRole('heading', { name: 'Start your first project', exact: true }).waitFor({ state: 'visible' });
+  await assertTourControlTargets(firstRunTour, '1440px desktop');
+  assert.match(await firstRunTour.innerText(), /Step 1 \/ 1/i,
+    'An empty Projects workspace should show only the first-value onboarding step');
+  assert.equal(
+    await page.locator('[data-tour="projects-create"]').getByRole('button', { name: 'Import a song', exact: true }).count(),
+    1,
+    'The first-run spotlight target should contain the primary Import a song action',
+  );
+  assert.equal(await page.getByRole('searchbox', { name: 'Search projects' }).count(), 0,
+    'An empty Projects workspace should not show a search field with no projects to search');
+  assert.equal(await page.getByRole('button', { name: 'New project', exact: true }).count(), 0,
+    'An empty Projects workspace should not duplicate Create blank project with a header New project action');
+  await page.screenshot({ path: `${artifactDir}/projects-first-run-tour.png`, fullPage: true });
+  await firstRunTour.getByRole('button', { name: 'Finish', exact: true }).click();
+  await firstRunTour.waitFor({ state: 'detached' });
+
+  // Design-review evidence: capture the empty Projects state and its first-run
+  // tour at the required mobile, tablet, and desktop breakpoints.
+  const onboardingReviewBreakpoints = [
+    { width: 375, height: 812, suffix: 'mobile-375' },
+    { width: 768, height: 1024, suffix: 'tablet-768' },
+    { width: 1280, height: 800, suffix: 'desktop-1280' },
+  ];
+  for (const breakpoint of onboardingReviewBreakpoints) {
+    await page.setViewportSize({ width: breakpoint.width, height: breakpoint.height });
+    await checkNoHorizontalOverflow(page, breakpoint.width);
+    await page.screenshot({
+      path: `${designScreenshotDir}/review-projects-empty-${breakpoint.suffix}.png`,
+      fullPage: true,
+    });
+    await openGuidedTour(page);
+    const responsiveTour = page.getByRole('dialog');
+    await responsiveTour.getByRole('heading', { name: 'Start your first project', exact: true }).waitFor({ state: 'visible' });
+    await assertTourControlTargets(responsiveTour, `${breakpoint.width}px viewport`);
+    await page.screenshot({
+      path: `${designScreenshotDir}/review-projects-tour-${breakpoint.suffix}.png`,
+      fullPage: true,
+    });
+    await responsiveTour.getByRole('button', { name: 'Finish', exact: true }).click();
+    await responsiveTour.waitFor({ state: 'detached' });
+    if (breakpoint.width === 375) {
+      const moreTrigger = page.getByRole('button', { name: 'More', exact: true });
+      assert.equal(await moreTrigger.evaluate((element) => element === document.activeElement), true,
+        'Closing the mobile guided tour should restore focus to the More trigger');
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
+  await page.waitForURL('**/#studio');
+  await page.getByRole('button', { name: 'Add audio', exact: true }).waitFor({ state: 'visible' });
+
+  // A new Studio session should prioritize the arrangement, while keeping the assistant one click away.
+  const assistantToggle = page.getByRole('button', { name: 'AI Assistant', exact: true });
+  await assistantToggle.waitFor({ state: 'visible' });
+  assert.equal(await assistantToggle.getAttribute('aria-pressed'), 'false',
+    'The AI Assistant should start collapsed in a new Studio session');
+  const assistantIntro = page.locator('[data-tour="studio-assistant"]').getByRole('heading', { name: 'What would you like to improve?', exact: true });
+  assert.equal(await assistantIntro.count(), 0, 'The assistant panel should not cover the initial workspace');
+  await assistantToggle.click();
+  await assistantIntro.waitFor({ state: 'visible' });
+  assert.equal(await assistantToggle.getAttribute('aria-pressed'), 'true',
+    'The AI Assistant should open when explicitly requested');
+
+  const floatingAssistantTitle = page.locator('[data-assistant-drag-handle] .whitespace-nowrap').first();
+  await floatingAssistantTitle.waitFor({ state: 'visible' });
+  assert.equal(await floatingAssistantTitle.textContent(), 'Sonora AI',
+    'The compact floating assistant should retain its full product name');
+  assert.equal(
+    await floatingAssistantTitle.evaluate((element) => element.scrollWidth > element.clientWidth),
+    false,
+    'The floating assistant title should not be visually clipped',
+  );
+  await page.screenshot({ path: `${artifactDir}/studio-assistant-header.png`, fullPage: true });
+
+  await assistantToggle.click();
+  await assistantIntro.waitFor({ state: 'detached' });
+  assert.equal(await assistantToggle.getAttribute('aria-pressed'), 'false',
+    'The AI Assistant should close again on request');
+  await page.screenshot({ path: `${artifactDir}/studio-empty-project.png`, fullPage: true });
+
+  // The transport popover must move focus inside on open and restore it on Escape.
+  const transportTools = page.getByRole('button', { name: /More tools/ });
+  await transportTools.click();
+  const transportDialog = page.getByRole('dialog', { name: 'More playback tools' });
+  await transportDialog.waitFor({ state: 'visible' });
+  assert.equal(
+    await transportDialog.evaluate((element) => element.contains(document.activeElement)),
+    true,
+    'Opening playback tools should move focus inside the popover',
+  );
+  await page.keyboard.press('Escape');
+  await transportDialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('aria-controls') === 'transport-more-tools',
+    undefined,
+    { timeout: 3_000 },
+  );
+  assert.equal(
+    await transportTools.evaluate((element) => element === document.activeElement),
+    true,
+    'Escape should return focus to the playback-tools trigger',
+  );
+
+  // Add a harmless, empty audio track so the contextual track-settings flyout
+  // becomes available; no source audio or DSP parameters are changed.
+  await page.getByRole('button', { name: 'Add audio', exact: true }).click();
+  const addDialog = page.getByRole('dialog', { name: 'Add to session' });
+  await addDialog.waitFor({ state: 'visible' });
+  await addDialog.getByRole('button', { name: '＋ Track' }).click();
+  const tracksDialog = page.getByRole('dialog', { name: 'Session tracks' });
+  await tracksDialog.waitFor({ state: 'visible' });
+  await tracksDialog.getByRole('button', { name: 'Close' }).click();
+  await tracksDialog.waitFor({ state: 'detached' });
+
+  const soloTrack = page.getByRole('button', { name: /^(Solo|Unsolo) Audio 1$/ });
+  const muteTrack = page.getByRole('button', { name: /^(Mute|Unmute) Audio 1$/ });
+  for (const control of [soloTrack, muteTrack]) {
+    const bounds = await control.boundingBox();
+    assert.ok(bounds && bounds.width >= 32 && bounds.height >= 32,
+      `Track control hit area is ${bounds?.width ?? 0}×${bounds?.height ?? 0}px; expected at least 32×32px`);
+    assert.equal(await control.getAttribute('aria-pressed'), 'false');
+    await control.click();
+    assert.equal(await control.getAttribute('aria-pressed'), 'true', 'Track control should expose its active state');
+    await control.click();
+    assert.equal(await control.getAttribute('aria-pressed'), 'false', 'Track control should return to its inactive state');
+  }
+
+  const trackSettingsTrigger = page.locator('[data-tour="studio-tracks"] button[aria-haspopup="dialog"]').first();
+  await trackSettingsTrigger.waitFor({ state: 'visible' });
+  const trackSettingsSize = await trackSettingsTrigger.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    return { width: bounds.width, height: bounds.height };
+  });
+  assert.ok(trackSettingsSize.height >= 40, `Desktop track settings target is ${trackSettingsSize.height}px; expected at least 40px`);
+  assert.ok(trackSettingsSize.width >= 40, `Desktop track settings target is ${trackSettingsSize.width}px; expected at least 40px`);
+
+  await trackSettingsTrigger.click();
+  const trackSettingsDialog = page.getByRole('dialog', { name: /settings$/ });
+  await trackSettingsDialog.waitFor({ state: 'visible' });
+  await page.waitForFunction(
+    () => {
+      const dialog = Array.from(document.querySelectorAll('[role="dialog"]'))
+        .find((element) => /settings$/i.test(element.getAttribute('aria-label') ?? ''));
+      return Boolean(dialog && dialog.contains(document.activeElement));
+    },
+    undefined,
+    { timeout: 3_000 },
+  );
+  assert.equal(
+    await trackSettingsDialog.evaluate((element) => element.contains(document.activeElement)),
+    true,
+    'Opening track settings should move focus into the contextual flyout',
+  );
+
+  const polaritySwitch = trackSettingsDialog.getByRole('switch', { name: 'Invert polarity' });
+  const switchBounds = await polaritySwitch.boundingBox();
+  assert.ok(switchBounds && switchBounds.width >= 44 && switchBounds.height >= 44,
+    `Track toggle hit area is ${switchBounds?.width ?? 0}×${switchBounds?.height ?? 0}px; expected at least 44×44px`);
+  const initialPolarity = await polaritySwitch.getAttribute('aria-checked');
+  await polaritySwitch.click();
+  assert.notEqual(await polaritySwitch.getAttribute('aria-checked'), initialPolarity,
+    'Activating a switch should update its aria-checked state');
+  await polaritySwitch.click();
+  assert.equal(await polaritySwitch.getAttribute('aria-checked'), initialPolarity,
+    'The isolated test track switch should be reversible');
+
+  await page.keyboard.press('Escape');
+  await trackSettingsDialog.waitFor({ state: 'detached' });
+  assert.equal(
+    await trackSettingsTrigger.evaluate((element) => element === document.activeElement),
+    true,
+    'Escape should return focus to the track settings trigger',
+  );
+
+  await page.screenshot({ path: `${artifactDir}/studio-track-settings.png`, fullPage: true });
+
+  // Reference Match uses the shared HelpTip control. Verify the larger target
+  // and the non-modal dialog's keyboard focus lifecycle on a real product page.
+  await page.goto(`${baseUrl}#reference`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: 'Reference Match', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  const referenceHeader = page.locator('main header').filter({
+    has: page.getByRole('heading', { name: 'Reference Match', exact: true, level: 1 }),
+  });
+  const helpTrigger = referenceHeader.getByRole('button', { name: 'Explain this' });
+  await helpTrigger.waitFor({ state: 'visible' });
+  await page.screenshot({ path: `${artifactDir}/reference-match.png`, fullPage: true });
+  const helpBounds = await helpTrigger.boundingBox();
+  assert.ok(helpBounds && helpBounds.width >= 36 && helpBounds.height >= 36,
+    `Help trigger is ${helpBounds?.width ?? 0}×${helpBounds?.height ?? 0}px; expected at least 36×36px on desktop`);
+  const helpControlId = await helpTrigger.getAttribute('aria-controls');
+  await helpTrigger.click();
+  const helpDialog = page.getByRole('dialog', { name: 'What is reference matching?' });
+  await helpDialog.waitFor({ state: 'visible' });
+  await page.screenshot({ path: `${artifactDir}/reference-help.png`, fullPage: true });
+  await page.waitForFunction(
+    () => {
+      const dialog = document.querySelector('[role="dialog"][aria-label="What is reference matching?"]');
+      return Boolean(dialog && dialog.contains(document.activeElement));
+    },
+    undefined,
+    { timeout: 3_000 },
+  );
+  assert.equal(await helpDialog.evaluate((element) => element.contains(document.activeElement)), true,
+    'Opening a HelpTip should move focus into its explanation');
+  await page.keyboard.press('Escape');
+  await helpDialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(
+    (controlId) => document.activeElement?.getAttribute('aria-controls') === controlId,
+    helpControlId,
+    { timeout: 3_000 },
+  );
+  assert.equal(await helpTrigger.evaluate((element) => element === document.activeElement), true,
+    'Escape should return focus to the HelpTip trigger');
+
+  // Capture the remaining core product screens at a consistent desktop width.
+  // These checks catch route-level rendering errors and horizontal overflow.
+  const screenAudit = [
+    { route: 'mastering', heading: 'Mastering', artifact: 'mastering-desktop.png' },
+    { route: 'analysis', heading: 'Audio analysis', artifact: 'analysis-desktop.png' },
+    { route: 'export', heading: 'Export', artifact: 'export-desktop.png' },
+    { route: 'settings', heading: 'Settings', artifact: 'settings-desktop.png' },
+    { route: 'projects', heading: 'Projects', artifact: 'projects-desktop.png' },
+  ];
+  for (const item of screenAudit) {
+    await page.goto(`${baseUrl}#${item.route}`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: item.heading, exact: true, level: 1 }).waitFor({ state: 'visible' });
+    await checkNoHorizontalOverflow(page, 1440);
+    await page.screenshot({ path: `${artifactDir}/${item.artifact}`, fullPage: true });
+  }
+
+  // Review the core production workspaces at tablet and phone widths.
+  // Keep the existing desktop screenshots above; this matrix checks the screens
+  // that previously had desktop-only evidence and verifies their primary controls stay on-screen.
+  // The preceding route checks may have left a project in IndexedDB.
+  // Reopen it for the workspace audit; create one only when storage is empty.
+  const existingProjectOpen = page.getByRole('button', { name: 'Open', exact: true }).first();
+  if (await existingProjectOpen.isVisible()) {
+    await existingProjectOpen.click();
+  } else {
+    await page.getByRole('button', { name: 'Create blank project', exact: true }).click();
+  }
+  await page.waitForURL('**/#studio');
+
+  // Capture the actual opened-project state before entering the responsive matrix.
+  const projectBootstrapDiagnostics = await page.evaluate(() => ({
+    hash: window.location.hash,
+    headings: Array.from(document.querySelectorAll('h1')).map((element) => ({
+      text: element.textContent?.trim(),
+      visible: element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0,
+    })),
+    mainText: document.querySelector('main')?.innerText.slice(0, 1800) ?? '',
+    statusText: document.querySelector('[role="status"]')?.textContent?.trim() ?? null,
+    alertText: document.querySelector('[role="alert"]')?.textContent?.trim() ?? null,
+  }));
+  console.log('Responsive project bootstrap diagnostics:', JSON.stringify(projectBootstrapDiagnostics));
+  await page.screenshot({ path: `${artifactDir}/responsive-project-bootstrap.png`, fullPage: true });
+
+  // Studio identifies its active workspace through its primary action. The
+  // branded H1 belongs to a hidden navigation variant and is not a reliable
+  // readiness signal for this route.
+  await page.getByRole('button', { name: 'Add audio', exact: true })
+    .waitFor({ state: 'visible' });
+
+  const responsiveWorkspaceAudit = [
+    {
+      route: 'studio',
+      heading: null,
+      controls: [{ role: 'button', name: 'Add audio' }],
+      artifact: 'studio',
+    },
+    {
+      route: 'reference',
+      heading: 'Reference Match',
+      // Reference Match also has an empty-state Upload reference CTA.
+      // Test the always-visible header action explicitly.
+      controls: [{ role: 'button', name: 'Upload reference', first: true }],
+      artifact: 'reference-match',
+    },
+    {
+      route: 'mastering',
+      heading: 'Mastering',
+      controls: [
+        { role: 'button', name: 'Start mastering' },
+        { role: 'button', name: 'Export' },
+      ],
+      artifact: 'mastering',
+    },
+    {
+      route: 'export',
+      heading: 'Export',
+      controls: [{ role: 'combobox', name: 'Format' }],
+      artifact: 'export',
+    },
+  ];
+
+  for (const viewport of [
+    { width: 1024, height: 900, suffix: 'tablet-1024' },
+    { width: 768, height: 1024, suffix: 'tablet-768' },
+    { width: 390, height: 844, suffix: 'mobile-390' },
+    { width: 360, height: 800, suffix: 'mobile-360' },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    for (const item of responsiveWorkspaceAudit) {
+      // Navigate through the app hash instead of reloading the document.
+      // A full reload clears the current in-memory project and correctly gates Studio routes.
+      await page.evaluate((route) => { window.location.hash = route; }, item.route);
+      const routeReady = item.heading
+        ? page.getByRole('heading', { name: item.heading, exact: true, level: 1 })
+        : page.getByRole(item.controls[0].role, { name: item.controls[0].name, exact: true });
+      await routeReady.waitFor({ state: 'visible' });
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        const main = document.querySelector('main');
+        if (main) main.scrollTop = 0;
+      });
+      await checkNoHorizontalOverflow(page, viewport.width);
+
+      for (const control of item.controls) {
+        const matches = page.getByRole(control.role, { name: control.name, exact: true });
+        const locator = control.first ? matches.first() : matches;
+        await assertControlInsideViewport(
+          page,
+          locator,
+          `${item.route} primary control "${control.name}"`,
+          viewport.width,
+        );
+      }
+
+      await page.screenshot({
+        path: `${artifactDir}/${item.artifact}-${viewport.suffix}.png`,
+        fullPage: true,
+      });
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  // Exercise pointer:coarse sizing at a tablet-width viewport. This catches
+  // breakpoint-only sizing that accidentally shrinks controls on touch tablets.
+  const touchPage = await browser.newPage({
+    viewport: { width: 1024, height: 900 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  assert.equal(
+    await touchPage.evaluate(() => window.matchMedia('(pointer: coarse)').matches),
+    true,
+    'Touch test context should expose a coarse pointer',
+  );
+  await touchPage.goto(`${baseUrl}#dashboard`, { waitUntil: 'domcontentloaded' });
+  await touchPage.getByRole('navigation', { name: 'Primary navigation' }).waitFor({ state: 'visible' });
+  const touchMoreButton = touchPage.getByRole('button', { name: 'More', exact: true });
+  await touchMoreButton.waitFor({ state: 'visible' });
+  await touchMoreButton.click();
+  const touchMoreMenu = touchPage.getByRole('menu', { name: 'More workspace navigation' });
+  await touchMoreMenu.getByRole('menuitem', { name: 'Projects', exact: true }).click();
+  await touchPage.getByRole('heading', { name: 'Projects', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  const touchCreateDiagnostics = await touchPage.evaluate(() => {
+    const element = document.querySelector('[data-tour="projects-create"]');
+    const rect = element?.getBoundingClientRect();
+    return {
+      url: location.href,
+      viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      bodyText: document.body.innerText.slice(0, 2_000),
+      mainHtml: document.querySelector('main')?.outerHTML.slice(0, 8_000),
+      createContainerCount: document.querySelectorAll('[data-tour="projects-create"]').length,
+      container: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+      buttons: Array.from(element?.querySelectorAll('button') ?? []).map((button) => {
+        const bounds = button.getBoundingClientRect();
+        return { text: button.innerText, ariaLabel: button.getAttribute('aria-label'), disabled: button.disabled, visible: bounds.width > 0 && bounds.height > 0, rect: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, outerHTML: button.outerHTML.slice(0, 500) };
+      }),
+      dialogs: Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"]')).map((dialog) => ({ label: dialog.getAttribute('aria-label'), text: dialog.textContent?.slice(0, 120) })),
+    };
+  });
+  console.log('Touch Projects create diagnostics:', JSON.stringify(touchCreateDiagnostics));
+  await touchPage.screenshot({ path: `${artifactDir}/projects-touch-before-create.png`, fullPage: true });
+  assert.equal(touchCreateDiagnostics.createContainerCount, 1,
+    `Expected the Projects create container in the touch viewport. Diagnostics: ${JSON.stringify(touchCreateDiagnostics)}`);
+  const touchCreateButton = touchPage.locator('[data-tour="projects-create"]').getByRole('button', { name: 'Create blank project' });
+  await touchCreateButton.click();
+  await touchPage.waitForURL('**/#studio');
+  await touchPage.getByRole('button', { name: 'Add audio', exact: true }).click();
+  const touchAddDialog = touchPage.getByRole('dialog', { name: 'Add to session' });
+  await touchAddDialog.waitFor({ state: 'visible' });
+  await touchAddDialog.getByRole('button', { name: '＋ Track' }).click();
+  const touchTracksDialog = touchPage.getByRole('dialog', { name: 'Session tracks' });
+  await touchTracksDialog.waitFor({ state: 'visible' });
+  await touchTracksDialog.getByRole('button', { name: 'Close' }).click();
+  await touchTracksDialog.waitFor({ state: 'detached' });
+  const touchTrackSettings = touchPage.locator('[data-tour="studio-tracks"] button[aria-haspopup="dialog"]').first();
+  await touchTrackSettings.waitFor({ state: 'visible' });
+  const touchTrackSettingsSize = await touchTrackSettings.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    return { width: bounds.width, height: bounds.height };
+  });
+  assert.ok(touchTrackSettingsSize.height >= 44,
+    `Touch tablet track-settings target is ${touchTrackSettingsSize.height}px; expected at least 44px`);
+  assert.ok(touchTrackSettingsSize.width >= 44,
+    `Touch tablet track-settings target is ${touchTrackSettingsSize.width}px; expected at least 44px`);
+  await touchPage.screenshot({ path: `${artifactDir}/studio-touch-tablet.png`, fullPage: true });
+
+  await touchPage.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
+  const projectSearch = touchPage.getByRole('searchbox', { name: 'Search projects' });
+  await projectSearch.waitFor({ state: 'visible' });
+  await projectSearch.fill('no-project-with-this-name');
+  await touchPage.getByText('No matching projects', { exact: true }).waitFor({ state: 'visible' });
+  const clearSearch = touchPage.getByRole('button', { name: 'Clear search', exact: true });
+  await clearSearch.waitFor({ state: 'visible' });
+  await clearSearch.click();
+  assert.equal(await projectSearch.inputValue(), '', 'Clear search should reset the current query');
+  await touchPage.locator('main').getByText('Untitled project', { exact: true }).waitFor({ state: 'visible' });
+  await touchPage.close();
+
+  assert.deepEqual(pageErrors, [], `Browser page errors: ${pageErrors.join('; ')}`);
+  assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);
+  assert.deepEqual(failedRequests, [], `Failed browser requests: ${JSON.stringify(failedRequests)}`);
+
+  console.log(`Sonora browser smoke checks passed in ${browserName}.`);
+  console.log('Screenshots: landing desktop 1440, tablet 768, mobile 390; Projects onboarding desktop/tablet/mobile.');
+} finally {
+  if (browser) await browser.close();
+  if (serverReady && server.exitCode === null) {
+    server.kill('SIGTERM');
+    await Promise.race([
+      new Promise((resolve) => server.once('exit', resolve)),
+      delay(5_000),
+    ]);
+    if (server.exitCode === null) server.kill('SIGKILL');
+  } else if (server.exitCode === null) {
+    server.kill('SIGTERM');
+  }
+}

@@ -33,31 +33,31 @@ function automaticSectionLabel(section: MatchSettings['targetSection']): string 
 }
 
 export default function ReferenceMatch() {
-  const {
-    project,
-    assets,
-    assetBuffers,
-    analyses,
-    matchPlan,
-    matchAudition,
-    prepareMatchAudition,
-    setMatchAuditionMode,
-    setMatchAuditionLoudnessMatch,
-    clearMatchAudition,
-    setLoop,
-    seek,
-    transport,
-    importFiles,
-    analyzeProjectAssets,
-    removeReference,
-    updateMatchSettings,
-    generateMatch,
-    applyMatchPlan,
-    verifyMaster,
-    lastRenderStats,
-    busy,
-    updateTrack,
-  } = useApp();
+  const project = useApp((state) => state.project);
+  const assets = useApp((state) => state.assets);
+  const assetBuffers = useApp((state) => state.assetBuffers);
+  const analyses = useApp((state) => state.analyses);
+  const matchPlan = useApp((state) => state.matchPlan);
+  const matchAudition = useApp((state) => state.matchAudition);
+  const prepareMatchAudition = useApp((state) => state.prepareMatchAudition);
+  const setMatchAuditionMode = useApp((state) => state.setMatchAuditionMode);
+  const setMatchAuditionLoudnessMatch = useApp((state) => state.setMatchAuditionLoudnessMatch);
+  const clearMatchAudition = useApp((state) => state.clearMatchAudition);
+  const setLoop = useApp((state) => state.setLoop);
+  const seek = useApp((state) => state.seek);
+  const loopEnabled = useApp((state) => state.transport.loopEnabled);
+  const loopStart = useApp((state) => state.transport.loopStart);
+  const loopEnd = useApp((state) => state.transport.loopEnd);
+  const importFiles = useApp((state) => state.importFiles);
+  const analyzeProjectAssets = useApp((state) => state.analyzeProjectAssets);
+  const removeReference = useApp((state) => state.removeReference);
+  const updateMatchSettings = useApp((state) => state.updateMatchSettings);
+  const generateMatch = useApp((state) => state.generateMatch);
+  const applyMatchPlan = useApp((state) => state.applyMatchPlan);
+  const verifyMaster = useApp((state) => state.verifyMaster);
+  const lastRenderStats = useApp((state) => state.lastRenderStats);
+  const busy = useApp((state) => state.busy);
+  const updateTrack = useApp((state) => state.updateTrack);
   const picker = useFilePicker();
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [auditionPerformance, setAuditionPerformance] = useState<AuditionPerformance | null>(null);
@@ -134,9 +134,9 @@ export default function ReferenceMatch() {
     targetComparisonSection.end > targetComparisonSection.start
     ? { start: targetComparisonSection.start, end: targetComparisonSection.end }
     : null;
-  const selectedSectionLoopActive = Boolean(selectedSectionRange && transport.loopEnabled &&
-    Math.abs(transport.loopStart - selectedSectionRange.start) < 0.01 &&
-    Math.abs(transport.loopEnd - selectedSectionRange.end) < 0.01);
+  const selectedSectionLoopActive = Boolean(selectedSectionRange && loopEnabled &&
+    Math.abs(loopStart - selectedSectionRange.start) < 0.01 &&
+    Math.abs(loopEnd - selectedSectionRange.end) < 0.01);
   const referenceLraFallback = Boolean(dynamicsReference?.metricFallbacks.includes('LRA'));
   const comparison = targetReport && targetSectionMetrics && loudnessReference && dynamicsReference && stereoReference
     ? [
@@ -194,7 +194,7 @@ export default function ReferenceMatch() {
         </div>
       )}
 
-      <section className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 min-w-0 items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)]">
         <Panel dataTour="reference-target" title="Your Track" subtitle="The mix you want to improve." right={targetMeta && <Badge tone={targetReport ? 'accent' : 'warn'}>{targetReport ? 'Analysed' : 'Analysis pending'}</Badge>}>
           {targetMeta ? (
             <div className="space-y-3">
@@ -240,10 +240,10 @@ export default function ReferenceMatch() {
             </div>
           </div>
           <div className="text-center">
-            <p className="text-[9px] font-semibold uppercase tracking-[.12em] text-ink-300">Analysis ready</p>
-            <p className="mt-1 text-[9px] text-ink-500">{readyReports}/2 reports</p>
+            <p className="text-xs font-medium text-ink-300">Analysis ready</p>
+            <p className="mt-1 text-[11px] text-ink-400">{readyReports}/2 reports</p>
           </div>
-          <span className={`mt-1 rounded-full border px-2 py-0.5 text-[9px] ${ready ? 'border-signal-green/25 bg-signal-green/10 text-signal-green' : 'border-white/[.08] text-ink-500'}`}>
+          <span className={`mt-1 rounded-full border px-2 py-1 text-[11px] ${ready ? 'border-signal-green/25 bg-signal-green/10 text-signal-green' : 'border-white/[.08] text-ink-500'}`}>
             {ready ? 'Ready to compare' : hasStaleSectionReports ? 'Analysis update needed' : 'Awaiting analysis'}
           </span>
         </div>
@@ -291,12 +291,12 @@ export default function ReferenceMatch() {
           )}
           {references.length > 1 && (
             <div className="mt-3 border-t border-white/[.06] pt-2">
-              <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[.12em] text-ink-500">Additional references</p>
+              <p className="mb-2 text-xs font-medium text-ink-400">Additional references</p>
               <div className="space-y-1.5">
                 {references.filter((reference) => reference.id !== primaryReference?.id).map((reference) => (
                   <div key={reference.id} className="flex items-center gap-2 rounded-lg border border-white/[.06] bg-[#0D0D1B]/60 px-2 py-1.5">
                     <span className="min-w-0 flex-1 truncate text-2xs text-ink-300">{reference.meta?.name ?? 'Reference'}</span>
-                    <span className="text-[9px] text-ink-500">{reference.report ? 'Analysed' : 'Pending'}</span>
+                    <span className="text-[11px] text-ink-400">{reference.report ? 'Analysed' : 'Pending'}</span>
                     <button type="button" title="Remove reference" onClick={() => removeReference(reference.id)} className="text-ink-600 transition-colors hover:text-signal-red">×</button>
                   </div>
                 ))}
@@ -308,7 +308,7 @@ export default function ReferenceMatch() {
 
       {comparison.length > 0 && (
         <Panel title="Measured differences" subtitle="Selected reference set minus target. Values are section-based unless an indicator is too short to measure reliably." right={<HelpTip title="How to read these measurements">The values are measured from your uploaded audio. A positive difference means the reference has a higher measured value than your target. A difference is not automatically a problem: use your ears and the arrangement as context.</HelpTip>}>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {comparison.map((row) => (
               <div key={row.label} className="rounded-xl border border-white/[.07] bg-[#0D0D1B]/70 p-3">
                 <div className="flex items-center justify-between">
@@ -327,7 +327,7 @@ export default function ReferenceMatch() {
         </Panel>
       )}
 
-      <div className="grid gap-3 xl:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-1 min-w-0 gap-3 xl:grid-cols-[1.15fr_1fr]">
         <Panel dataTour="reference-controls" title="Reference Match controls" subtitle="Intensity scales the corrections perceptually, not by blindly multiplying every parameter.">
           <div className="space-y-3">
             <div className="rounded-xl border border-[#A77AFF]/20 bg-[#8957FF]/[.07] p-3">
@@ -353,7 +353,7 @@ export default function ReferenceMatch() {
               </div>
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 min-w-0 gap-2 sm:grid-cols-2">
               {MATCH_CATEGORIES.map((category) => {
                 const key = category.key as keyof CategorySource;
                 const value = project.match[key] as number;
@@ -383,7 +383,7 @@ export default function ReferenceMatch() {
               placement="bottom-end"
               width="lg"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
                 <Select
                   label="Target section class"
                   value={project.match.targetSection}
@@ -400,7 +400,7 @@ export default function ReferenceMatch() {
                   <p className="mb-3 text-2xs leading-relaxed text-ink-400">
                     Select a specific detected occurrence when the automatic section choice is too broad. Exact selections override the section class. If a segment is unavailable, the matcher falls back to full-track measurements and reports the limitation.
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
                     <Select
                       label="Exact target occurrence"
                       value={project.match.targetSectionIndex ?? -1}
@@ -436,7 +436,7 @@ export default function ReferenceMatch() {
                 {analysedRefs.length > 1 && (
                   <div className="sm:col-span-2">
                     <div className="section-label mb-1">Use each characteristic from</div>
-                    <div className="grid gap-1.5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 min-w-0 gap-1.5 sm:grid-cols-2">
                       {MATCH_CATEGORIES.map((category) => (
                         <Select
                           key={category.key}
@@ -455,7 +455,7 @@ export default function ReferenceMatch() {
                     <p className="mb-3 text-2xs leading-relaxed text-ink-500">
                       These weights control the weighted blend. Set a reference to 0% to exclude it. A characteristic set to a specific reference ignores these weights.
                     </p>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
                       {analysedRefs.map((ref, index) => (
                         <ParamSlider
                           key={ref.id}
@@ -639,7 +639,7 @@ export default function ReferenceMatch() {
               {matchAudition && auditionPerformance && (
                 <div className="mt-3 rounded-lg border border-white/[.07] bg-[#0D0D1B]/55 px-3 py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-2xs font-semibold uppercase tracking-wide text-ink-400">Live DSP block budget</p>
+                    <p className="text-xs font-medium text-ink-400">Live DSP block budget</p>
                     <span className={`font-mono text-2xs ${auditionPerformance.utilizationPercent >= 90 ? 'text-signal-amber' : 'text-ink-300'}`}>
                       {auditionPerformance.utilizationPercent.toFixed(0)}% of real-time budget
                     </span>
@@ -655,7 +655,7 @@ export default function ReferenceMatch() {
 
               {matchAudition && (
                 <div className="mt-4 space-y-3 border-t border-white/[.08] pt-3">
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 min-w-0 gap-2 sm:grid-cols-2">
                     <div className={`rounded-xl border p-3 ${matchAudition.mode === 'before' ? 'border-[#A77AFF]/55 bg-[#8957FF]/[.12]' : 'border-white/[.07] bg-[#0D0D1B]/65'}`}>
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-xs font-semibold text-ink-100">A · Original mix</span>
@@ -697,7 +697,7 @@ export default function ReferenceMatch() {
 
       {lastRenderStats && (
         <Panel title="Measured master (offline render)">
-          <div className="grid gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-1 min-w-0 gap-2 sm:grid-cols-4">
             <Stat label="Integrated" value={`${lastRenderStats.lufs.toFixed(1)} LUFS`} />
             <Stat label="True peak" value={`${lastRenderStats.truePeakDb.toFixed(1)} dBTP`} />
             <Stat label="LRA" value={`${lastRenderStats.lra.toFixed(1)} LU`} />
@@ -711,7 +711,7 @@ export default function ReferenceMatch() {
       )}
 
       <Panel title="Limits of reference matching">
-        <div className="grid gap-3 text-2xs leading-relaxed text-ink-400 md:grid-cols-3">
+        <div className="grid grid-cols-1 min-w-0 gap-3 text-2xs leading-relaxed text-ink-400 md:grid-cols-3">
           <p>
             Matching operates on measurable production properties: spectral balance, loudness, dynamics, stereo width and
             transient behaviour. It never copies the reference waveform, melody, samples or arrangement.

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { clamp } from '../audio/dsp/util';
 
 export function Panel({
@@ -55,10 +55,10 @@ export function Button({
   type?: 'button' | 'submit';
 }) {
   const base =
-    'sonora-button-motion inline-flex items-center justify-center gap-2 rounded-control border font-semibold tracking-[.005em] focus-ring disabled:cursor-not-allowed disabled:opacity-40 active:scale-[.97]';
+    'sonora-button-motion inline-flex items-center justify-center gap-2 rounded-control border font-semibold tracking-[.005em] focus-ring disabled:cursor-not-allowed disabled:opacity-40';
   const sizes = size === 'sm' ? 'min-h-11 px-5 py-2.5 text-sm' : 'min-h-13 px-7 py-3 text-base';
   const variants: Record<string, string> = {
-    primary: 'border-[#A77AFF]/55 bg-gradient-to-br from-[#8957FF] to-[#7545EA] text-white shadow-violet hover:brightness-110 hover:shadow-violet-soft',
+    primary: 'border-[#A77AFF]/45 bg-[#7545EA] text-white hover:bg-[#6A3BD3]',
     secondary: 'border-white/[.09] bg-[#1D1D30]/90 text-ink-100 shadow-[0_1px_0_rgba(255,255,255,.035)_inset] hover:border-white/[.16] hover:bg-[#252538]',
     ghost: 'border-transparent bg-transparent text-ink-300 hover:border-white/[.07] hover:bg-white/[.045] hover:text-ink-100',
     danger: 'border-signal-red/35 bg-signal-red/10 text-signal-red hover:border-signal-red/55 hover:bg-signal-red/15',
@@ -98,9 +98,9 @@ export function IconButton({
       aria-label={title}
       onClick={onClick}
       disabled={disabled}
-      className={`focus-ring inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-2 text-xs font-semibold transition-all duration-180 disabled:opacity-40 ${
+      className={`sonora-icon-button focus-ring inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow] duration-180 disabled:opacity-40 ${
         active
-          ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-[#C4A2FF] shadow-violet-soft'
+          ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-[#C4A2FF]'
           : 'border-white/[.08] bg-[#171727] text-ink-300 hover:border-white/[.16] hover:bg-[#252538] hover:text-ink-100'
       } ${className}`}
     >
@@ -136,16 +136,20 @@ export function Toggle({
         aria-describedby={description ? descriptionId : undefined}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`focus-ring relative mt-0.5 h-5 w-10 shrink-0 rounded-full border transition-colors duration-180 ${
-          checked ? 'border-[#A77AFF]/65 bg-[#8957FF]' : 'border-white/[.12] bg-[#303047]'
-        }`}
+        className="focus-ring relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span
           aria-hidden="true"
-          className={`absolute top-[2px] h-3 w-3 rounded-full bg-white shadow-sm transition-transform duration-180 ${
-            checked ? 'translate-x-[19px]' : 'translate-x-[2px]'
+          className={`relative block h-5 w-10 rounded-full border transition-colors duration-180 ${
+            checked ? 'border-[#A77AFF]/65 bg-[#8957FF]' : 'border-white/[.12] bg-[#303047]'
           }`}
-        />
+        >
+          <span
+            className={`absolute top-[2px] h-3 w-3 rounded-full bg-white shadow-sm transition-transform duration-180 ${
+              checked ? 'translate-x-[19px]' : 'translate-x-[2px]'
+            }`}
+          />
+        </span>
       </button>
       {(label || description) && (
         <span className="min-w-0">
@@ -336,7 +340,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium tracking-wide ${tones[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -356,8 +360,8 @@ export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 
     >
       <div
         aria-hidden="true"
-        className={`h-full rounded-full transition-[width] duration-180 ${tone === 'accent' ? 'bg-gradient-to-r from-[#7545EA] to-[#A77AFF]' : 'bg-signal-red'}`}
-        style={{ width: `${percentage}%` }}
+        className={`h-full w-full origin-left rounded-full transition-transform duration-180 ${tone === 'accent' ? 'bg-[#A77AFF]' : 'bg-signal-red'}`}
+        style={{ transform: `scaleX(${percentage / 100})` }}
       />
     </div>
   );
@@ -497,9 +501,9 @@ export function Tabs<T extends string>({
           type="button"
           aria-pressed={value === tab.value}
           onClick={() => onChange(tab.value)}
-          className={`focus-ring whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-180 ${
+          className={`focus-ring whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow] duration-180 ${
             value === tab.value
-              ? 'border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF] shadow-violet-soft'
+              ? 'border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]'
               : 'border border-transparent text-ink-400 hover:bg-white/[.04] hover:text-ink-200'
           }`}
         >
@@ -552,11 +556,21 @@ export function HelpTip({
   const [open, setOpen] = useState(false);
   const id = useId();
   const rootRef = useRef<HTMLSpanElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const popoverRef = useRef<HTMLSpanElement | null>(null);
+
+  const closeHelp = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeHelp();
+      }
     };
     const onPointerDown = (event: PointerEvent) => {
       if (rootRef.current && event.target instanceof Node && !rootRef.current.contains(event.target)) setOpen(false);
@@ -569,32 +583,45 @@ export function HelpTip({
     };
   }, [open]);
 
+  useLayoutEffect(() => {
+    if (!open) return;
+    popoverRef.current?.querySelector<HTMLElement>('button:not([disabled])')?.focus();
+  }, [open]);
+
   return (
     <span ref={rootRef} className="relative inline-flex align-middle">
       <button
+        ref={triggerRef}
         type="button"
         aria-label={label}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((value) => !value)}
-        className="focus-ring inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/[.12] bg-[#171727] text-[10px] font-semibold text-ink-300 transition-all duration-180 hover:border-[#A77AFF]/55 hover:bg-[#8957FF]/10 hover:text-[#C4A2FF]"
+        onClick={() => {
+          if (open) closeHelp();
+          else setOpen(true);
+        }}
+        className="sonora-help-trigger group focus-ring inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-180 hover:bg-[#8957FF]/10"
       >
-        ?
+        <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/[.12] bg-[#171727] text-[10px] font-semibold text-ink-300 transition-colors duration-180 group-hover:border-[#A77AFF]/55">
+          ?
+        </span>
       </button>
       {open && (
         <span
+          ref={popoverRef}
           id={id}
           role="dialog"
           aria-label={title}
-          className="absolute right-0 top-7 z-50 block w-[min(300px,85vw)] rounded-xl border border-white/[.10] bg-[#151426]/95 p-3 text-left shadow-floating backdrop-blur-xl"
+          tabIndex={-1}
+          className="sonora-help-popover absolute right-0 top-9 z-50 block w-[min(300px,85vw)] rounded-xl border border-white/[.10] bg-[#151426]/95 p-3 text-left shadow-floating backdrop-blur-xl"
         >
           <span className="flex items-start justify-between gap-3">
             <span className="text-xs font-semibold text-ink-100">{title}</span>
             <button
               type="button"
               aria-label="Close explanation"
-              onClick={() => setOpen(false)}
-              className="rounded-md px-1 text-ink-500 transition-colors hover:bg-white/[.05] hover:text-ink-100"
+              onClick={closeHelp}
+              className="focus-ring rounded-md px-1 text-ink-500 transition-colors hover:bg-white/[.05] hover:text-ink-100"
             >
               ×
             </button>

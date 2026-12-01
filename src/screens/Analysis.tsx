@@ -5,7 +5,14 @@ import { BandChart, BandBars, LoudnessChart, Waveform } from '../ui/viz';
 import { formatBytes, formatTime } from '../audio/dsp/util';
 
 export default function Analysis() {
-  const { project, assets, analyses, assetBuffers, selectedAssetId, selectAsset, analyzeAsset, busy } = useApp();
+  const project = useApp((state) => state.project);
+  const assets = useApp((state) => state.assets);
+  const analyses = useApp((state) => state.analyses);
+  const assetBuffers = useApp((state) => state.assetBuffers);
+  const selectedAssetId = useApp((state) => state.selectedAssetId);
+  const selectAsset = useApp((state) => state.selectAsset);
+  const analyzeAsset = useApp((state) => state.analyzeAsset);
+  const busy = useApp((state) => state.busy);
   if (!project) return <div className="p-5"><Panel><EmptyState title="No project open" description="Open a project to inspect audio analysis." /></Panel></div>;
   const analysable = assets.filter((a) => a.role !== 'export');
   const asset = assets.find((a) => a.id === selectedAssetId) ?? analysable[0];

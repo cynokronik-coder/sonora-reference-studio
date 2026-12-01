@@ -5,7 +5,12 @@ import type { PresetCategory } from '../audio/presets/library';
 import { findTrack } from '../audio/model/project';
 
 export default function Presets() {
-  const { presets, project, selectedTrackId, applyPreset, savePreset, deleteUserPreset } = useApp();
+  const presets = useApp((state) => state.presets);
+  const project = useApp((state) => state.project);
+  const selectedTrackId = useApp((state) => state.selectedTrackId);
+  const applyPreset = useApp((state) => state.applyPreset);
+  const savePreset = useApp((state) => state.savePreset);
+  const deleteUserPreset = useApp((state) => state.deleteUserPreset);
   const [category, setCategory] = useState<PresetCategory | 'all'>('all');
   const [search, setSearch] = useState('');
   const [target, setTarget] = useState<'master' | 'track'>(selectedTrackId ? 'track' : 'master');

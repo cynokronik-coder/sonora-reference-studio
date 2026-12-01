@@ -16,32 +16,30 @@ const DELIVERY_TARGETS = [
 ];
 
 export default function Mastering() {
-  const {
-    project,
-    assets,
-    assetBuffers,
-    presets,
-    importFiles,
-    applyPreset,
-    verifyMaster,
-    lastRenderStats,
-    busy,
-    abSlots,
-    captureSlot,
-    recallSlot,
-    deleteSlot,
-    activeSlot,
-    workingMix,
-    restoreWorkingMix,
-    loudnessMatch,
-    setLoudnessMatch,
-    comparisonDb,
-    setTargets,
-    setScreen,
-    selectedProcessorId,
-    selectProcessor,
-    analyses,
-  } = useApp();
+  const project = useApp((state) => state.project);
+  const assets = useApp((state) => state.assets);
+  const assetBuffers = useApp((state) => state.assetBuffers);
+  const presets = useApp((state) => state.presets);
+  const importFiles = useApp((state) => state.importFiles);
+  const applyPreset = useApp((state) => state.applyPreset);
+  const verifyMaster = useApp((state) => state.verifyMaster);
+  const lastRenderStats = useApp((state) => state.lastRenderStats);
+  const busy = useApp((state) => state.busy);
+  const abSlots = useApp((state) => state.abSlots);
+  const captureSlot = useApp((state) => state.captureSlot);
+  const recallSlot = useApp((state) => state.recallSlot);
+  const deleteSlot = useApp((state) => state.deleteSlot);
+  const activeSlot = useApp((state) => state.activeSlot);
+  const workingMix = useApp((state) => state.workingMix);
+  const restoreWorkingMix = useApp((state) => state.restoreWorkingMix);
+  const loudnessMatch = useApp((state) => state.loudnessMatch);
+  const setLoudnessMatch = useApp((state) => state.setLoudnessMatch);
+  const comparisonDb = useApp((state) => state.comparisonDb);
+  const setTargets = useApp((state) => state.setTargets);
+  const setScreen = useApp((state) => state.setScreen);
+  const selectedProcessorId = useApp((state) => state.selectedProcessorId);
+  const selectProcessor = useApp((state) => state.selectProcessor);
+  const analyses = useApp((state) => state.analyses);
   const meters = useMeters();
   const picker = useFilePicker();
   const [targetPreset, setTargetPreset] = useState('streaming');
@@ -83,7 +81,7 @@ export default function Mastering() {
           </div>
           <p className="mt-1 text-sm text-ink-400">Give your track the final polish, then verify the actual render.</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
           <Badge tone="neutral">{master.processors.length} processors</Badge>
           <Button size="md" variant="primary" disabled={busy?.kind === 'render'} onClick={startMastering}>
             <Icon name="sparkles" size={14} /> {busy?.kind === 'render' ? 'Mastering…' : 'Start mastering'}
@@ -98,7 +96,7 @@ export default function Mastering() {
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1600px] space-y-5 p-5 sm:p-6 lg:p-7">
-          <section className="grid gap-3 xl:grid-cols-[1.05fr_.95fr]">
+          <section className="grid grid-cols-1 min-w-0 gap-3 xl:grid-cols-[1.05fr_.95fr]">
             <Panel dataTour="mastering-upload" title="Your track" subtitle="The original audio remains untouched; mastering uses the current project chain.">
               <div
                 onDragOver={(event) => event.preventDefault()}
@@ -161,7 +159,7 @@ export default function Mastering() {
                       type="button"
                       onClick={() => setSelectedStyle(preset.id)}
                       aria-pressed={active}
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all duration-180 ${active ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.12] shadow-violet-soft' : 'border-white/[.07] bg-[#0D0D1B]/55 hover:border-white/[.15] hover:bg-white/[.035]'}`}
+                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-[background-color,border-color] duration-180 ${active ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.12]' : 'border-white/[.07] bg-[#0D0D1B]/55 hover:border-white/[.15] hover:bg-white/[.035]'}`}
                     >
                       <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg border border-white/[.06] bg-black/20 text-[#C4A2FF]">
                         <Icon name="audio-lines" size={22} />
@@ -169,7 +167,7 @@ export default function Mastering() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-xs font-semibold text-ink-100">{preset.name}</span>
                         <span className="mt-0.5 block text-2xs text-ink-400">{preset.description}</span>
-                        <span className="mt-1 block text-[9px] text-ink-600">{preset.processors.length} processors · editable chain</span>
+                        <span className="mt-1 block text-[11px] text-ink-400">{preset.processors.length} processors · editable chain</span>
                       </span>
                       <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border ${active ? 'border-[#A77AFF] bg-[#8957FF]' : 'border-ink-500'}`}>
                         {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
@@ -187,9 +185,9 @@ export default function Mastering() {
             </Panel>
           </section>
 
-          <div className="grid gap-3 xl:grid-cols-[1.15fr_.85fr]">
+          <div className="grid grid-cols-1 min-w-0 gap-3 xl:grid-cols-[1.15fr_.85fr]">
             <Panel dataTour="mastering-metering" title="Master metering" subtitle="Peak and gain reduction are live; LUFS, LRA and Annex 2 FIR true peak are measured offline." right={<HelpTip title="Understanding the meters">Peak is the live sample level. Gain reduction shows how much a dynamics processor is turning the signal down. LUFS and LRA are measured offline using the BS.1770-5 and EBU analysis windows; dBTP uses the Annex 2 FIR interpolation meter. The realtime limiter still uses its separate conservative IIR estimate.</HelpTip>}>
-              <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
+              <div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-[auto_1fr]">
                 <div className="flex gap-3">
                   <div className="text-center">
                     <LevelMeter db={meters.peakL} peakDb={meters.peakL} height={132} width={14} />
@@ -200,7 +198,7 @@ export default function Mastering() {
                     <span className="mt-1 block font-mono text-2xs text-ink-500">GR</span>
                   </div>
                 </div>
-                <div className="grid gap-x-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 min-w-0 gap-x-4 sm:grid-cols-2">
                   <InfoRow label="Peak" value={`${meters.peakL.toFixed(1)} dB`} />
                   <InfoRow label="Gain reduction" value={`${limiterReduction.toFixed(1)} dB`} />
                   <InfoRow label="Measured LUFS" value={measured ? measured.lufs.toFixed(1) : 'render to measure'} />
@@ -240,14 +238,14 @@ export default function Mastering() {
                           <span className="font-mono text-sm font-semibold text-ink-100">{label}</span>
                           {slot ? (
                             <button type="button" aria-label={`Delete version ${label}`} disabled={busy?.kind === 'render'} className="text-xs text-ink-500 hover:text-signal-red disabled:opacity-40" onClick={() => deleteSlot(slot.id)}>×</button>
-                          ) : <span className="text-[9px] uppercase tracking-wide text-ink-600">empty</span>}
+                          ) : <span className="text-[11px] text-ink-400">Empty</span>}
                         </div>
                         {slot ? (
                           <>
                             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-ink-400">
                               <div>{slot.lufs !== null ? `${slot.lufs.toFixed(1)} LUFS` : 'LUFS —'}</div>
                               <div>{slot.truePeakDb !== null ? `${slot.truePeakDb.toFixed(1)} dBTP` : 'Peak —'}</div>
-                              {slot.stale && <div className="font-sans text-[9px] text-amber-300">Mix changed · recapture</div>}
+                              {slot.stale && <div className="font-sans text-[11px] text-amber-300">Mix changed · recapture</div>}
                             </div>
                             <Button size="sm" variant={selected ? 'primary' : 'secondary'} className="mt-2 w-full" disabled={busy?.kind === 'render'} onClick={() => recallSlot(slot.id)}>{selected ? 'Selected' : 'Audition'}</Button>
                             <Button size="sm" variant="ghost" className="mt-1 w-full" disabled={busy?.kind === 'render'} onClick={() => void captureSlot(label)}>Replace</Button>

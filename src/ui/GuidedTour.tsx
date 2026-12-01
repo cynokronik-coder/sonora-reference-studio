@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Screen } from '../state/store';
+import { useApp } from '../state/store';
 import { Icon } from './Icon';
 import { Button, ProgressBar } from './Primitives';
 
@@ -95,7 +96,17 @@ function rememberTour(screen: Screen, state: 'completed' | 'skipped') {
 }
 
 export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
-  const steps = useMemo(() => TOUR_STEPS[screen] ?? [], [screen]);
+  const hasProjects = useApp((state) => state.projects.length > 0);
+  const steps = useMemo(() => {
+    if (screen === 'projects' && !hasProjects) {
+      return [{
+        target: 'projects-create',
+        title: 'Start your first project',
+        description: 'Import a song to start improving it, or create a blank project and add audio later. Your original audio stays untouched.',
+      }];
+    }
+    return TOUR_STEPS[screen] ?? [];
+  }, [screen, hasProjects]);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<SpotlightRect | null>(null);
   const [tooltip, setTooltip] = useState({ top: 100, left: 24 });
@@ -143,11 +154,14 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
       setRect(nextRect);
 
       const tooltipWidth = Math.min(360, window.innerWidth - 32);
-      const estimatedHeight = 190;
-      const below = bounds.bottom + 20 + estimatedHeight <= window.innerHeight - 16;
+      // Measure the rendered dialog instead of guessing its height. Copy wraps
+      // to more lines on mobile, so a fixed estimate can place the tour over
+      // the very controls it is meant to explain.
+      const tooltipHeight = dialogRef.current?.getBoundingClientRect().height ?? 240;
+      const below = bounds.bottom + 20 + tooltipHeight <= window.innerHeight - 16;
       const top = below
-        ? Math.min(window.innerHeight - estimatedHeight - 16, bounds.bottom + 18)
-        : Math.max(16, bounds.top - estimatedHeight - 18);
+        ? Math.min(window.innerHeight - tooltipHeight - 16, bounds.bottom + 18)
+        : Math.max(16, bounds.top - tooltipHeight - 18);
       const left = Math.max(16, Math.min(bounds.left, window.innerWidth - tooltipWidth - 16));
       setTooltip({ top, left });
     };
@@ -285,7 +299,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
           <span className="rounded-full border border-[#A77AFF]/25 bg-[#8957FF]/10 px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[.12em] text-[#C4A2FF]">
             Step {index + 1} / {steps.length}
           </span>
-          <button type="button" aria-label="Close tour" onClick={skip} className="rounded-md px-1.5 py-1 text-ink-500 transition-colors hover:bg-white/[.05] hover:text-white">
+          <button type="button" aria-label="Close tour" onClick={skip} className="focus-ring inline-flex h-10 min-w-10 items-center justify-center rounded-md px-2 py-1 text-ink-300 transition-colors hover:bg-white/[.05] hover:text-white">
             <Icon name="x" size={15} />
           </button>
         </div>
@@ -295,7 +309,7 @@ export function GuidedTour({ open, screen, onClose }: GuidedTourProps) {
           <ProgressBar value={(index + 1) / steps.length} />
         </div>
         <div className="mt-3 flex items-center justify-between gap-2">
-          <button type="button" onClick={skip} className="rounded-md px-2 py-1.5 text-[10px] font-medium text-ink-500 transition-colors hover:bg-white/[.04] hover:text-ink-200">
+          <button type="button" onClick={skip} className="focus-ring inline-flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-medium text-ink-300 transition-colors hover:bg-white/[.04] hover:text-white">
             Skip
           </button>
           <div className="flex items-center gap-1.5">

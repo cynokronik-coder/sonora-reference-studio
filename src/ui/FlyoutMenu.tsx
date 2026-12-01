@@ -89,13 +89,16 @@ export function FlyoutMenu({
     }
     setPinned(true);
     setOpen(true);
-    window.requestAnimationFrame(() => {
-      const firstControl = panelRef.current?.querySelector<HTMLElement>(
-        'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      (firstControl ?? panelRef.current)?.focus();
-    });
   };
+
+  // Focus the dialog container after a deliberate click-pinned open.
+  // Starting on the dialog itself avoids moving straight into a slider or
+  // switch and gives keyboard users a predictable place to begin.
+  // Hover previews must never steal focus.
+  useLayoutEffect(() => {
+    if (!open || !pinned) return;
+    panelRef.current?.focus();
+  }, [open, pinned]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -185,7 +188,7 @@ export function FlyoutMenu({
         aria-controls={panelId}
         aria-label={title || label || "Open settings"}
         onClick={handleTriggerClick}
-        className={`focus-ring inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-white/[.08] bg-[#171727]/90 px-2.5 py-1.5 text-[10px] font-medium text-ink-300 shadow-[0_1px_0_rgba(255,255,255,.025)_inset] transition-all duration-180 hover:border-[#A77AFF]/40 hover:bg-[#8957FF]/10 hover:text-[#C4A2FF] disabled:cursor-not-allowed disabled:opacity-40 ${open ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.12] text-[#C4A2FF]' : ''} ${triggerClassName}`}
+        className={`sonora-flyout-trigger focus-ring inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[.08] bg-[#171727]/90 px-3 py-2 text-[11px] font-medium text-ink-300 shadow-[0_1px_0_rgba(255,255,255,.025)_inset] transition-colors duration-180 hover:border-[#A77AFF]/40 hover:bg-[#8957FF]/10 hover:text-[#C4A2FF] disabled:cursor-not-allowed disabled:opacity-40 ${open ? 'border-[#A77AFF]/45 bg-[#8957FF]/[.12] text-[#C4A2FF]' : ''} ${triggerClassName}`}
       >
         <Icon name={icon} size={14} />
         {label && <span>{label}</span>}

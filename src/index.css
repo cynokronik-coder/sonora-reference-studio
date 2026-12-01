@@ -40,7 +40,7 @@
   --sonora-radius-card: 17px;
   --sonora-radius-control: 13px;
   --sonora-border-subtle: rgba(255, 255, 255, 0.075);
-  --sonora-shadow-panel: 0 1px 0 rgba(255,255,255,0.035) inset, 0 16px 44px -24px rgba(0,0,0,0.78);
+  --sonora-shadow-panel: 0 1px 0 rgba(255,255,255,0.035) inset;
 
   --grid: rgba(196, 162, 255, 0.045);
 }
@@ -81,10 +81,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   content: '';
-  background:
-    radial-gradient(ellipse at 82% 4%, rgba(117, 69, 234, 0.13), transparent 34%),
-    radial-gradient(ellipse at 52% 100%, rgba(137, 87, 255, 0.075), transparent 38%),
-    linear-gradient(145deg, rgba(255,255,255,0.012), transparent 42%);
+  background: linear-gradient(145deg, rgba(255,255,255,0.012), transparent 42%);
 }
 
 ::selection {
@@ -203,11 +200,11 @@ input[type='range']:focus-visible::-moz-range-thumb {
 
 .section-label {
   color: var(--sonora-text-muted);
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .wave-grid {
@@ -281,12 +278,15 @@ input[type='range']:focus-visible::-moz-range-thumb {
 }
 
 .sonora-button-motion {
-  transition: color 150ms var(--sonora-ease),
+  transition:
+    color 150ms var(--sonora-ease),
     background-color 150ms var(--sonora-ease),
     border-color 150ms var(--sonora-ease),
-    box-shadow 150ms var(--sonora-ease),
-    filter 150ms var(--sonora-ease),
     transform 160ms var(--sonora-ease-out);
+}
+
+.sonora-button-motion:active {
+  transform: scale(0.97);
 }
 
 @keyframes sonora-tour-pop {
@@ -344,3 +344,80 @@ textarea {
 /* Stable Studio workspace: switching Mix / Effects / EQ / Dynamics never changes the frame geometry. */
 .studio-fixed-frame { min-height: 0; min-width: 0; overflow: hidden; }
 .studio-workspace-title { flex: 0 0 240px; text-align: right; white-space: nowrap; }
+
+/* Inline help stays visually quiet while keeping a dependable interaction target. */
+.sonora-help-trigger {
+  width: 36px;
+  height: 36px;
+}
+
+.sonora-help-popover {
+  top: 36px;
+}
+
+@media (pointer: coarse) {
+  .sonora-help-trigger {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sonora-help-popover {
+    top: 44px;
+  }
+}
+
+
+/* Primary icon and contextual controls use pointer-aware hit areas. */
+.sonora-flyout-trigger {
+  min-height: 44px;
+}
+
+.sonora-flyout-icon-trigger {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.sonora-icon-button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+@media (pointer: fine) and (min-width: 640px) {
+  .sonora-flyout-trigger {
+    min-height: 40px;
+  }
+
+  .sonora-flyout-icon-trigger {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+@media (pointer: coarse) {
+  .sonora-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Landing-page tagline reveal: restrained color transition, with a reduced-motion fallback. */
+.sonora-tagline-word {
+  color: rgb(255 255 255 / 0.32);
+  transition: color 200ms var(--sonora-ease-out);
+}
+
+.sonora-tagline-word.is-visible {
+  color: rgb(255 255 255 / 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sonora-tagline-word {
+    color: rgb(255 255 255 / 1);
+    transition: none;
+  }
+}

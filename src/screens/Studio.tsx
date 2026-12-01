@@ -35,13 +35,18 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
   const audioMemory = useMemo(() => project
     ? estimateProjectAudioMemory(allAssetIds(project), assetBuffers)
     : null, [project, assetBuffers]);
-  const { selectedTrackId, selectTrack, importFiles, updateTrack, removeTrack, addTrack } = useApp();
+  const selectedTrackId = useApp((state) => state.selectedTrackId);
+  const selectTrack = useApp((state) => state.selectTrack);
+  const importFiles = useApp((state) => state.importFiles);
+  const updateTrack = useApp((state) => state.updateTrack);
+  const removeTrack = useApp((state) => state.removeTrack);
+  const addTrack = useApp((state) => state.addTrack);
   const picker = useFilePicker();
   const [focus, setFocus] = useState<Focus>({ scope: 'master', id: null });
   const [workspace, setWorkspace] = useState<Workspace>('arrangement');
   const [tracksOpen, setTracksOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
-  const [assistantOpen, setAssistantOpen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const assistantStageRef = useRef<HTMLDivElement | null>(null);
   const assistantPointerRef = useRef<AssistantPointer | null>(null);
   const [assistantWindowRect, setAssistantWindowRect] = useState<AssistantWindowRect | null>(null);
@@ -172,9 +177,9 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
-      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B]/92 px-6 shadow-[0_8px_28px_rgba(0,0,0,.16)] backdrop-blur-xl sm:px-8">
+      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/35 bg-gradient-to-br from-[#8957FF]/25 to-[#7545EA]/10 text-[#C4A2FF] shadow-violet-soft">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </div>
           <div className="min-w-0">
@@ -196,7 +201,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
         <nav aria-label="Studio navigation" className="no-scrollbar flex min-w-0 items-center justify-center gap-0.5 overflow-x-auto px-1">
           <button type="button" onClick={() => setWorkspace('arrangement')} aria-current="page" className="relative flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#8957FF]/15 px-4 text-xs font-medium text-white transition-colors sm:px-5 sm:text-sm">
             <Icon name="waveform" size={15} className="text-[#C4A2FF]" /> Studio
-            <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-gradient-to-r from-[#8957FF] to-[#C4A2FF]" />
+            <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />
           </button>
           <button type="button" onClick={() => useApp.getState().setScreen('reference')} className="focus-ring flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-medium text-ink-400 transition-colors hover:bg-white/[.04] hover:text-white sm:px-5 sm:text-sm">
             <Icon name="audio-lines" size={15} className="text-ink-500" /> Reference
@@ -215,14 +220,14 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <button type="button" data-tour="studio-tracks" onClick={() => setTracksOpen(true)} title="Manage tracks and buses" aria-label={`Open tracks, ${project.tracks.length} tracks`} className="inline-flex h-10 items-center rounded-lg border border-white/[.08] bg-white/[.025] px-2.5 text-xs text-ink-300 transition-colors hover:bg-white/[.06] hover:text-white">
             Tracks <span className="ml-1 text-ink-500">{project.tracks.length}</span>
           </button>
-          <Button size="sm" variant="primary" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /> Add audio</Button>
+          <Button size="sm" variant="primary" className="max-[375px]:!gap-1 max-[375px]:!px-3" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /> Add audio</Button>
           <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15">
             <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
           </button>
           <button type="button" onClick={() => useApp.getState().setScreen('settings')} aria-label="Settings" title="Settings" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#1D1D30] text-ink-300 transition-colors hover:border-[#A77AFF]/50 hover:text-white sm:inline-flex">
             <Icon name="sliders" size={17} />
           </button>
-          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-[#A77AFF]/40 bg-gradient-to-br from-[#8957FF]/35 to-[#7545EA]/15 text-[11px] font-semibold text-white transition hover:border-[#A77AFF]/70 hover:brightness-110 sm:flex">S</button>
+          <button type="button" onClick={() => onOpenAccount?.() ?? useApp.getState().setScreen('account')} aria-label="Open Sonora account" title="Account" className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-white/[.10] bg-[#171727] text-[11px] font-semibold text-ink-300 transition-colors hover:border-white/[.16] hover:bg-[#252538] hover:text-white sm:flex">S</button>
         </div>
       </header>
 
@@ -245,7 +250,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                 description="Secondary channel controls. The main level, mute and solo controls stay visible beside the timeline."
                 placement="bottom-start"
                 width="md"
-                triggerClassName="!h-8 !min-h-8 !w-8 !px-0 !py-0"
+                triggerClassName="sonora-flyout-icon-trigger"
                 disabled={!activeTrack}
               >
                 {activeTrack ? (
@@ -264,7 +269,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                   </>
                 ) : <p className="text-2xs text-ink-500">Select a track to edit its secondary channel settings.</p>}
               </FlyoutMenu>
-              <button type="button" title="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-all hover:bg-[#8957FF]/25">
+              <button type="button" title="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-10 w-10 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
                 <Icon name="plus" size={16} />
               </button>
             </div>
@@ -282,8 +287,8 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                         <Icon name={trackIcon} size={25} className="shrink-0" style={{ color: track.color }} />
                         <span className="min-w-0 truncate text-[11px] font-medium text-ink-100">{track.name}</span>
                       </button>
-                      <button type="button" title={track.soloed ? 'Unsolo track' : 'Solo track'} aria-pressed={track.soloed} onClick={() => updateTrack(track.id, { soloed: !track.soloed })} className={`h-7 min-w-7 rounded-lg border px-1 text-[10px] font-semibold transition-colors ${track.soloed ? 'border-[#A77AFF]/50 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.08] bg-[#171727] text-ink-500 hover:text-ink-100'}`}>S</button>
-                      <button type="button" title={track.muted ? 'Unmute track' : 'Mute track'} aria-pressed={track.muted} onClick={() => updateTrack(track.id, { muted: !track.muted })} className={`h-6 min-w-6 rounded-md border px-1 text-[9px] font-semibold transition-colors ${track.muted ? 'border-signal-red/40 bg-signal-red/10 text-signal-red' : 'border-white/[.08] bg-[#171727] text-ink-500 hover:text-ink-100'}`}>M</button>
+                      <button type="button" title={track.soloed ? 'Unsolo track' : 'Solo track'} aria-label={track.soloed ? `Unsolo ${track.name}` : `Solo ${track.name}`} aria-pressed={track.soloed} onClick={() => updateTrack(track.id, { soloed: !track.soloed })} className={`h-8 min-w-8 rounded-lg border px-1 text-[10px] font-semibold transition-colors ${track.soloed ? 'border-[#A77AFF]/50 bg-[#8957FF]/20 text-[#C4A2FF]' : 'border-white/[.08] bg-[#171727] text-ink-500 hover:text-ink-100'}`}>S</button>
+                      <button type="button" title={track.muted ? 'Unmute track' : 'Mute track'} aria-label={track.muted ? `Unmute ${track.name}` : `Mute ${track.name}`} aria-pressed={track.muted} onClick={() => updateTrack(track.id, { muted: !track.muted })} className={`h-8 min-w-8 rounded-md border px-1 text-[9px] font-semibold transition-colors ${track.muted ? 'border-signal-red/40 bg-signal-red/10 text-signal-red' : 'border-white/[.08] bg-[#171727] text-ink-500 hover:text-ink-100'}`}>M</button>
                     </div>
                     <div className="mt-1 flex items-center gap-2 pl-7">
                       <input aria-label={`${track.name} volume`} type="range" min={-60} max={6} step={0.5} value={track.volumeDb} onChange={(event) => updateTrack(track.id, { volumeDb: Number(event.target.value) })} className="min-w-0 flex-1" />
@@ -320,7 +325,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <div className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/[.07] bg-[#11111F] px-5">
             <div className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
               {(['arrangement', 'mixer', 'processing'] as Workspace[]).map((tab) => (
-                <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={`rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors ${workspace === tab ? 'bg-[#8957FF]/20 text-[#C4A2FF] shadow-violet-soft' : 'text-ink-500 hover:text-ink-200'}`}>
+                <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={`rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors ${workspace === tab ? 'bg-[#8957FF]/20 text-[#C4A2FF]' : 'text-ink-500 hover:text-ink-200'}`}>
                   {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
                 </button>
               ))}
@@ -383,7 +388,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                 { id: 'dynamics', label: 'Dynamics', icon: 'activity' as const, action: () => { setWorkspace('processing'); setProcessingCategory('dynamics'); }, active: workspace === 'processing' && processingCategory === 'dynamics' },
                 { id: 'export', label: 'Export', icon: 'download' as const, action: () => useApp.getState().setScreen('export'), active: false },
               ].map((item) => (
-                <button key={item.id} type="button" onClick={item.action} aria-pressed={item.active} className={`group flex h-[76px] flex-col items-center justify-center gap-2 rounded-2xl border transition-colors duration-150 sm:h-[84px] sm:gap-2.5 ${item.active ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-white shadow-violet-soft' : 'border-white/[.055] bg-[#171727]/70 text-ink-400 hover:border-white/[.14] hover:bg-[#1D1D30] hover:text-ink-100'}`}>
+                <button key={item.id} type="button" onClick={item.action} aria-pressed={item.active} className={`group flex h-[76px] flex-col items-center justify-center gap-2 rounded-2xl border transition-colors duration-150 sm:h-[84px] sm:gap-2.5 ${item.active ? 'border-[#A77AFF]/55 bg-[#8957FF]/15 text-white' : 'border-white/[.055] bg-[#171727]/70 text-ink-400 hover:border-white/[.14] hover:bg-[#1D1D30] hover:text-ink-100'}`}>
                   <Icon name={item.icon} size={24} className={item.active ? 'text-[#C4A2FF]' : 'text-ink-400 group-hover:text-ink-100'} />
                   <span className="text-xs font-semibold sm:text-sm">{item.label}</span>
                 </button>

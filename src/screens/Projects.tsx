@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import { useApp } from '../state/store';
-import { Badge, Button, EmptyState, Panel } from '../ui/Primitives';
+import { AUDIO_ACCEPT, Badge, Button, EmptyState, Panel, useFilePicker } from '../ui/Primitives';
 
 export default function Projects() {
-  const { projects, createProject, openProject, deleteProjectById, duplicateProjectById } = useApp();
+  const projects = useApp((state) => state.projects);
+  const createProject = useApp((state) => state.createProject);
+  const openProject = useApp((state) => state.openProject);
+  const deleteProjectById = useApp((state) => state.deleteProjectById);
+  const duplicateProjectById = useApp((state) => state.duplicateProjectById);
+  const importFiles = useApp((state) => state.importFiles);
+  const picker = useFilePicker();
   const [search, setSearch] = useState('');
+  const importSong = () => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'));
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const filtered = projects.filter((project) => project.name.toLowerCase().includes(search.toLowerCase()));
 
@@ -12,21 +19,25 @@ export default function Projects() {
     <div className="mx-auto max-w-[1400px] space-y-5 p-5 sm:p-6 lg:p-7">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="section-label">Workspace</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink-100">Projects</h1>
+          <h1 className="text-2xl font-semibold text-ink-100">Projects</h1>
           <p className="mt-1 text-sm text-ink-400">Stored locally in this browser, including the original audio files.</p>
         </div>
-        <div data-tour="projects-create" className="flex gap-2">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search projects…"
-            className="focus-ring rounded border border-ink-600 bg-ink-900 px-2 py-1.5 text-xs text-ink-100 placeholder:text-ink-500"
-          />
-          <Button variant="primary" onClick={() => void createProject()}>
-            New project
-          </Button>
-        </div>
+        {projects.length > 0 && (
+          <div data-tour="projects-create" className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
+            <label className="sr-only" htmlFor="project-search">Search projects</label>
+            <input
+              id="project-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search projects…"
+              className="focus-ring min-h-11 min-w-0 flex-1 rounded-xl border border-ink-600 bg-ink-900 px-3 text-sm text-ink-100 placeholder:text-ink-500 sm:w-56 sm:flex-none"
+            />
+            <Button variant="primary" onClick={() => void createProject()}>
+              New project
+            </Button>
+          </div>
+        )}
       </header>
 
       <Panel dataTour="projects-list">
@@ -36,12 +47,23 @@ export default function Projects() {
             description={
               projects.length
                 ? 'Try a different search term.'
-                : 'Create a project to start importing audio and generating an editable processing chain.'
+                : 'Start with a song you want to improve, or create an empty workspace and add audio later. Your original audio stays untouched.'
             }
             action={
-              <Button size="sm" variant="primary" onClick={() => void createProject()}>
-                Create project
-              </Button>
+              projects.length ? (
+                <Button size="sm" variant="primary" onClick={() => setSearch('')}>
+                  Clear search
+                </Button>
+              ) : (
+                <div data-tour={projects.length === 0 ? "projects-create" : undefined} className="flex flex-wrap items-center justify-center gap-2">
+                  <Button variant="primary" onClick={importSong}>
+                    Import a song
+                  </Button>
+                  <Button onClick={() => void createProject()}>
+                    Create blank project
+                  </Button>
+                </div>
+              )
             }
           />
         ) : (
@@ -53,8 +75,9 @@ export default function Projects() {
                     <span className="truncate text-xs text-ink-100">{entry.name}</span>
                     {entry.hasReference && <Badge tone="info">reference</Badge>}
                   </div>
-                  <div className="mt-0.5 font-mono text-2xs text-ink-500">
-                    edited {new Date(entry.updatedAt).toLocaleString()} · {entry.trackCount} tracks
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink-400">
+                    <span>Edited {new Date(entry.updatedAt).toLocaleDateString()}</span>
+                    <span>{entry.trackCount} tracks</span>
                   </div>
                 </button>
                 <div className="flex gap-1.5">

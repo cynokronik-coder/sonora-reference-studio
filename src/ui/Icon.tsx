@@ -10,6 +10,7 @@ export type SonoraIconName =
   | 'clock'
   | 'download'
   | 'equalizer'
+  | 'expand'
   | 'folder'
   | 'guitar'
   | 'headphones'
@@ -21,6 +22,9 @@ export type SonoraIconName =
   | 'repeat'
   | 'search'
   | 'settings'
+  | 'square'
+  | 'undo'
+  | 'redo'
   | 'skip-back'
   | 'skip-forward'
   | 'sliders'
@@ -47,6 +51,7 @@ const ICON_PATHS: Record<SonoraIconName, string[]> = {
   clock: ['M12 8v4l3 2', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
   download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5', 'M12 15V3'],
   equalizer: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M2 14h4', 'M10 8h4', 'M18 16h4'],
+  expand: ['M8 3H5a2 2 0 0 0-2 2v3', 'M16 3h3a2 2 0 0 1 2 2v3', 'M21 16v3a2 2 0 0 1-2 2h-3', 'M8 21H5a2 2 0 0 1-2-2v-3'],
   folder: ['M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'],
   guitar: ['m11 3 2 2-3 3-2-2 3-3Z', 'm8 8-5 5a2 2 0 0 0 3 3l5-5', 'm13 5 6 6', 'M16 8l2-2 3 3-2 2'],
   headphones: ['M3 14v-3a9 9 0 0 1 18 0v3', 'M3 14h4v7H5a2 2 0 0 1-2-2Z', 'M21 14h-4v7h2a2 2 0 0 0 2-2Z'],
@@ -58,6 +63,9 @@ const ICON_PATHS: Record<SonoraIconName, string[]> = {
   repeat: ['m17 2 4 4-4 4', 'M3 11V9a3 3 0 0 1 3-3h15', 'm7 22-4-4 4-4', 'M21 13v2a3 3 0 0 1-3 3H3'],
   search: ['m20 20-4.5-4.5', 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z'],
   settings: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z', 'M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.4l-.1.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.6-1l-.2.1-3-1.7.1-.2a1.7 1.7 0 0 0-.4-1.8l-.1-.1v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.6l-.1-.2 1.7-3 .2.1a1.7 1.7 0 0 0 1.8-.4l.1-.1h3.4l.1.2a1.7 1.7 0 0 0 1.6 1l.2-.1 3 1.7-.1.2a1.7 1.7 0 0 0 .4 1.8l.1.1v3.4Z'],
+  square: ['M6 6h12v12H6Z'],
+  undo: ['M9 14 4 9l5-5', 'M4 9h11a6 6 0 0 1 0 12h-1'],
+  redo: ['m15 14 5-5-5-5', 'M20 9H9a6 6 0 0 0 0 12h1'],
   'skip-back': ['M19 5 9 12l10 7Z', 'M5 5v14'],
   'skip-forward': ['m5 5 10 7-10 7Z', 'M19 5v14'],
   sliders: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M2 14h4', 'M10 8h4', 'M18 16h4'],

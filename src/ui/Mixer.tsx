@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { BusState, TrackState } from '../audio/model/types';
 import { useApp } from '../state/store';
 import { assistantSuggestions } from '../state/store';
@@ -9,11 +9,28 @@ import { Icon } from './Icon';
 import { LevelMeter, useMeters } from './viz';
 
 export function TransportBar() {
-  const { transport, togglePlay, stop, setLoop, undo, redo, monitorDb, setMonitorDb, project } = useApp();
+  const transport = useApp((state) => state.transport);
+  const togglePlay = useApp((state) => state.togglePlay);
+  const stop = useApp((state) => state.stop);
+  const setLoop = useApp((state) => state.setLoop);
+  const undo = useApp((state) => state.undo);
+  const redo = useApp((state) => state.redo);
+  const monitorDb = useApp((state) => state.monitorDb);
+  const setMonitorDb = useApp((state) => state.setMonitorDb);
+  const project = useApp((state) => state.project);
   const [loopStart, setLoopStart] = useState(transport.loopStart);
   const [loopEnd, setLoopEnd] = useState(transport.loopEnd);
   const [toolsOpen, setToolsOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement | null>(null);
+  const toolsTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const toolsPanelRef = useRef<HTMLDivElement | null>(null);
+
+  const closeTools = () => {
+    // The trigger remains mounted when the non-modal popover closes, so restore
+    // focus synchronously before React removes the panel from the DOM.
+    setToolsOpen(false);
+    toolsTriggerRef.current?.focus();
+  };
   useEffect(() => setLoopStart(transport.loopStart), [transport.loopStart]);
   useEffect(() => setLoopEnd(transport.loopEnd), [transport.loopEnd]);
   useEffect(() => {
@@ -22,7 +39,10 @@ export function TransportBar() {
       if (moreRef.current && event.target instanceof Node && !moreRef.current.contains(event.target)) setToolsOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setToolsOpen(false);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeTools();
+      }
     };
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
@@ -31,6 +51,12 @@ export function TransportBar() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [toolsOpen]);
+
+  useLayoutEffect(() => {
+    if (!toolsOpen) return;
+    toolsPanelRef.current?.focus();
+  }, [toolsOpen]);
+
   const duration = transport.duration || 0;
 
   return (
@@ -42,9 +68,9 @@ export function TransportBar() {
           className="focus-ring flex h-11 w-11 items-center justify-center rounded-full border border-[#A77AFF]/55 bg-gradient-to-br from-[#8957FF] to-[#7545EA] text-white shadow-violet hover:brightness-110"
           title={transport.playing ? 'Pause (space)' : 'Play (space)'}
         >
-          {transport.playing ? '❚❚' : '▶'}
+          <Icon name={transport.playing ? 'pause' : 'play'} size={18} />
         </button>
-        <IconButton title="Stop and return to start" onClick={stop}>■</IconButton>
+        <IconButton title="Stop and return to start" onClick={stop} ><Icon name="square" size={13} /></IconButton>
         <div className="ml-2 font-mono text-sm tabular-nums text-ink-100">
           {formatTime(transport.position)}
           <span className="text-ink-500"> / {formatTime(duration)}</span>
@@ -52,24 +78,25 @@ export function TransportBar() {
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
-        <IconButton title="Undo (Ctrl/Cmd+Z)" onClick={undo}>↶</IconButton>
-        <IconButton title="Redo (Ctrl/Cmd+Shift+Z)" onClick={redo}>↷</IconButton>
+        <IconButton title="Undo (Ctrl/Cmd+Z)" onClick={undo}><Icon name="undo" size={16} /></IconButton>
+        <IconButton title="Redo (Ctrl/Cmd+Shift+Z)" onClick={redo}><Icon name="redo" size={16} /></IconButton>
         <div className="relative" ref={moreRef}>
           <button
+            ref={toolsTriggerRef}
             type="button"
             aria-haspopup="dialog"
             aria-expanded={toolsOpen}
             aria-controls="transport-more-tools"
             onClick={() => setToolsOpen((open) => !open)}
-            className={`focus-ring inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold transition-all ${toolsOpen ? 'border-[#A77AFF]/40 bg-[#8957FF]/[.12] text-[#C4A2FF]' : 'border-white/[.07] bg-transparent text-ink-300 hover:border-white/[.14] hover:bg-white/[.045] hover:text-white'}`}
+            className={`focus-ring inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold transition-colors ${toolsOpen ? 'border-[#A77AFF]/40 bg-[#8957FF]/[.12] text-[#C4A2FF]' : 'border-white/[.07] bg-transparent text-ink-300 hover:border-white/[.14] hover:bg-white/[.045] hover:text-white'}`}
           >
             <Icon name="sliders" size={16} /> More tools <Icon name="chevron-down" size={14} className={`transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
           </button>
           {toolsOpen && (
-            <div id="transport-more-tools" role="dialog" aria-label="More playback tools" className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-white/[.10] bg-[#151426]/[.98] p-4 text-left shadow-floating backdrop-blur-xl">
+            <div ref={toolsPanelRef} id="transport-more-tools" role="dialog" aria-label="More playback tools" tabIndex={-1} className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-white/[.10] bg-[#151426]/[.98] p-4 text-left shadow-floating backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-ink-100">More playback tools</p>
-                <button type="button" onClick={() => setToolsOpen(false)} className="rounded px-1 text-ink-500 hover:text-ink-100" aria-label="Close playback tools">×</button>
+                <button type="button" onClick={closeTools} className="focus-ring rounded px-1 text-ink-500 hover:text-ink-100" aria-label="Close playback tools">×</button>
               </div>
               <div className="mt-3">
                 <div className="flex items-center justify-between gap-2">
@@ -187,7 +214,7 @@ function StripShell({
     <div
       onClick={onSelect}
       style={{ width, borderTopColor: accent }}
-      className={`flex shrink-0 cursor-pointer flex-col gap-2 rounded-xl border border-t-2 bg-[#171727]/90 p-2.5 shadow-panel transition-all duration-180 ${
+      className={`flex shrink-0 cursor-pointer flex-col gap-2 rounded-xl border border-t-2 bg-[#171727]/90 p-2.5 shadow-panel transition-[background-color,border-color,box-shadow] duration-180 ${
         selected ? 'border-[#A77AFF]/55 ring-1 ring-inset ring-[#8957FF]/20 shadow-violet-soft' : 'border-white/[.07] hover:border-white/[.12]'
       }`}
     >
@@ -393,18 +420,16 @@ function MasterStrip({ selected, onSelect }: { selected: boolean; onSelect: () =
 }
 
 export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClose?: () => void; onExpand?: () => void; draggable?: boolean } = {}) {
-  const {
-    project,
-    chat,
-    assistantProposal,
-    assistantScope,
-    setAssistantScope,
-    sendAssistantMessage,
-    applyAssistantProposal,
-    rejectAssistantProposal,
-    selectedTrackId,
-    busy,
-  } = useApp();
+  const project = useApp((state) => state.project);
+  const chat = useApp((state) => state.chat);
+  const assistantProposal = useApp((state) => state.assistantProposal);
+  const assistantScope = useApp((state) => state.assistantScope);
+  const setAssistantScope = useApp((state) => state.setAssistantScope);
+  const sendAssistantMessage = useApp((state) => state.sendAssistantMessage);
+  const applyAssistantProposal = useApp((state) => state.applyAssistantProposal);
+  const rejectAssistantProposal = useApp((state) => state.rejectAssistantProposal);
+  const selectedTrackId = useApp((state) => state.selectedTrackId);
+  const busy = useApp((state) => state.busy);
   const [input, setInput] = useState('');
   const [aiStatus, setAiStatus] = useState<SonoraAiStatus | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -444,12 +469,12 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
 
   return (
     <div className="flex h-full min-h-0 min-w-0 w-full flex-col overflow-hidden">
-      <div data-assistant-drag-handle={draggable ? '' : undefined} className={`flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-white/[.07] px-4 py-3 sm:flex-nowrap sm:items-center sm:px-5 sm:py-4 ${draggable ? 'cursor-grab touch-none select-none active:cursor-grabbing' : ''}`}>
+      <div data-assistant-drag-handle={draggable ? '' : undefined} className={`flex min-w-0 flex-wrap items-start justify-between gap-y-3 border-b border-white/[.07] sm:flex-nowrap sm:items-center ${draggable ? 'gap-x-2 px-3 py-3 sm:px-3 sm:py-3' : 'gap-x-4 px-4 py-3 sm:px-5 sm:py-4'} ${draggable ? 'cursor-grab touch-none select-none active:cursor-grabbing' : ''}`}>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-[-.02em] text-ink-100 sm:text-lg">
             {draggable && <span aria-hidden="true" className="text-xs tracking-[-.2em] text-ink-500">⠿</span>}
             <Icon name="sparkles" size={15} className="shrink-0 text-[#A77AFF]" />
-            <span className="truncate">Sonora AI</span>
+            <span className={draggable ? 'whitespace-nowrap' : 'truncate'}>Sonora AI</span>
           </div>
           
           {track && (
@@ -459,16 +484,27 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
             </div>
           )}
         </div>
-        <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1 sm:w-auto sm:shrink-0">
+        <div className={`flex min-w-0 flex-wrap items-center justify-end gap-1 ${draggable ? 'w-auto shrink-0' : 'w-full sm:w-auto sm:shrink-0'}`}>
           {aiStatus?.configured ? (
-            <Badge tone="accent">AI online</Badge>
+            <Badge tone="accent">{draggable ? 'Online' : 'AI online'}</Badge>
           ) : (
-            <Badge tone="neutral">Offline mode</Badge>
+            <Badge tone="neutral">{draggable ? 'Offline' : 'Offline mode'}</Badge>
           )}
           <HelpTip title="How Sonora AI works" steps={['The AI receives project metadata and measured analysis, not the raw audio file.', 'It can request local audio analysis when a report is missing.', 'It proposes real processors and parameter changes from the DSP registry.', 'Nothing is changed until you accept the proposal.']}>
             The connected model reasons about your project. If the API is not configured, Sonora uses its built-in offline command interpreter.
           </HelpTip>
-          {onExpand && <button type="button" onClick={onExpand} title="Open AI Assistant full screen" aria-label="Open AI Assistant full screen" className="focus-ring flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-2.5 text-xs font-semibold text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/15">⤢ <span className="hidden md:inline">Full screen</span></button>}
+          {onExpand && (
+            <button
+              type="button"
+              onClick={onExpand}
+              title="Open AI Assistant full screen"
+              aria-label="Open AI Assistant full screen"
+              className={`focus-ring flex h-9 shrink-0 items-center justify-center rounded-xl border border-[#A77AFF]/25 bg-[#8957FF]/[.08] text-xs font-semibold text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/15 ${draggable ? 'w-9 px-0' : 'gap-1.5 px-2.5'}`}
+            >
+              <Icon name="expand" size={14} />
+              {!draggable && <span>Full screen</span>}
+            </button>
+          )}
           <button type="button" onClick={() => { if (onClose) onClose(); else useApp.getState().toggleAssistant(); }} aria-label="Close assistant" className="focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base text-ink-500 transition-colors hover:bg-white/[.05] hover:text-ink-100">×</button>
         </div>
       </div>

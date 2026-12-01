@@ -194,7 +194,7 @@ const RESOURCES = [
 export default function Learn() {
   const [topic, setTopic] = useState<Topic>('start');
   const [expanded, setExpanded] = useState<string | null>('reference');
-  const { mode } = useApp();
+  const mode = useApp((state) => state.mode);
   const lessons = LESSONS.filter((lesson) => topic === 'tools' ? false : lesson.topic === topic);
   const openWorkspace = (screen: 'studio' | 'reference' | 'mastering' | 'export') => {
     const state = useApp.getState();

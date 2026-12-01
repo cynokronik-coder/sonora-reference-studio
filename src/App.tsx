@@ -20,25 +20,38 @@ import { AssistantPanel } from './ui/Mixer';
 import { CommandPalette } from './ui/CommandPalette';
 import { realtimeHost } from './audio/engine/realtime';
 
-const NAV: { screen: Screen; label: string; glyph: string; requiresProject?: boolean }[] = [
-  { screen: 'dashboard', label: 'Dashboard', glyph: '◫' },
-  { screen: 'projects', label: 'Projects', glyph: '▤' },
-  { screen: 'plans', label: 'Plans & Add-ons', glyph: '✦' },
-  { screen: 'account', label: 'Account', glyph: '◉' },
-  { screen: 'studio', label: 'Mixing Studio', glyph: '⌁', requiresProject: true },
-  { screen: 'reference', label: 'Reference Match', glyph: '◎', requiresProject: true },
-  { screen: 'mastering', label: 'Mastering', glyph: '▮', requiresProject: true },
-  { screen: 'presets', label: 'Preset Library', glyph: '♪', requiresProject: true },
-  { screen: 'analysis', label: 'Audio Analysis', glyph: '∿', requiresProject: true },
-  { screen: 'export', label: 'Export Center', glyph: '⤓', requiresProject: true },
-  { screen: 'learn', label: 'Learn & Help', glyph: '✳' },
-  { screen: 'settings', label: 'Settings', glyph: '⚙' },
+const NAV: { screen: Screen; requiresProject?: boolean }[] = [
+  { screen: 'dashboard' },
+  { screen: 'projects' },
+  { screen: 'plans' },
+  { screen: 'account' },
+  { screen: 'studio', requiresProject: true },
+  { screen: 'reference', requiresProject: true },
+  { screen: 'mastering', requiresProject: true },
+  { screen: 'presets', requiresProject: true },
+  { screen: 'analysis', requiresProject: true },
+  { screen: 'export', requiresProject: true },
+  { screen: 'learn' },
+  { screen: 'settings' },
 ];
 
 
 
 export default function App() {
-  const { screen, setScreen, project, init, mode, setMode, busy, toast, setToast, undo, redo, saveNow, engineError, storageError } = useApp();
+  const screen = useApp((state) => state.screen);
+  const setScreen = useApp((state) => state.setScreen);
+  const project = useApp((state) => state.project);
+  const init = useApp((state) => state.init);
+  const mode = useApp((state) => state.mode);
+  const setMode = useApp((state) => state.setMode);
+  const busy = useApp((state) => state.busy);
+  const toast = useApp((state) => state.toast);
+  const setToast = useApp((state) => state.setToast);
+  const undo = useApp((state) => state.undo);
+  const redo = useApp((state) => state.redo);
+  const saveNow = useApp((state) => state.saveNow);
+  const engineError = useApp((state) => state.engineError);
+  const storageError = useApp((state) => state.storageError);
   const [showLanding, setShowLanding] = useState(() => {
     const hash = window.location.hash;
     const route = hash.slice(1) as Screen;
@@ -269,9 +282,9 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed bottom-4 left-1/2 z-50 max-w-xl -translate-x-1/2 rounded-xl border border-white/[.10] bg-[#151426]/95 px-4 py-2.5 text-xs text-ink-100 shadow-floating backdrop-blur-xl">
+        <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-4 left-1/2 z-50 max-w-xl -translate-x-1/2 rounded-xl border border-white/[.10] bg-[#151426]/95 px-4 py-2.5 text-xs text-ink-100 shadow-floating backdrop-blur-xl">
           {toast}
-          <button type="button" className="ml-3 text-ink-500 hover:text-ink-100" onClick={() => setToast(null)}>×</button>
+          <button type="button" aria-label="Dismiss notification" className="ml-3 text-ink-500 hover:text-ink-100" onClick={() => setToast(null)}>×</button>
         </div>
       )}
     </div>
