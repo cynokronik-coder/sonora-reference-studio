@@ -600,7 +600,6 @@ export const useApp = create<AppState>((set, get) => ({
       realtimeHost.pushProject(project);
       void get().init();
 
-      const buffers: Record<string, AssetBuffer> = {};
       let count = 0;
       const total = Math.max(1, assets.length);
 
@@ -656,8 +655,6 @@ export const useApp = create<AppState>((set, get) => ({
             sampleRate: project.sampleRate,
             peaks: computePeaks(converted.L, converted.R),
           };
-          buffers[meta.id] = buffer;
-
           // Keep the main-thread buffer and AudioWorklet in sync as soon as
           // this asset is ready; previously loaded assets are not recopied.
           realtimeHost.loadAssets([{
