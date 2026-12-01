@@ -5,6 +5,7 @@ import { Icon } from '../ui/Icon';
 import { getSonoraAiStatus, type SonoraAiStatus } from '../audio/ai/client';
 import { realtimeHost } from '../audio/engine/realtime';
 import { ScreenTransition } from '../ui/ScreenTransition';
+import { SUPPORTED_LANGUAGES, type LanguageCode, useI18n } from '../i18n';
 
 type SettingsSection = 'ai' | 'interface' | 'audio' | 'project' | 'storage' | 'about';
 
@@ -18,6 +19,7 @@ const NOT_IMPLEMENTED = [
 ];
 
 export default function Settings() {
+  const { language, setLanguage, t } = useI18n();
   const project = useApp((state) => state.project);
   const mode = useApp((state) => state.mode);
   const setMode = useApp((state) => state.setMode);
@@ -54,7 +56,22 @@ export default function Settings() {
             <h1 className="text-2xl font-semibold tracking-[-.025em] text-white">Settings</h1>
             <p className="mt-1 text-sm text-ink-400">Configure your workspace, audio engine and connected services.</p>
           </div>
-          <Badge tone="neutral">Local-first workspace</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 rounded-xl border border-white/[.08] bg-[#0D0D1B]/70 px-2.5 py-1.5">
+              <span className="text-2xs text-ink-500">{t('Language')}</span>
+              <select
+                aria-label={t('Language')}
+                value={language}
+                onChange={(event) => setLanguage(event.target.value as LanguageCode)}
+                className="max-w-[170px] bg-transparent text-xs text-ink-100 outline-none"
+              >
+                {SUPPORTED_LANGUAGES.map((item) => (
+                  <option key={item.code} value={item.code} className="bg-[#151426] text-white">{item.name}</option>
+                ))}
+              </select>
+            </label>
+            <Badge tone="neutral">Local-first workspace</Badge>
+          </div>
         </div>
       </header>
 
