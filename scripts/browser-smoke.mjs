@@ -787,17 +787,20 @@ try {
       await page.getByRole('button', { name: 'Interface', exact: true }).click();
       const settingsExit = page.locator('[data-tour="settings-content"] .sonora-transition-exit');
       await settingsExit.waitFor({ state: 'visible' });
-      assert.equal(await settingsExit.evaluate((element) => getComputedStyle(element).animationDuration).replace('0.22s', '220ms'), '220ms',
-        'Settings section exit should use a 220ms fade');
+      const settingsExitDuration = await settingsExit.evaluate((element) => getComputedStyle(element).animationDuration);
+      const settingsExitSeconds = Number.parseFloat(settingsExitDuration) * (settingsExitDuration.endsWith('ms') ? 0.001 : 1);
+      assert.ok(Math.abs(settingsExitSeconds - 0.22) < 0.002, `Settings section exit should use a 220ms fade; got ${settingsExitDuration}`);
       const settingsEnter = page.locator('[data-tour="settings-content"] .sonora-transition-enter');
       await settingsEnter.waitFor({ state: 'visible' });
-      assert.equal(await settingsEnter.evaluate((element) => getComputedStyle(element).animationDuration).replace('0.28s', '280ms'), '280ms',
-        'Settings section entry should use a 280ms fade');
+      const settingsEnterDuration = await settingsEnter.evaluate((element) => getComputedStyle(element).animationDuration);
+      const settingsEnterSeconds = Number.parseFloat(settingsEnterDuration) * (settingsEnterDuration.endsWith('ms') ? 0.001 : 1);
+      assert.ok(Math.abs(settingsEnterSeconds - 0.28) < 0.002, `Settings section entry should use a 280ms fade; got ${settingsEnterDuration}`);
       await page.getByRole('button', { name: 'AI assistant', exact: true }).click();
       const settingsReturnExit = page.locator('[data-tour="settings-content"] .sonora-transition-exit');
       await settingsReturnExit.waitFor({ state: 'visible' });
-      assert.equal(await settingsReturnExit.evaluate((element) => getComputedStyle(element).animationDuration).replace('0.22s', '220ms'), '220ms',
-        'Settings return transition should use a 220ms fade');
+      const settingsReturnDuration = await settingsReturnExit.evaluate((element) => getComputedStyle(element).animationDuration);
+      const settingsReturnSeconds = Number.parseFloat(settingsReturnDuration) * (settingsReturnDuration.endsWith('ms') ? 0.001 : 1);
+      assert.ok(Math.abs(settingsReturnSeconds - 0.22) < 0.002, `Settings return transition should use a 220ms fade; got ${settingsReturnDuration}`);
     }
   }
 
