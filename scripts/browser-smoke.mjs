@@ -631,8 +631,10 @@ try {
   await dynamicEqThreshold.waitFor({ state: 'visible' });
   assert.equal(Number(await dynamicEqThreshold.getAttribute('aria-valuenow')), -28,
     'Applying a Dynamic EQ preset should immediately update the connected control value');
-  assert.equal(await page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]').count(), 1,
+  const dynamicEqRatio = page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]');
+  assert.equal(await dynamicEqRatio.count(), 1,
     'Engineer mode should expose the advanced Dynamic EQ ratio parameter');
+  const dynamicEqRatioBeforeModeChange = await dynamicEqRatio.getAttribute('aria-valuenow');
 
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
@@ -642,14 +644,23 @@ try {
   await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
   assert.equal(await page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]').count(), 0,
     'Beginner mode should hide advanced DSP controls');
+  assert.equal(await page.getByRole('heading', { name: 'A/B comparison', exact: true }).count(), 0,
+    'Beginner mode should hide advanced mastering comparisons');
+  assert.equal(await page.getByRole('slider', { name: 'Target loudness' }).count(), 0,
+    'Beginner mode should keep custom mastering targets hidden');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Interface', exact: true }).click();
   await page.getByRole('button', { name: /^Engineer\b/ }).click();
   await page.getByRole('button', { name: 'Mastering', exact: true }).click();
   await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
-  assert.equal(await page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]').count(), 1,
+  const restoredDynamicEqRatio = page.locator('[data-dsp-control="knob"][data-dsp-param="b0_ratio"]');
+  assert.equal(await restoredDynamicEqRatio.count(), 1,
     'Engineer mode should restore advanced DSP controls');
+  assert.equal(await restoredDynamicEqRatio.getAttribute('aria-valuenow'), dynamicEqRatioBeforeModeChange,
+    'Switching interface modes must not change existing DSP parameter values');
+  await page.getByRole('heading', { name: 'A/B comparison', exact: true }).waitFor({ state: 'visible' });
+  await page.getByRole('slider', { name: 'Target loudness' }).waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   await checkNoHorizontalOverflow(page, 390);
   await assertControlInsideViewport(page, dynamicEqThreshold, 'Dynamic EQ threshold knob', 390);
