@@ -4,6 +4,7 @@ import { Badge, Button, EmptyState, InfoRow, Panel, Tabs, Toggle } from '../ui/P
 import { Icon } from '../ui/Icon';
 import { getSonoraAiStatus, type SonoraAiStatus } from '../audio/ai/client';
 import { realtimeHost } from '../audio/engine/realtime';
+import { ScreenTransition } from '../ui/ScreenTransition';
 
 type SettingsSection = 'ai' | 'interface' | 'audio' | 'project' | 'storage' | 'about';
 
@@ -73,6 +74,7 @@ export default function Settings() {
       </div>
 
       <div data-tour="settings-content">
+      <ScreenTransition transitionKey={section} enterDurationMs={280} exitDurationMs={220}>
       {section === 'ai' && (
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Panel title="Sonora AI assistant" subtitle="Connection status and safe processing workflow." right={<Badge tone={aiStatus?.configured ? 'accent' : 'neutral'}>{aiStatus?.configured ? 'Connected' : 'Offline fallback'}</Badge>}>
@@ -257,6 +259,7 @@ export default function Settings() {
           </div>
         </div>
       )}
+      </ScreenTransition>
       </div>
     </div>
   );
