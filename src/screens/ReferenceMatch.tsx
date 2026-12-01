@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, HelpTip, InfoRow, Panel, ParamSlider, Select, Toggle, useFilePicker } from '../ui/Primitives';
@@ -34,6 +35,7 @@ function automaticSectionLabel(section: MatchSettings['targetSection']): string 
 }
 
 export default function ReferenceMatch() {
+  const { t } = useI18n();
   const project = useApp((state) => state.project);
   const assets = useApp((state) => state.assets);
   const assetBuffers = useApp((state) => state.assetBuffers);
@@ -96,7 +98,7 @@ export default function ReferenceMatch() {
   const preview = useMemo(() => (project ? computeMatchPreview(project, analyses) : null), [project, analyses]);
 
   if (!project) {
-    return <div className="p-5"><Panel><EmptyState title="No project open" description="Open a project to start a reference match." /></Panel></div>;
+    return <div className="p-5"><Panel><EmptyState title={t("No project open")} description="Open a project to start a reference match." /></Panel></div>;
   }
 
   const setMatch = (patch: Partial<MatchSettings>) => updateMatchSettings(patch);
