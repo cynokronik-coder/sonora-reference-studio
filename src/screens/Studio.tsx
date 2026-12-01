@@ -56,6 +56,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
   const [processingCategory, setProcessingCategory] = useState<'effects' | 'eq' | 'dynamics' | null>('effects');
   const [newTrackKind, setNewTrackKind] = useState<TrackKind>('audio');
   const meters = useMeters();
+  const transportPlaying = useApp((state) => state.transport.playing);
   const selectedProcessorId = useApp((s) => s.selectedProcessorId);
   const activeTrack = project?.tracks.find((track) => track.id === selectedTrackId) ?? null;
   const setMasterVolume = useApp((s) => s.setMasterVolume);
@@ -181,11 +182,9 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
       <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-1 border-b border-white/[.07] bg-[#0D0D1B] px-3 sm:gap-3 sm:px-5 lg:px-10">
         <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-          <div data-sonora-brand className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF] sm:h-11 sm:w-11">
-            <Icon name="audio-lines" size={24} />
-          </div>
+          <div data-sonora-brand className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/[.08] font-mono text-xl text-accent sm:h-10 sm:w-10">≋</div>
           <div className="hidden min-w-0 sm:block">
-            <h1 className="truncate text-base font-semibold tracking-[-.02em] text-white">Sonora</h1>
+            <h1 className="truncate text-sm font-semibold tracking-[.18em] text-white">SONORA</h1>
             <p className="max-w-[360px] truncate text-xs text-ink-400">
               {project.name} · {project.tracks.length} tracks · {(project.sampleRate / 1000).toFixed(1)} kHz
               {audioMemory && (
@@ -200,7 +199,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           </div>
         </div>
 
-        <nav data-sonora-toolbar="studio" aria-label="Studio navigation" className="sonora-toolbar flex min-w-0 shrink items-center justify-center gap-0.5">
+        <nav data-sonora-toolbar="studio" aria-label="Studio navigation" className="sonora-toolbar no-scrollbar flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-hidden">
           <button type="button" onClick={() => setWorkspace('arrangement')} aria-label="Studio" title="Studio" aria-current="page" className="relative flex h-9 w-8 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#8957FF]/15 px-0 text-xs font-medium text-white transition-colors sm:h-11 sm:w-auto sm:px-4 sm:text-sm">
             <Icon name="waveform" size={15} className="text-[#C4A2FF]" /><span className="sonora-toolbar-label hidden sm:inline">Studio</span>
             <span className="absolute inset-x-4 -bottom-[1px] h-[2px] rounded-full bg-[#A77AFF]" />
@@ -312,8 +311,8 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
             </div>
             <div className="flex items-center gap-3">
               <div className="flex h-12 items-end gap-1">
-                <LevelMeter db={meters.peakL} peakDb={meters.peakL} height={42} width={7} />
-                <LevelMeter db={meters.peakR} peakDb={meters.peakR} height={42} width={7} />
+                <LevelMeter db={transportPlaying ? meters.peakL : -120} peakDb={transportPlaying ? meters.peakL : -120} height={42} width={7} />
+                <LevelMeter db={transportPlaying ? meters.peakR : -120} peakDb={transportPlaying ? meters.peakR : -120} height={42} width={7} />
               </div>
               <div className="min-w-0 flex-1">
                 <input aria-label="Master output level" type="range" min={-24} max={6} step={0.1} value={project.master.volumeDb} onChange={(event) => setMasterVolume(Number(event.target.value))} className="w-full" />

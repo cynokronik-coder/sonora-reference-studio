@@ -428,6 +428,16 @@ try {
   // test track are local to this CI browser context and are never uploaded.
   await page.goto(`${baseUrl}#projects`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Projects' }).waitFor({ state: 'visible' });
+  const primaryToolbar = page.locator('[data-sonora-toolbar="primary"]');
+  const toolbarMetrics = await primaryToolbar.evaluate((element) => ({
+    overflowX: getComputedStyle(element).overflowX,
+    justifyContent: getComputedStyle(element).justifyContent,
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  assert.equal(toolbarMetrics.overflowX, 'hidden', 'Primary navigation must not show a horizontal scrollbar');
+  assert.equal(toolbarMetrics.justifyContent, 'center', 'Primary navigation icons should be centered before More');
+  assert.ok(toolbarMetrics.scrollWidth <= toolbarMetrics.clientWidth + 1, 'Primary navigation must fit without scrolling');
   const projectStartBounds = await page.locator('[data-project-empty-panel]').boundingBox();
   const projectsMainBounds = await page.locator('main').boundingBox();
   assert.ok(projectStartBounds && projectsMainBounds, 'The empty Projects card and main region should have measurable bounds');
@@ -500,6 +510,11 @@ try {
   await page.getByRole('button', { name: 'Enter full screen', exact: true }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Mastering', exact: true }).click();
   await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  assert.equal(await page.getByRole('button', { name: /More tools/ }).count(), 0, 'Mastering should hide the More tools action');
+  assert.equal(await page.getByText(/^\d+ processors$/).count(), 0, 'Mastering should not show the processor-count header badge');
+  const styleList = page.locator('[data-mastering-style-list]');
+  assert.equal(await styleList.evaluate((element) => getComputedStyle(element).overflowY), 'auto', 'Mastering styles should scroll vertically');
+  assert.notEqual(await styleList.evaluate((element) => getComputedStyle(element).maxHeight), 'none', 'Mastering styles should be height constrained');
   await page.getByRole('button', { name: 'Studio', exact: true }).click();
   await page.waitForURL('**/#studio');
 
@@ -537,6 +552,21 @@ try {
 
   await assistantToggle.click();
   await assistantIntro.waitFor({ state: 'detached' });
+  const studioTimeline = page.locator('.studio-session-timeline');
+  const studioTimelineText = await studioTimeline.innerText();
+  assert.equal(studioTimelineText.includes('Session timeline'), false, 'Studio should not show the Session timeline label');
+  assert.equal(studioTimelineText.includes('00:00'), false, 'Studio should not show timeline ruler numbers');
+  assert.equal(await page.getByRole('button', { name: 'Toggle loop' }).innerText(), '', 'The Studio Loop control should be icon-only');
+
+  await page.getByRole('button', { name: 'Start guided tour', exact: true }).click();
+  const studioTour = page.locator('[role="dialog"][aria-labelledby="sonora-tour-title"]');
+  await studioTour.getByRole('heading', { name: 'Manage your tracks', exact: true }).waitFor({ state: 'visible' });
+  await studioTour.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.locator('.sonora-tour-step-exit').waitFor({ state: 'attached' });
+  await studioTour.getByRole('heading', { name: 'Control playback', exact: true }).waitFor({ state: 'visible', timeout: 7000 });
+  await page.keyboard.press('Escape');
+  await studioTour.waitFor({ state: 'detached' });
+
   assert.equal(await assistantToggle.getAttribute('aria-pressed'), 'false',
     'The AI Assistant should close again on request');
   await page.screenshot({ path: `${artifactDir}/studio-empty-project.png`, fullPage: true });
@@ -641,6 +671,10 @@ try {
   // and the non-modal dialog's keyboard focus lifecycle on a real product page.
   await page.goto(`${baseUrl}#reference`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Reference Match', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  assert.equal(await page.getByText('Limits of reference matching', { exact: true }).count(), 0, 'Reference Match should not show the Limits panel');
+  const uploadReference = page.getByRole('button', { name: 'Upload reference', exact: true }).first();
+  const uploadReferenceFontSize = await uploadReference.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+  assert.ok(uploadReferenceFontSize <= 13, `Upload reference font size ${uploadReferenceFontSize}px should match compact action typography`);
   const referenceBrandBounds = await page.locator('[data-sonora-brand]').boundingBox();
   assert.ok(referenceBrandBounds, 'Reference navigation should render the Sonora brand marker');
   assert.ok(Math.abs(referenceBrandBounds.x - studioBrandBounds.x) <= 1,

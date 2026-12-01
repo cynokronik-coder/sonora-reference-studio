@@ -6,7 +6,7 @@ interface ScreenTransitionProps {
   className?: string;
 }
 
-const EXIT_DURATION_MS = 2000;
+const EXIT_DURATION_MS = 1300;
 
 /** Keeps the outgoing screen mounted, then fades in the latest destination. */
 export function ScreenTransition({ transitionKey, children, className = '' }: ScreenTransitionProps) {

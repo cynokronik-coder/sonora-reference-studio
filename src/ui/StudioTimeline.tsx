@@ -159,26 +159,8 @@ export function StudioTimeline() {
   if (!project) return null;
 
   return (
-    <section aria-label="Session timeline" className="studio-session-timeline flex h-[104px] shrink-0 items-center gap-4 border-b border-white/[.07] bg-[#0B0B18] px-4 sm:px-6">
-      <div className="hidden w-[172px] min-w-0 shrink-0 flex-col justify-center gap-1 md:flex">
-        <div className="flex min-w-0 items-center gap-2">
-          <Icon name="waveform" size={16} className="shrink-0 text-[#C4A2FF]" />
-          <span className="truncate text-xs font-semibold text-ink-100">{audioAsset?.name ?? project.name}</span>
-        </div>
-        <div className="font-mono text-[11px] tabular-nums text-ink-400">
-          {formatTime(position)} <span className="text-ink-600">/</span> {formatTime(duration)}
-        </div>
-        <div className="text-[9px] uppercase tracking-[.14em] text-ink-600">Session timeline</div>
-      </div>
-
+    <section aria-label="Audio timeline controls" className="studio-session-timeline flex h-[82px] shrink-0 items-center gap-3 border-b border-white/[.07] bg-[#0B0B18] px-4 sm:px-6">
       <div className="min-w-0 flex-1">
-        <div className="mb-1 flex justify-between px-0.5 font-mono text-[9px] tabular-nums text-ink-600">
-          <span>00:00</span>
-          <span>{formatTime(duration * 0.25)}</span>
-          <span>{formatTime(duration * 0.5)}</span>
-          <span>{formatTime(duration * 0.75)}</span>
-          <span>{formatTime(duration)}</span>
-        </div>
         <div
           ref={waveformRef}
           role="slider"
@@ -203,20 +185,17 @@ export function StudioTimeline() {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="hidden text-right sm:block md:hidden">
-          <div className="font-mono text-[10px] tabular-nums text-ink-300">{formatTime(position)}</div>
-          <div className="font-mono text-[9px] text-ink-600">/ {formatTime(duration)}</div>
-        </div>
+      <div className="flex shrink-0 items-center">
         <button
           type="button"
           onClick={toggleLoop}
           disabled={duration <= 0}
           aria-pressed={loopEnabled}
           title={loopEnabled ? 'Disable loop' : 'Loop full session'}
-          className={`focus-ring flex h-9 items-center gap-2 rounded-xl border px-3 text-[10px] font-semibold transition-colors disabled:opacity-40 ${loopEnabled ? 'border-[#A77AFF]/45 bg-[#8957FF]/15 text-[#C4A2FF]' : 'border-white/[.08] bg-white/[.025] text-ink-400 hover:border-white/[.16] hover:text-ink-100'}`}
+          aria-label="Toggle loop"
+          className={`focus-ring flex h-9 w-9 items-center justify-center rounded-xl border px-0 transition-colors disabled:opacity-40 ${loopEnabled ? 'border-[#A77AFF]/45 bg-[#8957FF]/15 text-[#C4A2FF]' : 'border-white/[.08] bg-white/[.025] text-ink-400 hover:border-white/[.16] hover:text-ink-100'}`}
         >
-          <Icon name="repeat" size={14} /> <span className="hidden sm:inline">Loop</span>
+          <Icon name="repeat" size={14} />
         </button>
       </div>
     </section>
