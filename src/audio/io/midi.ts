@@ -449,13 +449,14 @@ export function parseStandardMidi(input: Uint8Array): ParsedMidiFile {
       emptyTrackCount += 1;
       continue;
     }
-    const trackDuration = Math.max(...notes.map((note) => note.start + note.duration));
+    const trackDuration = notes.reduce((maximum, note) => Math.max(maximum, note.start + note.duration), 0);
     if (trackDuration > MAX_MIDI_DURATION_SECONDS) fail('The MIDI timeline exceeds the two-hour import limit.');
     durationSeconds = Math.max(durationSeconds, trackDuration);
     tracks.push({ name: rawTrack.name, notes, durationSeconds: trackDuration });
   }
 
   if (tracks.length === 0) fail('No complete MIDI note regions were found in this file.');
+  if (emptyTrackCount > 0) warnings.push(emptyTrackCount + ' empty MIDI track(s) were skipped.');
   return {
     format: rawFormat,
     ppq,
@@ -480,12 +481,13 @@ function hasPrefix(bytes: Uint8Array, signature: number[]): boolean {
 
 export function detectDawFileFormat(fileName: string, prefix: Uint8Array, fileSize: number): DawFileDetection {
   const extension = fileName.toLowerCase().split('.').pop() ?? '';
-  const isMidi = readTag(prefix, 0) === 'MThd' || extension === 'mid' || extension === 'midi';
+  const prefixTag = prefix.byteLength >= 4 ? readTag(prefix, 0) : '';
+  const isMidi = prefixTag === 'MThd' || extension === 'mid' || extension === 'midi';
   if (isMidi) {
     if (fileSize > MAX_MIDI_FILE_BYTES) {
       return { format: 'midi', status: 'invalid', label: 'Standard MIDI', reason: 'The file is larger than 10 MiB.', guidance: 'Export a smaller Type 0 or Type 1 MIDI file.' };
     }
-    if (prefix.byteLength < 14 || readTag(prefix, 0) !== 'MThd') {
+    if (prefix.byteLength < 14 || prefixTag !== 'MThd') {
       return { format: 'midi', status: 'invalid', label: 'Standard MIDI', reason: 'The file extension is MIDI, but the MThd header is missing.', guidance: 'Choose a valid .mid or .midi file.' };
     }
     return { format: 'midi', status: 'supported', label: 'Standard MIDI', reason: 'Type 0/1 MIDI note regions can be imported as non-playable reference clips.', guidance: 'Sonora imports track names, note events and timing metadata only.' };
