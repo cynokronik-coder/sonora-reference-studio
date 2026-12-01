@@ -263,6 +263,7 @@ function DspKnob(props: DspControlProps) {
         role="slider"
         tabIndex={0}
         aria-label={label}
+        aria-orientation="vertical"
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
@@ -310,7 +311,7 @@ function DspKnob(props: DspControlProps) {
 
 function DspFader(props: DspControlProps) {
   const {
-    spec, value, min, max, step, logarithmic, label, tooltip,
+    spec, value, min, max, step, logarithmic, label, tooltip, defaultValue,
     automationActive, ariaDescription, exactValueSuffix, unit, onChange,
   } = props;
   const normalized = normalizeDspValue(value, min, max, logarithmic);
@@ -369,9 +370,10 @@ function DspFader(props: DspControlProps) {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={finishPointer}
-        onPointerCancel={finishPointer}
+        onPointerCancel={cancelPointer}
         onLostPointerCapture={() => { pointerId.current = null; }}
         onKeyDown={onKeyDown}
+        onDoubleClick={() => onChange(snapDspValue(defaultValue, min, max, step))}
         className="relative flex h-[76px] w-11 cursor-ns-resize items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#A77AFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D1B]"
         style={{ touchAction: 'none' }}
       >
@@ -432,10 +434,10 @@ export function DspParamControl({
   const exactValueSuffix = 'exact value';
   const ariaDescription = automationActive
     ? 'An enabled automation lane overrides this base value during playback.'
-    : 'Drag vertically or use arrow keys; double-click a knob to reset.';
+    : 'Drag vertically or use arrow keys. Double-click to reset to the default value.';
   const hint = automationActive
     ? 'An enabled automation lane overrides this base value during playback; editing here changes the base value.'
-    : 'Drag vertically or use arrow keys; double-click a knob to reset.';
+    : 'Drag vertically or use arrow keys; double-click to reset to the default value.';
   const fullTooltip = tooltip + ' ' + label + '. Range ' + range +
     '. Default ' + formatDspValue(spec, spec.default) + '. ' + hint;
   const props: DspControlProps = {
