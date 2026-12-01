@@ -385,7 +385,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                   }}
                   className="absolute bottom-1.5 right-1.5 z-10 flex h-6 w-6 touch-none items-center justify-center rounded-md border border-white/[.10] bg-[#171727]/90 text-sm leading-none text-ink-500 shadow-lg hover:border-[#A77AFF]/45 hover:text-[#C4A2FF]"
                 >
-                  ⤢
+                  <Icon name="expand" size={14} />
                 </button>
               </div>
             )}
