@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useState } from 'react';
 import { useApp } from '../state/store';
 import type { ExportSettings } from '../state/store';
@@ -10,6 +11,7 @@ import { verifyEncodedBlob } from '../state/store';
 import { T } from '../i18n';
 
 export default function Export() {
+  const { t } = useI18n();
   const project = useApp((state) => state.project);
   const exports = useApp((state) => state.exports);
   const exportMix = useApp((state) => state.exportMix);
@@ -32,7 +34,7 @@ export default function Export() {
   });
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [rangeMode, setRangeMode] = useState<'full' | 'custom'>('full');
-  if (!project) return <div className="p-5"><Panel><EmptyState title="No project open" description="Open a project to render and export." /></Panel></div>;
+  if (!project) return <div className="p-5"><Panel><EmptyState title={t("No project open")} description="Open a project to render and export." /></Panel></div>;
 
   const duration = Math.max(0, ...project.tracks.flatMap((t) => t.clips.map((c) => c.start + c.duration)));
   const audioTracks = project.tracks.filter((t) => t.clips.length > 0 && t.kind !== 'reference');
@@ -90,7 +92,7 @@ export default function Export() {
       </header>
 
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
-        <Panel dataTour="export-format" title="Render settings">
+        <Panel dataTour="export-format" title={t("Render settings")}>
           <div className="grid gap-2 sm:grid-cols-2">
             <Select
               label="Format"
@@ -179,7 +181,7 @@ export default function Export() {
             <div data-tour="export-advanced"><FlyoutMenu
               label="Advanced options"
               icon="sliders"
-              title="Advanced export options"
+              title={t("Advanced export options")}
               description="Dithering, final true-peak normalisation and file metadata."
               placement="bottom-end"
               width="lg"
