@@ -557,6 +557,8 @@ const DISBAND_STEM_IDS = [
   'instrumental.other',
 ];
 const DISBAND_API_BASE = 'https://api.disband.io/v1';
+const DISBAND_API_KEY = String(process.env.DISBAND_API_KEY || '').trim();
+const MAX_STEM_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 
 async function requireStemUser(request) {
   if (process.env.NODE_ENV === 'production' && !SUPABASE_CONFIGURED) {
@@ -565,12 +567,29 @@ async function requireStemUser(request) {
   return SUPABASE_CONFIGURED ? requireSupabaseUser(request) : { id: 'local-development' };
 }
 
-function getDisbandApiKey(request) {
-  const key = request.headers['x-disband-key'];
-  if (typeof key !== 'string' || key.length < 20 || key.length > 512 || /[\r\n]/.test(key)) {
-    throw Object.assign(new Error('Enter a valid Disband API key. Sonora does not store this key.'), { statusCode: 400 });
+function getDisbandApiKey() {
+  if (DISBAND_API_KEY.length < 20 || /[\r\n]/.test(DISBAND_API_KEY)) {
+    throw Object.assign(new Error('Sonora’s stem-separation service is not configured yet. Please try again later.'), { statusCode: 503 });
   }
-  return key.trim();
+  return DISBAND_API_KEY;
+}
+
+function createStemJobToken(userId, separationId) {
+  return createHmac('sha256', DISBAND_API_KEY)
+    .update(String(userId) + ':' + String(separationId))
+    .digest('base64url');
+}
+
+function verifyStemJobToken(request, userId, separationId) {
+  const supplied = request.headers['x-sonora-job-token'];
+  if (typeof supplied !== 'string' || supplied.length > 128) {
+    throw Object.assign(new Error('This separation session is no longer available. Start a new separation.'), { statusCode: 403 });
+  }
+  const expectedBuffer = Buffer.from(createStemJobToken(userId, separationId));
+  const suppliedBuffer = Buffer.from(supplied);
+  if (suppliedBuffer.length !== expectedBuffer.length || !timingSafeEqual(suppliedBuffer, expectedBuffer)) {
+    throw Object.assign(new Error('You do not have access to this separation.'), { statusCode: 403 });
+  }
 }
 
 function safeStemFilename(value) {
@@ -598,9 +617,9 @@ function disbandProblem(data, fallback) {
 
 async function handleStemCreate(request, response) {
   const user = await requireStemUser(request);
-  const key = getDisbandApiKey(request);
+  const key = getDisbandApiKey();
   const ip = request.socket.remoteAddress || 'unknown';
-  if (!allowRequest('stems:' + user.id + ':' + ip)) {
+  if (!allowRequest('stems:' + user.id + ':' + ip, 3, 60 * 60 * 1000)) {
     return jsonResponse(response, 429, { error: 'Too many stem-separation requests. Please wait before trying again.' });
   }
 
@@ -648,14 +667,15 @@ async function handleStemCreate(request, response) {
   return jsonResponse(response, 202, {
     id: payload.id,
     status: typeof payload.status === 'string' ? payload.status : 'queued',
-    charge: Number.isFinite(payload.charge) ? payload.charge : null,
+    job_token: createStemJobToken(user.id, payload.id),
     expires_at: typeof payload.expires_at === 'string' ? payload.expires_at : null,
   });
 }
 
 async function handleStemStatus(request, response, separationId) {
   const user = await requireStemUser(request);
-  const key = getDisbandApiKey(request);
+  const key = getDisbandApiKey();
+  verifyStemJobToken(request, user.id, separationId);
   const ip = request.socket.remoteAddress || 'unknown';
   if (!allowRequest('stems-status:' + user.id + ':' + ip)) {
     return jsonResponse(response, 429, { error: 'Too many stem-status requests. Please wait before checking again.' });
@@ -703,7 +723,7 @@ async function handleStemStatus(request, response, separationId) {
     }
     stems[stemId] = {
       silent: Boolean(item.silent),
-      wavUrl: safeUrl,
+      downloadable: Boolean(safeUrl),
       bytes: Number.isFinite(item.wav?.bytes) ? item.wav.bytes : null,
     };
   }
@@ -718,6 +738,81 @@ async function handleStemStatus(request, response, separationId) {
     problem: payload.problem ?? null,
     stems,
   });
+}
+
+
+async function handleStemDownload(request, response, separationId, stemId) {
+  const user = await requireStemUser(request);
+  const key = getDisbandApiKey();
+  verifyStemJobToken(request, user.id, separationId);
+  const ip = request.socket.remoteAddress || 'unknown';
+  if (!allowRequest('stems-download:' + user.id + ':' + ip, 12, 60 * 1000)) {
+    return jsonResponse(response, 429, { error: 'Too many stem downloads. Please wait before trying again.' });
+  }
+  if (!/^sep_[A-Za-z0-9_-]{3,100}$/.test(separationId) || !DISBAND_STEM_IDS.includes(stemId)) {
+    return jsonResponse(response, 400, { error: 'Invalid separation or stem identifier.' });
+  }
+
+  let statusResponse;
+  try {
+    statusResponse = await fetch(DISBAND_API_BASE + '/separations/' + encodeURIComponent(separationId), {
+      headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' },
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch {
+    return jsonResponse(response, 502, { error: 'Could not reach the stem-separation provider to retrieve this track.' });
+  }
+
+  const statusPayload = await statusResponse.json().catch(() => null);
+  if (!statusResponse.ok || !statusPayload || statusPayload.status !== 'ready') {
+    return jsonResponse(response, statusResponse.status === 404 ? 404 : 409, {
+      error: disbandProblem(statusPayload, 'This separation is not ready or its results have expired.'),
+    });
+  }
+
+  const stem = statusPayload.stems?.[stemId];
+  if (!stem || stem.silent) {
+    return jsonResponse(response, 404, { error: 'This stem is silent or was not produced for the source mix.' });
+  }
+  const signedUrl = typeof stem.wav?.url === 'string' ? stem.wav.url : null;
+  let parsedUrl;
+  try {
+    parsedUrl = signedUrl ? new URL(signedUrl) : null;
+  } catch {
+    parsedUrl = null;
+  }
+  if (!parsedUrl || parsedUrl.protocol !== 'https:' || parsedUrl.username || parsedUrl.password) {
+    return jsonResponse(response, 502, { error: 'The provider returned an invalid track download link.' });
+  }
+
+  let fileResponse;
+  try {
+    fileResponse = await fetch(parsedUrl.href, { signal: AbortSignal.timeout(90_000) });
+  } catch {
+    return jsonResponse(response, 502, { error: 'The provider could not deliver this stem. Please retry the import.' });
+  }
+  if (!fileResponse.ok) {
+    return jsonResponse(response, 502, { error: 'The provider download link has expired. Start a new separation to generate fresh stems.' });
+  }
+
+  const declaredLength = Number(fileResponse.headers.get('content-length') || 0);
+  if (declaredLength > MAX_STEM_DOWNLOAD_BYTES) {
+    return jsonResponse(response, 413, { error: 'This separated track exceeds Sonora’s 100 MB download limit.' });
+  }
+  const audio = Buffer.from(await fileResponse.arrayBuffer());
+  if (!audio.length) return jsonResponse(response, 502, { error: 'The provider returned an empty audio file.' });
+  if (audio.length > MAX_STEM_DOWNLOAD_BYTES) {
+    return jsonResponse(response, 413, { error: 'This separated track exceeds Sonora’s 100 MB download limit.' });
+  }
+
+  response.writeHead(200, {
+    'Content-Type': 'audio/wav',
+    'Content-Length': String(audio.length),
+    'Content-Disposition': 'attachment; filename="sonora-' + stemId.replace(/[^a-zA-Z0-9._-]/g, '_') + '.wav"',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  response.end(audio);
 }
 
 function jsonResponse(response, status, body) {
@@ -771,15 +866,15 @@ function readJson(request) {
   });
 }
 
-function allowRequest(ip) {
+function allowRequest(ip, limit = RATE_LIMIT, windowMs = RATE_WINDOW_MS) {
   const now = Date.now();
   const existing = requestsByIp.get(ip);
-  if (!existing || now - existing.startedAt >= RATE_WINDOW_MS) {
+  if (!existing || now - existing.startedAt >= windowMs) {
     requestsByIp.set(ip, { startedAt: now, count: 1 });
     return true;
   }
   existing.count += 1;
-  return existing.count <= RATE_LIMIT;
+  return existing.count <= limit;
 }
 
 function safeInput(input) {
@@ -958,6 +1053,16 @@ const server = createServer(async (request, response) => {
     } catch (error) {
       return jsonResponse(response, error?.statusCode || 500, {
         error: error instanceof Error ? error.message : 'Unexpected stem-separation error.',
+      });
+    }
+  }
+  const stemDownloadMatch = url.pathname.match(/^\/api\/stems\/separations\/(sep_[A-Za-z0-9_-]{3,100})\/stems\/(vocals|instrumental\.(?:drums|bass|guitar|piano|other))$/);
+  if (request.method === 'GET' && stemDownloadMatch) {
+    try {
+      return await handleStemDownload(request, response, stemDownloadMatch[1], stemDownloadMatch[2]);
+    } catch (error) {
+      return jsonResponse(response, error?.statusCode || 500, {
+        error: error instanceof Error ? error.message : 'Unexpected stem-download error.',
       });
     }
   }
