@@ -546,6 +546,176 @@ Your role:
 
 Keep responses concise but useful. Prefer a short diagnosis, the reason for a suggestion, and a clear preview summary.`;
 
+
+const MAX_STEM_UPLOAD_BYTES = 100 * 1024 * 1024;
+const DISBAND_STEM_IDS = [
+  'vocals',
+  'instrumental.drums',
+  'instrumental.bass',
+  'instrumental.guitar',
+  'instrumental.piano',
+  'instrumental.other',
+];
+const DISBAND_API_BASE = 'https://api.disband.io/v1';
+
+async function requireStemUser(request) {
+  if (process.env.NODE_ENV === 'production' && !SUPABASE_CONFIGURED) {
+    throw Object.assign(new Error('Sign-in must be configured before stem separation can be used in production.'), { statusCode: 503 });
+  }
+  return SUPABASE_CONFIGURED ? requireSupabaseUser(request) : { id: 'local-development' };
+}
+
+function getDisbandApiKey(request) {
+  const key = request.headers['x-disband-key'];
+  if (typeof key !== 'string' || key.length < 20 || key.length > 512 || /[\r\n]/.test(key)) {
+    throw Object.assign(new Error('Enter a valid Disband API key. Sonora does not store this key.'), { statusCode: 400 });
+  }
+  return key.trim();
+}
+
+function safeStemFilename(value) {
+  const cleaned = String(value || 'sonora-audio.wav')
+    .replace(/[\\/]/g, '_')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/[^a-zA-Z0-9._ -]/g, '_')
+    .trim()
+    .slice(0, 120);
+  const extension = cleaned.split('.').pop()?.toLowerCase();
+  if (!['wav', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'opus'].includes(extension)) {
+    throw Object.assign(new Error('Unsupported stem separation format. Use WAV, FLAC, MP3, M4A, AAC, Ogg or Opus.'), { statusCode: 415 });
+  }
+  return cleaned || 'sonora-audio.wav';
+}
+
+function disbandProblem(data, fallback) {
+  const problem = data?.problem;
+  if (typeof problem === 'string') return problem;
+  if (problem && typeof problem.message === 'string') return problem.message;
+  if (typeof data?.error === 'string') return data.error;
+  if (typeof data?.message === 'string') return data.message;
+  return fallback;
+}
+
+async function handleStemCreate(request, response) {
+  const user = await requireStemUser(request);
+  const key = getDisbandApiKey(request);
+  const ip = request.socket.remoteAddress || 'unknown';
+  if (!allowRequest('stems:' + user.id + ':' + ip)) {
+    return jsonResponse(response, 429, { error: 'Too many stem-separation requests. Please wait before trying again.' });
+  }
+
+  const filename = safeStemFilename(request.headers['x-sonora-filename']);
+  const declaredBytes = Number(request.headers['content-length'] || 0);
+  if (declaredBytes > MAX_STEM_UPLOAD_BYTES) {
+    return jsonResponse(response, 413, { error: 'The current Sonora integration accepts files up to 100 MB.' });
+  }
+  const audio = await readRaw(request, MAX_STEM_UPLOAD_BYTES);
+  if (!audio.length) return jsonResponse(response, 400, { error: 'Choose a non-empty audio file.' });
+
+  const params = new URLSearchParams();
+  for (const stem of DISBAND_STEM_IDS) params.append('stems', stem);
+  params.set('formats', 'wav');
+  params.set('name', filename);
+
+  let upstream;
+  try {
+    upstream = await fetch(DISBAND_API_BASE + '/separations?' + params.toString(), {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + key,
+        Accept: 'application/json',
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': String(audio.length),
+      },
+      body: audio,
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch {
+    return jsonResponse(response, 502, { error: 'Could not reach the stem-separation provider. Your audio was not accepted by Sonora.' });
+  }
+
+  const payload = await upstream.json().catch(() => null);
+  if (!upstream.ok || !payload || typeof payload.id !== 'string') {
+    const status = upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502;
+    return jsonResponse(response, status, {
+      error: disbandProblem(payload, 'The stem-separation provider rejected the request. Check your API key, account limits and supported audio format.'),
+    });
+  }
+  if (!/^sep_[A-Za-z0-9_-]{3,100}$/.test(payload.id)) {
+    return jsonResponse(response, 502, { error: 'The provider returned an invalid separation identifier.' });
+  }
+
+  return jsonResponse(response, 202, {
+    id: payload.id,
+    status: typeof payload.status === 'string' ? payload.status : 'queued',
+    charge: Number.isFinite(payload.charge) ? payload.charge : null,
+    expires_at: typeof payload.expires_at === 'string' ? payload.expires_at : null,
+  });
+}
+
+async function handleStemStatus(request, response, separationId) {
+  await requireStemUser(request);
+  const key = getDisbandApiKey(request);
+  if (!/^sep_[A-Za-z0-9_-]{3,100}$/.test(separationId)) {
+    return jsonResponse(response, 400, { error: 'Invalid separation identifier.' });
+  }
+
+  let upstream;
+  try {
+    upstream = await fetch(DISBAND_API_BASE + '/separations/' + encodeURIComponent(separationId), {
+      headers: {
+        Authorization: 'Bearer ' + key,
+        Accept: 'application/json',
+        Prefer: 'wait=30',
+      },
+      signal: AbortSignal.timeout(40_000),
+    });
+  } catch {
+    return jsonResponse(response, 502, { error: 'Could not reach the stem-separation provider while checking the job.' });
+  }
+
+  const payload = await upstream.json().catch(() => null);
+  if (!upstream.ok || !payload || typeof payload.status !== 'string') {
+    const status = upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502;
+    return jsonResponse(response, status, {
+      error: disbandProblem(payload, 'Could not read the separation status. The provider result may have expired.'),
+    });
+  }
+
+  const sourceStems = payload.stems && typeof payload.stems === 'object' ? payload.stems : {};
+  const stems = {};
+  for (const stemId of DISBAND_STEM_IDS) {
+    const item = sourceStems[stemId];
+    if (!item || typeof item !== 'object') continue;
+    const url = typeof item.wav?.url === 'string' ? item.wav.url : null;
+    let safeUrl = null;
+    if (url) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) safeUrl = parsed.href;
+      } catch {
+        safeUrl = null;
+      }
+    }
+    stems[stemId] = {
+      silent: Boolean(item.silent),
+      wavUrl: safeUrl,
+      bytes: Number.isFinite(item.wav?.bytes) ? item.wav.bytes : null,
+    };
+  }
+
+  return jsonResponse(response, 200, {
+    id: payload.id,
+    status: payload.status,
+    charge: Number.isFinite(payload.charge) ? payload.charge : null,
+    duration: Number.isFinite(payload.duration) ? payload.duration : null,
+    position: Number.isFinite(payload.position) ? payload.position : null,
+    expires_at: typeof payload.expires_at === 'string' ? payload.expires_at : null,
+    problem: payload.problem ?? null,
+    stems,
+  });
+}
+
 function jsonResponse(response, status, body) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -777,6 +947,27 @@ const server = createServer(async (request, response) => {
       authRequired: SUPABASE_CONFIGURED,
     });
   }
+
+  if (request.method === 'POST' && url.pathname === '/api/stems/separations') {
+    try {
+      return await handleStemCreate(request, response);
+    } catch (error) {
+      return jsonResponse(response, error?.statusCode || 500, {
+        error: error instanceof Error ? error.message : 'Unexpected stem-separation error.',
+      });
+    }
+  }
+  const stemStatusPrefix = '/api/stems/separations/';
+  if (request.method === 'GET' && url.pathname.startsWith(stemStatusPrefix)) {
+    try {
+      return await handleStemStatus(request, response, url.pathname.slice(stemStatusPrefix.length));
+    } catch (error) {
+      return jsonResponse(response, error?.statusCode || 500, {
+        error: error instanceof Error ? error.message : 'Unexpected stem-status error.',
+      });
+    }
+  }
+
   if (request.method === 'GET' && url.pathname === '/api/billing/status') {
     return jsonResponse(response, 200, {
       authConfigured: SUPABASE_CONFIGURED,

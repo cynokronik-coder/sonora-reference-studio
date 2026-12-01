@@ -823,6 +823,15 @@ try {
   await page.getByRole('button', { name: 'Add audio or track', exact: true }).click();
   const addTrackDialog = page.getByRole('dialog', { name: 'Add to session' });
   await addTrackDialog.waitFor({ state: 'visible' });
+  await addTrackDialog.getByRole('heading', { name: 'AI stem separation', exact: true }).waitFor({ state: 'visible' });
+  await addTrackDialog.getByText(/Import a main mix first/).waitFor({ state: 'visible' });
+  assert.equal(await addTrackDialog.getByLabel('Your Disband API key').count(), 0,
+    'Stem API credentials should not be requested until there is an imported target mix');
+  const missingStemKey = await page.request.post(`${baseUrl}/api/stems/separations`, {
+    data: Buffer.from('not-an-audio-file'),
+    headers: { 'X-Sonora-Filename': 'smoke.wav' },
+  });
+  assert.equal(missingStemKey.status(), 400, 'Stem separation API must reject requests without a personal provider key');
   await addTrackDialog.getByRole('button', { name: 'Edit existing tracks', exact: true }).click();
   const sessionTracksDialog = page.getByRole('dialog', { name: 'Session tracks' });
   await sessionTracksDialog.waitFor({ state: 'visible' });
