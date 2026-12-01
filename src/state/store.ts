@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { DEFAULT_MODE, readModePreference, type Mode } from './mode';
 import type { AnalysisReport } from '../audio/analysis/analyze';
 import { decodeAudioFile, resampleToRate } from '../audio/io/decode';
 import { parseAiffHeader, parseWavHeader } from '../audio/io/wav';
@@ -56,7 +57,7 @@ export type Screen =
   | 'plans'
   | 'account';
 
-export type Mode = 'beginner' | 'advanced';
+export type { Mode } from './mode';
 
 export interface AssetBuffer {
   L: Float32Array;
@@ -363,7 +364,7 @@ function emptyProject(): ProjectState {
 
 export const useApp = create<AppState>((set, get) => ({
   screen: 'dashboard',
-  mode: 'advanced',
+  mode: DEFAULT_MODE,
   projects: [],
   project: null,
   assets: [],
@@ -402,9 +403,9 @@ export const useApp = create<AppState>((set, get) => ({
 
   init: async () => {
     attachPersistenceLifecycle();
-    let mode: Mode = 'advanced';
+    let mode: Mode = DEFAULT_MODE;
     try {
-      mode = (localStorage.getItem('sonora:mode') as Mode) ?? 'advanced';
+      mode = readModePreference(localStorage.getItem('sonora:mode'));
     } catch {
       // Storage can be blocked in embedded views and strict privacy modes.
     }

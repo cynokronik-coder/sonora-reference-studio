@@ -541,7 +541,19 @@ try {
   await page.keyboard.press('Escape');
   await page.getByRole('dialog', { name: 'Search Sonora' }).waitFor({ state: 'detached' });
 
+  // Fresh installations use Beginner mode. Existing explicit Engineer preferences are preserved.
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Interface', exact: true }).click();
+  const beginnerMode = page.getByRole('button', { name: /^Beginner\\b/ });
+  assert.equal(await beginnerMode.getAttribute('aria-pressed'), 'true',
+    'A fresh Sonora installation should start in Beginner mode');
+  await page.getByRole('button', { name: /^Engineer\\b/ }).click();
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Studio', exact: true }).click();
+  await page.waitForURL('**/#studio');
+
   // Studio has a direct Mastering destination and a fullscreen affordance.
+  await page.locator('header.sonora-toolbar-shell').hover();
   await page.getByRole('button', { name: 'Enter full screen', exact: true }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Mastering', exact: true }).click();
   await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });

@@ -18,6 +18,7 @@ const DELIVERY_TARGETS = [
 
 export default function Mastering() {
   const project = useApp((state) => state.project);
+  const mode = useApp((state) => state.mode);
   const assets = useApp((state) => state.assets);
   const assetBuffers = useApp((state) => state.assetBuffers);
   const presets = useApp((state) => state.presets);
@@ -219,19 +220,19 @@ export default function Mastering() {
 
             <div className="space-y-3">
               <Panel title="Delivery target" right={<HelpTip title="Choosing a delivery target">These are starting points, not compulsory loudness rules. Follow the current requirements of your distributor or platform.</HelpTip>}>
-                <Select label="Starting point" value={targetPreset} options={[...DELIVERY_TARGETS.map((target) => ({ value: target.id, label: target.label })), { value: 'custom', label: 'Custom' }]} onChange={(value) => {
+                <Select label="Starting point" value={targetPreset} options={[...DELIVERY_TARGETS.map((target) => ({ value: target.id, label: target.label })), ...(mode === 'advanced' ? [{ value: 'custom', label: 'Custom' }] : [])]} onChange={(value) => {
                   setTargetPreset(value);
                   const preset = DELIVERY_TARGETS.find((item) => item.id === value);
                   if (preset) setTargets(preset.lufs, preset.tp);
                 }} />
-                <div className="mt-3 space-y-3">
+                {mode === 'advanced' && <div className="mt-3 space-y-3">
                   <ParamSlider label="Target loudness" value={targetLufs} min={-24} max={-5} step={0.5} unit="LUFS" onChange={(value) => { setTargetPreset('custom'); setTargets(value, targetTp); }} />
                   <ParamSlider label="True peak ceiling" value={targetTp} min={-6} max={-0.1} step={0.1} unit="dBTP" onChange={(value) => { setTargetPreset('custom'); setTargets(targetLufs, value); }} />
-                </div>
+                </div>}
                 <p className="mt-2 text-2xs leading-relaxed text-ink-500">Configurable starting points, not universal platform rules. Check your distributor's current requirements.</p>
               </Panel>
 
-              <Panel title="A/B comparison" right={<HelpTip title="How level matching works">Each slot is measured with an offline render. The quietest measured version is the reference, and louder versions are attenuated at the monitor output only. No audio file or export is changed.</HelpTip>}>
+              {mode === 'advanced' && <Panel title="A/B comparison" right={<HelpTip title="How level matching works">Each slot is measured with an offline render. The quietest measured version is the reference, and louder versions are attenuated at the monitor output only. No audio file or export is changed.</HelpTip>}>
                 <div className="grid grid-cols-4 gap-2">
                   {['A', 'B', 'C', 'D'].map((label) => {
                     const slot = abSlots.find((item) => item.label === label);
@@ -271,7 +272,7 @@ export default function Mastering() {
                   </div>
                   <p className="text-2xs leading-relaxed text-ink-500">Capture measures the complete current mix. Audition switches the saved master chain; Replace stores the chain currently loaded in the mastering rack. Slots last for this session. Track or bus edits mark prior measurements stale.</p>
                 </div>
-              </Panel>
+              </Panel>}
             </div>
           </div>
 

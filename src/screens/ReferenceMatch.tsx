@@ -37,6 +37,7 @@ function automaticSectionLabel(section: MatchSettings['targetSection']): string 
 export default function ReferenceMatch() {
   const { t } = useI18n();
   const project = useApp((state) => state.project);
+  const mode = useApp((state) => state.mode);
   const assets = useApp((state) => state.assets);
   const assetBuffers = useApp((state) => state.assetBuffers);
   const analyses = useApp((state) => state.analyses);
@@ -378,6 +379,7 @@ export default function ReferenceMatch() {
               })}
             </div>
 
+            {mode === 'advanced' && (
             <FlyoutMenu
               label="Advanced matching"
               icon="sliders"
@@ -476,6 +478,7 @@ export default function ReferenceMatch() {
                 )}
               </div>
             </FlyoutMenu>
+            )}
           </div>
         </Panel>
 
