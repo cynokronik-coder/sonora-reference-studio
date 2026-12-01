@@ -545,7 +545,7 @@ try {
   await page.getByRole('button', { name: 'Enter full screen', exact: true }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Mastering', exact: true }).click();
   await page.getByRole('heading', { name: 'Mastering', exact: true, level: 1 }).waitFor({ state: 'visible' });
-  assert.equal(await page.getByRole('button', { name: /More tools/ }).count(), 0, 'Mastering should hide the More tools action');
+  assert.equal(await page.getByRole('button', { name: /Playback tools/ }).count(), 0, 'Mastering should hide the More tools action');
   assert.equal(await page.getByText(/^\d+ processors$/).count(), 0, 'Mastering should not show the processor-count header badge');
   const styleList = page.locator('[data-mastering-style-list]');
   assert.equal(await styleList.evaluate((element) => getComputedStyle(element).overflowY), 'auto', 'Mastering styles should scroll vertically');
@@ -638,9 +638,9 @@ try {
   await page.screenshot({ path: `${artifactDir}/studio-empty-project.png`, fullPage: true });
 
   // The transport popover must move focus inside on open and restore it on Escape.
-  const transportTools = page.getByRole('button', { name: /More tools/ });
+  const transportTools = page.getByRole('button', { name: /Playback tools/ });
   await transportTools.click();
-  const transportDialog = page.getByRole('dialog', { name: 'More playback tools' });
+  const transportDialog = page.getByRole('dialog', { name: 'Playback tools' });
   await transportDialog.waitFor({ state: 'visible' });
   assert.equal(
     await transportDialog.evaluate((element) => element.contains(document.activeElement)),
