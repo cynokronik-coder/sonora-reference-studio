@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Screen } from '../state/store';
 import { Icon, type SonoraIconName } from './Icon';
+import { usePresence } from './Primitives';
 
 type CommandGroup = 'Workspace' | 'Production' | 'Support';
 
@@ -43,6 +44,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, hasProject, onClose, onNavigate }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
+  const presence = usePresence(open);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const dialogRef = useRef<HTMLElement | null>(null);
@@ -112,7 +114,7 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
     document.getElementById(`sonora-command-${activeCommand.id}`)?.scrollIntoView({ block: 'nearest' });
   }, [activeCommand, open]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!presence.present || typeof document === 'undefined') return null;
 
   const choose = (command: Command) => {
     if (command.requiresProject && !hasProject) return;
@@ -137,7 +139,8 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1300] flex items-start justify-center overflow-y-auto bg-[#05050D]/75 px-4 pb-8 pt-[min(18vh,150px)] backdrop-blur-md"
+      aria-hidden={!open}
+      className={`fixed inset-0 z-[1300] flex items-start justify-center overflow-y-auto bg-[#05050D]/75 px-4 pb-8 pt-[min(18vh,150px)] backdrop-blur-md sonora-presence-${presence.phase} ${!open ? 'pointer-events-none' : ''}`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
