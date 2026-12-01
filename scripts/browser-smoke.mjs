@@ -545,10 +545,10 @@ try {
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Interface', exact: true }).click();
-  const beginnerMode = page.getByRole('button', { name: /^Beginner\\b/ });
+  const beginnerMode = page.getByRole('button', { name: /^Beginner\b/ });
   assert.equal(await beginnerMode.getAttribute('aria-pressed'), 'true',
     'A fresh Sonora installation should start in Beginner mode');
-  await page.getByRole('button', { name: /^Engineer\\b/ }).click();
+  await page.getByRole('button', { name: /^Engineer\b/ }).click();
   await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Studio', exact: true }).click();
   await page.waitForURL('**/#studio');
 
