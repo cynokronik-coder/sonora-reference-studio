@@ -209,7 +209,7 @@ export default function App() {
         {engineError && (
           <div className="flex items-center justify-between gap-2 border-b border-signal-red/30 bg-signal-red/10 px-3 py-1.5 text-2xs text-signal-red">
             <span>{t('Audio engine')}: {engineError}</span>
-            <button type="button" className="underline" onClick={() => useApp.setState({ engineError: null })}>dismiss</button>
+            <button type="button" className="underline" onClick={() => useApp.setState({ engineError: null })}>{t('Dismiss')}</button>
           </div>
         )}
 
@@ -255,7 +255,7 @@ export default function App() {
             <span className="text-2xs text-ink-500">{t('Processing in background')}</span>
             {busy.cancel && (
               <button type="button" className="text-2xs text-ink-400 underline hover:text-signal-red" onClick={busy.cancel}>
-                cancel
+                {t('Cancel')}
               </button>
             )}
           </div>
