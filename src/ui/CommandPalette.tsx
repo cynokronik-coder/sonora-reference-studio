@@ -158,14 +158,14 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
             <Icon name="search" size={20} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="sonora-command-title" className="sr-only">Search Sonora</h2>
+            <h2 id="sonora-command-title" className="sr-only">{t('Search Sonora')}</h2>
             <input
               ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleInputKeyDown}
-              placeholder="Find a workspace or tool…"
-              aria-label="Search Sonora navigation"
+              placeholder={t('Find a workspace or tool…')}
+              aria-label={t('Search Sonora')}
               aria-controls="sonora-command-results"
               aria-activedescendant={activeCommand ? `sonora-command-${activeCommand.id}` : undefined}
               role="combobox"
@@ -175,16 +175,16 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
             />
           </div>
           <kbd className="hidden rounded-md border border-white/[.1] bg-white/[.04] px-2 py-1 font-mono text-[10px] text-ink-400 sm:inline">ESC</kbd>
-          <button type="button" onClick={onClose} aria-label="Close search" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-white/[.06] hover:text-white">
+          <button type="button" onClick={onClose} aria-label={t('Cancel')} className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-white/[.06] hover:text-white">
             <Icon name="x" size={18} />
           </button>
         </div>
 
-        <div id="sonora-command-results" role="listbox" aria-label="Sonora destinations" className="max-h-[min(56vh,520px)] overflow-y-auto p-3 sm:p-4">
+        <div id="sonora-command-results" role="listbox" aria-label={t('Workspace navigation')} className="max-h-[min(56vh,520px)] overflow-y-auto p-3 sm:p-4">
           {filtered.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white/[.04] text-ink-400"><Icon name="search" size={20} /></div>
-              <p className="mt-3 text-sm font-medium text-ink-200">No matching tools</p>
+              <p className="mt-3 text-sm font-medium text-ink-200">{t('No matching tools')}</p>
               <p className="mt-1 text-xs text-ink-500">Try “mix”, “reference”, “export” or “settings”.</p>
             </div>
           ) : (
@@ -237,7 +237,7 @@ export function CommandPalette({ open, hasProject, onClose, onNavigate }: Comman
         </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[.08] bg-black/15 px-5 py-3 text-[10px] text-ink-500 sm:px-6">
-          <span>Navigate anywhere in Sonora</span>
+          <span>{t('Navigate anywhere in Sonora')}</span>
           <span className="flex items-center gap-3 font-mono">
             <span><kbd className="rounded border border-white/[.1] px-1.5 py-0.5">↑</kbd> <kbd className="rounded border border-white/[.1] px-1.5 py-0.5">↓</kbd> move</span>
             <span><kbd className="rounded border border-white/[.1] px-1.5 py-0.5">↵</kbd> open</span>
