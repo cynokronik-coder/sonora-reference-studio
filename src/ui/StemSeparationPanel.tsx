@@ -7,8 +7,8 @@ import {
   createStemSeparation,
   disbandStemLabel,
   downloadSeparatedStem,
-  estimateSixStemCredits,
   getStemSeparationStatus,
+  type DisbandStemId,
   type StemSeparationStatus,
 } from '../audio/ai/stems';
 
@@ -39,13 +39,13 @@ export function StemSeparationPanel() {
   const importFiles = useApp((state) => state.importFiles);
   const targetAssets = useMemo(() => assets.filter((asset) => asset.role === 'target'), [assets]);
   const [assetId, setAssetId] = useState('');
-  const [apiKey, setApiKey] = useState('');
   const [consent, setConsent] = useState(false);
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [status, setStatus] = useState<StemSeparationStatus | null>(null);
-  const [downloadLinks, setDownloadLinks] = useState<{ label: string; url: string }[]>([]);
+  const [importedStemIds, setImportedStemIds] = useState<DisbandStemId[]>([]);
+  const [activeStemId, setActiveStemId] = useState<DisbandStemId | null>(null);
 
   useEffect(() => {
     if (!targetAssets.some((asset) => asset.id === assetId)) {
@@ -54,9 +54,6 @@ export function StemSeparationPanel() {
   }, [targetAssets, assetId]);
 
   const selectedAsset = targetAssets.find((asset) => asset.id === assetId) ?? null;
-  const estimatedCredits = selectedAsset && selectedAsset.duration > 0
-    ? estimateSixStemCredits(selectedAsset.duration)
-    : null;
   const overLimit = Boolean(
     selectedAsset && (
       selectedAsset.fileSize > MAX_STEM_BYTES
@@ -64,16 +61,38 @@ export function StemSeparationPanel() {
     ),
   );
 
+  const importStem = async (separationId: string, stemId: DisbandStemId, sourceName: string) => {
+    if (importedStemIds.includes(stemId)) return;
+    setActiveStemId(stemId);
+    try {
+      const blob = await downloadSeparatedStem(separationId, stemId);
+      const file = new File(
+        [blob],
+        `${sourceName} - ${disbandStemLabel(stemId)}.wav`,
+        { type: 'audio/wav' },
+      );
+      const before = useApp.getState().assets.length;
+      await importFiles([file], 'stem');
+      const after = useApp.getState().assets.length;
+      if (after <= before) {
+        throw new Error(useApp.getState().toast || `Sonora could not import the ${disbandStemLabel(stemId)} stem.`);
+      }
+      setImportedStemIds((current) => current.includes(stemId) ? current : [...current, stemId]);
+    } finally {
+      setActiveStemId(null);
+    }
+  };
+
   const runSeparation = async () => {
     if (!selectedAsset || working) return;
     if (!consent) {
-      setError(t('Confirm that you have the right to process this audio and agree to send it to Disband.'));
+      setError(t('Confirm that you have the right to process this audio and agree to send it for separation.'));
       return;
     }
     setError('');
     setMessage('');
     setStatus(null);
-    setDownloadLinks([]);
+    setImportedStemIds([]);
     setWorking(true);
 
     try {
@@ -86,78 +105,57 @@ export function StemSeparationPanel() {
         { type: selectedAsset.mimeType || 'application/octet-stream' },
       );
 
-      setMessage(t('Uploading audio securely to Disband…'));
-      const created = await createStemSeparation(sourceFile, apiKey);
+      setMessage(t('Sending audio to Sonora’s secure separation service…'));
+      const created = await createStemSeparation(sourceFile);
       setStatus({
         id: created.id,
         status: created.status,
-        charge: created.charge,
         duration: null,
         position: null,
         expiresAt: created.expiresAt,
         problem: null,
         stems: [],
       });
-      setMessage(
-        created.charge === null
-          ? t('Separation queued. Waiting for the provider…')
-          : t('Separation queued. Actual charge: {credits} credits. Waiting for results…').replace('{credits}', String(created.charge)),
-      );
+      setMessage(t('Your separation is queued. Sonora is processing your mix…'));
 
-      let latest = await getStemSeparationStatus(created.id, apiKey);
+      const deadline = Date.now() + 20 * 60 * 1000;
+      let latest = await getStemSeparationStatus(created.id);
       while (WAITING_STATES.has(latest.status)) {
+        if (Date.now() > deadline) {
+          throw new Error('The separation is taking longer than expected. Reopen this panel and check again; the provider job may still be running.');
+        }
         setStatus(latest);
         setMessage(
           latest.status === 'queued' && latest.position
-            ? t('Waiting in provider queue. Position: {position}.').replace('{position}', String(latest.position))
+            ? t('Your mix is waiting in the processing queue. Position: {position}.').replace('{position}', String(latest.position))
             : latest.status === 'uploading'
-              ? t('Provider is receiving the audio…')
-              : t('Provider is separating the six stems…'),
+              ? t('Sonora is securely transferring the audio…')
+              : t('Sonora is separating vocals and instruments…'),
         );
-        latest = await getStemSeparationStatus(created.id, apiKey);
+        latest = await getStemSeparationStatus(created.id);
       }
       setStatus(latest);
       if (latest.status === 'failed') {
-        throw new Error(latest.problem || 'The provider could not separate this recording. Provider-side failures should have their credits returned.');
+        throw new Error(latest.problem || 'Sonora could not separate this recording. Please try another audio file.');
       }
       if (latest.status !== 'ready') {
-        throw new Error(`The provider returned an unknown separation state: ${latest.status}.`);
+        throw new Error(`The separation service returned an unknown state: ${latest.status}.`);
       }
 
-      const available = latest.stems.filter((stem) => !stem.silent && stem.wavUrl);
+      const available = latest.stems.filter((stem) => !stem.silent && stem.downloadable);
       if (available.length === 0) {
-        setMessage(t('The separation completed, but all requested stems were marked silent.'));
+        setMessage(t('The separation is complete, but no non-silent stems were returned.'));
         return;
       }
 
-      const links = available.map((stem) => ({
-        label: disbandStemLabel(stem.id),
-        url: stem.wavUrl!,
-      }));
-      setDownloadLinks(links);
-      setMessage(t('Downloading and adding separated tracks to your project…'));
-
-      let imported = 0;
+      setMessage(t('Importing your separated tracks into the project…'));
       for (const stem of available) {
-        const before = useApp.getState().assets.length;
-        const blob = await downloadSeparatedStem(stem.wavUrl!);
-        const file = new File(
-          [blob],
-          `${selectedAsset.name} - ${disbandStemLabel(stem.id)}.wav`,
-          { type: 'audio/wav' },
-        );
-        await importFiles([file], 'stem');
-        const after = useApp.getState().assets.length;
-        if (after <= before) {
-          throw new Error(useApp.getState().toast || `Sonora could not import the ${disbandStemLabel(stem.id)} stem.`);
-        }
-        imported += 1;
+        await importStem(created.id, stem.id, selectedAsset.name);
         setMessage(t('Added {count} of {total} stems…')
-          .replace('{count}', String(imported))
+          .replace('{count}', String(useApp.getState().assets.length))
           .replace('{total}', String(available.length)));
       }
-      setMessage(t('Finished. {count} stems were added as editable tracks.').replace('{count}', String(imported)));
-      setApiKey('');
+      setMessage(t('Finished. Your separated stems are now editable tracks in Sonora.'));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {
@@ -165,12 +163,25 @@ export function StemSeparationPanel() {
     }
   };
 
+  const retryImport = async (stemId: DisbandStemId) => {
+    if (!status || !selectedAsset || activeStemId || working) return;
+    setError('');
+    try {
+      await importStem(status.id, stemId, selectedAsset.name);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    }
+  };
+
   return (
-    <Panel title="AI stem separation" subtitle="Split one imported mix into six editable audio tracks." className="mt-3">
+    <Panel title="AI stem separation" subtitle="Separate one mix into six editable audio tracks — included in Sonora." className="mt-3">
       <div className="space-y-3">
+        <p className="text-2xs leading-relaxed text-ink-400">
+          <T message="No external account or API key is needed. Sonora manages the processing service for you." />
+        </p>
         {targetAssets.length === 0 ? (
           <p className="text-xs leading-relaxed text-ink-400">
-            <T message="Import a main mix first. Sonora will keep the source file in your local project and send a copy to Disband only after you confirm." />
+            <T message="Import a main mix first. Sonora keeps the original in your local project and sends a temporary processing copy only after you confirm." />
           </p>
         ) : (
           <>
@@ -180,7 +191,7 @@ export function StemSeparationPanel() {
                 aria-label={t('Source mix')}
                 value={assetId}
                 onChange={(event) => setAssetId(event.target.value)}
-                disabled={working}
+                disabled={working || Boolean(status?.status === 'ready')}
                 className="mt-1.5 w-full rounded-lg border border-white/[.1] bg-[#171727] px-3 py-2.5 text-xs text-ink-100"
               >
                 {targetAssets.map((asset) => (
@@ -190,36 +201,12 @@ export function StemSeparationPanel() {
                 ))}
               </select>
             </label>
-            <label className="block text-2xs font-medium text-ink-400">
-              <T message="Your Disband API key" />
-              <input
-                type="password"
-                autoComplete="off"
-                spellCheck={false}
-                value={apiKey}
-                onChange={(event) => setApiKey(event.target.value)}
-                placeholder="db_…"
-                disabled={working}
-                className="mt-1.5 w-full rounded-lg border border-white/[.1] bg-[#171727] px-3 py-2.5 text-xs text-ink-100 outline-none focus:border-[#A77AFF]/55"
-              />
-              <span className="mt-1 block font-normal leading-relaxed text-ink-500">
-                <T message="Your key is used for these requests only. Sonora does not save it in the project or browser storage." />
-              </span>
-            </label>
             {selectedAsset && (
               <div className="rounded-lg border border-white/[.07] bg-black/20 p-3 text-2xs leading-relaxed text-ink-400">
-                <div className="flex items-center justify-between gap-3">
-                  <span><T message="Estimated provider charge" /></span>
-                  <span className="font-mono font-semibold text-ink-100">
-                    {estimatedCredits === null ? '—' : `≈ ${estimatedCredits} credits`}
-                  </span>
-                </div>
-                <p className="mt-1">
-                  <T message="Six stems: vocals, drums, bass, guitar, piano and other. The provider rounds the charge up to whole credits, with a 10-credit minimum." />
-                </p>
+                <p><T message="Sonora separates vocals, drums, bass, guitar, piano and other instruments." /></p>
                 {overLimit && (
                   <p className="mt-2 text-signal-amber">
-                    <T message="This integration currently accepts files up to 100 MB and 10 minutes. Larger paid-lane uploads are not implemented." />
+                    <T message="This mix exceeds the current limit of 100 MB or 10 minutes. Use a shorter or smaller source mix." />
                   </p>
                 )}
               </div>
@@ -233,19 +220,15 @@ export function StemSeparationPanel() {
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[#A77AFF]"
               />
               <span>
-                <T message="I have the rights to process this recording. I agree to send a copy to Disband for separation and understand that its terms and retention policy apply." />
+                <T message="I have the rights to process this recording. I agree to send a temporary copy to Sonora’s processing provider and understand that its retention policy applies." />
               </span>
             </label>
             <p className="text-2xs leading-relaxed text-ink-500">
-              <T message="Disband deletes the uploaded source after it is read and removes result files one hour after the separation ends. Results are not used to train its models according to its terms." />
-              {' '}
-              <a className="text-[#C4A2FF] underline underline-offset-2" href="https://disband.io/terms" target="_blank" rel="noreferrer">Disband terms</a>
-              {' · '}
-              <a className="text-[#C4A2FF] underline underline-offset-2" href="https://disband.io/docs" target="_blank" rel="noreferrer">API limits</a>
+              <T message="The processing provider deletes the uploaded source after reading it and removes result files one hour after the separation ends. Audio is not used to train its models according to its terms." />
             </p>
             <Button
               block
-              disabled={working || !selectedAsset || overLimit || !apiKey.trim() || !consent}
+              disabled={working || !selectedAsset || overLimit || !consent || status?.status === 'ready'}
               onClick={() => void runSeparation()}
             >
               {working ? <T message="Separating stems…" /> : <T message="Separate six stems" />}
@@ -256,32 +239,32 @@ export function StemSeparationPanel() {
         {message && (
           <p role="status" aria-live="polite" className="rounded-lg border border-[#A77AFF]/15 bg-[#8957FF]/[.07] p-2.5 text-2xs leading-relaxed text-ink-200">
             {message}
-            {status?.charge !== null && status?.charge !== undefined && (
-              <span className="ml-1 font-mono text-[#C4A2FF]">({status.charge} credits)</span>
-            )}
           </p>
         )}
         {status?.status === 'ready' && status.stems.length > 0 && (
           <div className="grid gap-1">
-            {status.stems.map((stem) => (
-              <div key={stem.id} className="flex items-center justify-between gap-3 text-2xs text-ink-400">
-                <span>{disbandStemLabel(stem.id)}</span>
-                <span>{stem.silent ? t('Silent in source') : t('Ready')}</span>
-              </div>
-            ))}
+            {status.stems.map((stem) => {
+              const imported = importedStemIds.includes(stem.id);
+              return (
+                <div key={stem.id} className="flex items-center justify-between gap-3 rounded-lg bg-white/[.025] px-2.5 py-2 text-2xs text-ink-400">
+                  <span>{disbandStemLabel(stem.id)}</span>
+                  {stem.silent ? (
+                    <span><T message="Not present in source" /></span>
+                  ) : imported ? (
+                    <span className="text-signal-green"><T message="Added to project" /></span>
+                  ) : stem.downloadable ? (
+                    <Button size="sm" disabled={Boolean(activeStemId) || working} onClick={() => void retryImport(stem.id)}>
+                      {activeStemId === stem.id ? <T message="Importing…" /> : <T message="Import track" />}
+                    </Button>
+                  ) : (
+                    <span><T message="Unavailable" /></span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
         {error && <p role="alert" className="rounded-lg border border-signal-amber/25 bg-signal-amber/5 p-2.5 text-2xs leading-relaxed text-signal-amber">{error}</p>}
-        {downloadLinks.length > 0 && error && (
-          <div className="space-y-1">
-            <p className="text-2xs text-ink-400"><T message="The separation is ready. Download any remaining stems here before the provider's one-hour expiry." /></p>
-            {downloadLinks.map((link) => (
-              <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="block text-2xs text-[#C4A2FF] underline underline-offset-2">
-                {t('Download {stem}').replace('{stem}', link.label)}
-              </a>
-            ))}
-          </div>
-        )}
       </div>
     </Panel>
   );
