@@ -732,6 +732,22 @@ try {
     await page.getByRole('heading', { name: item.heading, exact: true, level: 1 }).waitFor({ state: 'visible' });
     await checkNoHorizontalOverflow(page, 1440);
     await page.screenshot({ path: `${artifactDir}/${item.artifact}`, fullPage: true });
+    if (item.route === 'settings') {
+      await page.getByRole('button', { name: 'Interface', exact: true }).click();
+      const settingsExit = page.locator('[data-tour="settings-content"] .sonora-transition-exit');
+      await settingsExit.waitFor({ state: 'visible' });
+      assert.equal(await settingsExit.evaluate((element) => getComputedStyle(element).animationDuration), '220ms',
+        'Settings section exit should use a 220ms fade');
+      const settingsEnter = page.locator('[data-tour="settings-content"] .sonora-transition-enter');
+      await settingsEnter.waitFor({ state: 'visible' });
+      assert.equal(await settingsEnter.evaluate((element) => getComputedStyle(element).animationDuration), '280ms',
+        'Settings section entry should use a 280ms fade');
+      await page.getByRole('button', { name: 'AI assistant', exact: true }).click();
+      const settingsReturnExit = page.locator('[data-tour="settings-content"] .sonora-transition-exit');
+      await settingsReturnExit.waitFor({ state: 'visible' });
+      assert.equal(await settingsReturnExit.evaluate((element) => getComputedStyle(element).animationDuration), '220ms',
+        'Settings return transition should use a 220ms fade');
+    }
   }
 
   // Review the core production workspaces at tablet and phone widths.
