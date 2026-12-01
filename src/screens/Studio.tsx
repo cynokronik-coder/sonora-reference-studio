@@ -4,6 +4,7 @@ import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, IconButton, Modal, Panel, ParamSlider, Toggle, useFilePicker } from '../ui/Primitives';
 import { FlyoutMenu } from '../ui/FlyoutMenu';
 import { Icon } from '../ui/Icon';
+import { ScreenTransition } from '../ui/ScreenTransition';
 import { Mixer, TransportBar, AssistantPanel } from '../ui/Mixer';
 import { Rack } from '../ui/Rack';
 import { LevelMeter, useMeters } from '../ui/viz';
@@ -177,8 +178,8 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sonora-canvas text-ink-100">
-      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <header className="relative z-30 flex h-[88px] shrink-0 items-center justify-between gap-5 border-b border-white/[.07] bg-[#0D0D1B] px-6 sm:px-8 lg:px-10">
+        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A77AFF]/25 bg-[#8957FF]/15 text-[#C4A2FF]">
             <Icon name="audio-lines" size={24} />
           </div>
@@ -220,7 +221,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <button type="button" data-tour="studio-tracks" onClick={() => setTracksOpen(true)} title="Manage tracks and buses" aria-label={`Open tracks, ${project.tracks.length} tracks`} className="inline-flex h-10 items-center rounded-lg border border-white/[.08] bg-white/[.025] px-2.5 text-xs text-ink-300 transition-colors hover:bg-white/[.06] hover:text-white">
             Tracks <span className="ml-1 text-ink-500">{project.tracks.length}</span>
           </button>
-          <Button size="sm" variant="primary" className="max-[375px]:!gap-1 max-[375px]:!px-3" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /> Add audio</Button>
+          <Button size="sm" variant="primary" className="!min-h-10 !gap-1.5 !px-3 !py-1.5 !text-xs" onClick={() => setAddOpen(true)}><Icon name="plus" size={14} /> Add audio</Button>
           <button type="button" onClick={onStartTour} title="Guided tour" aria-label="Start guided tour" className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#A77AFF]/25 bg-[#8957FF]/[.08] px-3 text-xs font-medium text-[#C4A2FF] transition-colors hover:border-[#A77AFF]/45 hover:bg-[#8957FF]/15">
             <Icon name="sparkles" size={14} /> <span className="hidden md:inline">Tour</span>
           </button>
@@ -334,7 +335,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           </div>
 
           <div data-tour="studio-timeline" className="studio-fixed-frame min-h-0 flex-1 overflow-hidden bg-[#090914]">
-            <div key={workspace + (workspace === 'processing' ? processingCategory : '')} className="studio-workspace-motion flex h-full min-h-0 flex-col">
+            <ScreenTransition transitionKey={workspace + (workspace === 'processing' ? `:${processingCategory ?? 'effects'}` : '')} className="flex h-full min-h-0 flex-col">
               {workspace === 'arrangement' && (
                 <Timeline onSelectTrack={chooseTrack} showTrackHeaders={false} externalScrollTop={trackScrollTop} onVerticalScroll={setTrackScrollTop} />
               )}
@@ -376,7 +377,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
                   </div>
                 </div>
               )}
-            </div>
+            </ScreenTransition>
           </div>
 
           <div data-tour="studio-processing" className="flex h-[92px] shrink-0 items-center justify-center border-t border-white/[.07] bg-[#0D0D1B]/95 px-3 sm:h-[104px] sm:px-6">
