@@ -17,7 +17,7 @@ import { CLIPPER_PRESETS, LIMITER_PRESETS } from '../audio/dsp/processors/limite
 import { STEREO_PRESETS } from '../audio/dsp/processors/stereo';
 import { REVERB_PRESETS } from '../audio/dsp/processors/reverb';
 import { DELAY_PRESETS } from '../audio/dsp/processors/delay';
-import { T } from '../i18n';
+import { T, useI18n } from '../i18n';
 
 const CATEGORY_ORDER: ProcessorCategory[] = ['eq', 'dynamics', 'saturation', 'stereo', 'time', 'vocal', 'mastering', 'utility'];
 const CATEGORY_LABELS: Record<ProcessorCategory, string> = {
@@ -50,6 +50,7 @@ export function Rack({
   emptyHint?: string;
   filterCategory?: ProcessorCategory | 'effects' | null;
 }) {
+  const { t } = useI18n();
   const [addOpen, setAddOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -170,7 +171,7 @@ export function Rack({
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-start gap-2"><p className="max-w-[70%] text-2xs leading-relaxed text-ink-400">{def.description}</p><HelpTip title={def.name}>{def.description} Start with small adjustments, bypass the processor to compare, and keep the change only if it improves the result.</HelpTip></div>
                     <div className="flex gap-1">
-                      <IconButton title="Duplicate" onClick={() => useApp.getState().duplicateProcessor(scope, trackId, node.id)}>
+                      <IconButton title={t('Duplicate')} onClick={() => useApp.getState().duplicateProcessor(scope, trackId, node.id)}>
                         dup
                       </IconButton>
                       <IconButton title="Reset parameters" onClick={() => useApp.getState().resetProcessor(scope, trackId, node.id)}>
@@ -340,7 +341,7 @@ export function Rack({
           autoFocus
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search processors…"
+          placeholder={t('Search processors…')}
           className="focus-ring mb-3 w-full rounded border border-ink-600 bg-ink-900 px-2 py-1.5 text-xs text-ink-100 placeholder:text-ink-500"
         />
         <div className="max-h-[55vh] space-y-3 overflow-y-auto pr-1">
