@@ -99,30 +99,30 @@ function NumericValueInput({
   return (
     <div className="flex items-center justify-center gap-1">
       <input
-      type="number"
-      inputMode="decimal"
-      aria-label={label + ' ' + exactValueSuffix}
-      data-dsp-value-input={paramKey}
-      data-dsp-automated={automationActive ? 'true' : 'false'}
-      min={min}
-      max={max}
-      step={step}
-      value={draft.draft}
-      onFocus={draft.begin}
-      onChange={(event) => draft.setDraft(event.currentTarget.value)}
-      onBlur={draft.commit}
-      onKeyDown={(event: ReactKeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.currentTarget.blur();
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          draft.cancel();
-          event.currentTarget.blur();
-        }
-      }}
-      title={tooltip}
-      className="h-7 w-[76px] rounded-md border border-white/[.09] bg-[#090914] px-1.5 text-center font-mono text-[10px] tabular-nums text-ink-200 outline-none transition-colors focus:border-[#A77AFF]/70 focus:ring-2 focus:ring-[#A77AFF]/25"
+        type="number"
+        inputMode="decimal"
+        aria-label={label + ' ' + exactValueSuffix}
+        data-dsp-value-input={paramKey}
+        data-dsp-automated={automationActive ? 'true' : 'false'}
+        min={min}
+        max={max}
+        step={step}
+        value={draft.draft}
+        onFocus={draft.begin}
+        onChange={(event) => draft.setDraft(event.currentTarget.value)}
+        onBlur={draft.commit}
+        onKeyDown={(event: ReactKeyboardEvent<HTMLInputElement>) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            event.currentTarget.blur();
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            draft.cancel();
+            event.currentTarget.blur();
+          }
+        }}
+        title={tooltip}
+        className="h-7 w-[76px] rounded-md border border-white/[.09] bg-[#090914] px-1.5 text-center font-mono text-[10px] tabular-nums text-ink-200 outline-none transition-colors focus:border-[#A77AFF]/70 focus:ring-2 focus:ring-[#A77AFF]/25"
       />
       {unit && <span className="text-[9px] text-ink-500">{unit}</span>}
     </div>
@@ -379,6 +379,8 @@ function DspFader(props: DspControlProps) {
         onChange={onChange}
         tooltip={tooltip}
         automationActive={automationActive}
+        unit={unit}
+        exactValueSuffix={exactValueSuffix}
       />
     </div>
   );

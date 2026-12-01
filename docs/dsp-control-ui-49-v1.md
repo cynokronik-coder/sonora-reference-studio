@@ -28,7 +28,7 @@ The awesome-audio-plugins-dev category material inspected includes PLUGIN_FRAMEW
 
 The FreeEQ8 sub-repository was inspected as a concrete UI example. It is GPL-3.0, built around a selected-band workflow, rotary controls with numeric text boxes, per-control tooltips, a response graph, level meters, presets, undo/redo and A/B controls. Its PluginEditor source was read to verify those conventions. Sonora adopts only general interaction patterns; no GPL source, images, branding, layout assets or proprietary visual material were copied.
 
-The Chowdhury DSP and JUCE pages are index/summary pages, not evidence that their contents are permissively reusable. The linked CHOW Tape Model repository (jatinchowdhury18/AnalogTapeModel) was checked separately: it is an actively maintained physical tape-model plugin, but its source declares GPL-3.0. FreeEQ8 is also GPL-3.0. Neither project’s DSP or UI code is copied into Sonora. Any future code reuse requires a separate source and licence review.
+The Chowdhury DSP and JUCE pages are index/summary pages, not evidence that their contents are permissively reusable. The linked CHOW Tape Model repository (jatinchowdhury18/AnalogTapeModel) was checked separately: it is an non-archived physical tape-model plugin (latest push 2025-04-09), but its source declares GPL-3.0. FreeEQ8 is also GPL-3.0. Neither project’s DSP or UI code is copied into Sonora. Any future code reuse requires a separate source and licence review.
 
 ### Native formats and current licensing notes
 
