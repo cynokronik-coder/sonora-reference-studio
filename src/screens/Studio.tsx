@@ -218,7 +218,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
           <button type="button" data-tour="studio-add-track" title="Add audio or track" aria-label="Add audio or track" onClick={() => setAddOpen(true)} className="focus-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#A77AFF]/30 bg-[#8957FF]/15 text-[#C4A2FF] transition-colors hover:bg-[#8957FF]/25">
             <Icon name="plus" size={16} />
           </button>
-          <div className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
+          <div data-tour="studio-workspace-tabs" className="flex items-center gap-1 rounded-xl border border-white/[.07] bg-black/20 p-1">
             {(['arrangement', 'mixer', 'processing'] as Workspace[]).map((tab) => (
               <button key={tab} type="button" onClick={() => setWorkspace(tab)} aria-pressed={workspace === tab} className={workspace === tab ? "rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "rounded-lg px-3 py-1.5 text-[10px] font-medium capitalize transition-colors text-ink-500 hover:text-ink-200"}>
                 {tab === 'arrangement' ? 'Arrangement' : tab === 'mixer' ? 'Mixer' : 'Processing'}
