@@ -51,7 +51,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return payload;
 }
 
-function apiHeaders(apiKey: string): HeadersInit {
+function apiHeaders(apiKey: string): Record<string, string> {
   const key = apiKey.trim();
   if (key.length < 20 || key.length > 512 || /[\r\n]/.test(key)) {
     throw new Error('Enter a valid Disband API key. The key is kept only in this open panel and is not saved by Sonora.');

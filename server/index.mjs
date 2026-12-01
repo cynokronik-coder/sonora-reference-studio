@@ -654,8 +654,12 @@ async function handleStemCreate(request, response) {
 }
 
 async function handleStemStatus(request, response, separationId) {
-  await requireStemUser(request);
+  const user = await requireStemUser(request);
   const key = getDisbandApiKey(request);
+  const ip = request.socket.remoteAddress || 'unknown';
+  if (!allowRequest('stems-status:' + user.id + ':' + ip)) {
+    return jsonResponse(response, 429, { error: 'Too many stem-status requests. Please wait before checking again.' });
+  }
   if (!/^sep_[A-Za-z0-9_-]{3,100}$/.test(separationId)) {
     return jsonResponse(response, 400, { error: 'Invalid separation identifier.' });
   }
