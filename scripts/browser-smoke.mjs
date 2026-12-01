@@ -60,10 +60,35 @@ async function checkNoHorizontalOverflow(page, width) {
         const bounds = element.getBoundingClientRect();
         return bounds.width > 0 && bounds.height > 0;
       })
-      .map((element) => ({
-        scrollWidth: element.scrollWidth,
-        clientWidth: element.clientWidth,
-      })),
+      .map((element) => {
+        const bounds = element.getBoundingClientRect();
+        const offenders = Array.from(element.querySelectorAll('*'))
+          .filter((child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && (
+              rect.left < bounds.left - 1 ||
+              rect.right > bounds.right + 1 ||
+              child.scrollWidth > child.clientWidth + 4
+            );
+          })
+          .slice(0, 12)
+          .map((child) => {
+            const rect = child.getBoundingClientRect();
+            return {
+              tag: child.tagName,
+              className: typeof child.className === 'string' ? child.className.slice(0, 180) : '',
+              scrollWidth: child.scrollWidth,
+              clientWidth: child.clientWidth,
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+            };
+          });
+        return {
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          offenders,
+        };
+      }),
   }));
   assert.ok(
     metrics.document <= metrics.viewport + 1,
