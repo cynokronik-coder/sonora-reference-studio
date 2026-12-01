@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { getAuthSession, isSupabaseAuthConfigured, signInWithPassword, signOut, signUpWithPassword, requestPasswordReset, updatePassword, subscribeToAuth, type AuthSession } from '../lib/auth';
 import { getBillingStatus, getEntitlements, openBillingPortal, type BillingStatus, type Entitlements } from '../lib/billing';
@@ -5,6 +6,7 @@ import { Badge, Button, Panel } from '../ui/Primitives';
 import { T } from '../i18n';
 
 export default function Account() {
+  const { t } = useI18n();
   const [session, setSession] = useState<AuthSession | null>(null);
   const [status, setStatus] = useState<BillingStatus | null>(null);
   const [entitlements, setEntitlements] = useState<Entitlements | null>(null);
@@ -176,7 +178,7 @@ export default function Account() {
               <button type="button" className="text-accent hover:text-white" onClick={() => { setMode(mode === 'signin' || mode === 'signup' ? (mode === 'signin' ? 'signup' : 'signin') : 'signin'); setError(null); setMessage(null); setPassword(''); }}>{mode === 'signin' ? 'Create an account' : 'Sign in'}</button>
             </div>
           </Panel>
-          <Panel title="Why create an account?">
+          <Panel title={t("Why create an account?")}>
             <ul className="space-y-3 text-xs leading-5 text-ink-400">
               <li><span className="text-accent">01</span> Keep your membership and billing status connected to one identity.</li>
               <li><span className="text-accent">02</span> Track monthly AI allowances and future usage-based services.</li>
