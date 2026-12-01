@@ -1,7 +1,9 @@
+import { useI18n } from '../i18n';
 import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, HelpTip, Panel, useFilePicker } from '../ui/Primitives';
 import { formatTime } from '../audio/dsp/util';
 import { Icon, type SonoraIconName } from '../ui/Icon';
+import { T } from '../i18n';
 
 const FLOW = [
   {
@@ -37,6 +39,7 @@ const FEATURES = [
 ];
 
 export default function Dashboard() {
+  const { t } = useI18n();
   const project = useApp((state) => state.project);
   const exports = useApp((state) => state.exports);
   const createProject = useApp((state) => state.createProject);
@@ -61,27 +64,27 @@ export default function Dashboard() {
     <div className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-7 lg:p-8">
       <header className="flex flex-col gap-3 border-b border-ink-700/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Your studio</h1>
+          <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100"><T message="Your studio" /></h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-300">
             Pick up a project or start with a mix. Your original audio stays untouched.
           </p>
         </div>
         <div data-tour="dashboard-import" className="flex flex-wrap gap-2">
-          <Button variant="primary" onClick={importTarget}><Icon name="upload" size={15} /> Import your song</Button>
-          <Button onClick={() => void createProject()}>Create blank project</Button>
-          {project && <Button variant="ghost" onClick={() => go('studio')}>Continue session</Button>}
+          <Button variant="primary" onClick={importTarget}><Icon name="upload" size={15} /> <T message="Import your song" /></Button>
+          <Button onClick={() => void createProject()}><T message="Create blank project" /></Button>
+          {project && <Button variant="ghost" onClick={() => go('studio')}><T message="Continue session" /></Button>}
         </div>
       </header>
 
       {project && (
         <section className="grid gap-3 md:grid-cols-4">
           <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-4">
-            <div className="text-2xs text-ink-500">Active project</div>
+            <div className="text-2xs text-ink-500"><T message="Active project" /></div>
             <div className="mt-1 truncate text-sm font-medium text-ink-100">{project.name}</div>
             <div className="mt-1 font-mono text-2xs text-ink-500">{project.sampleRate.toLocaleString()} Hz session</div>
           </div>
           <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-4">
-            <div className="text-2xs text-ink-500">Arrangement</div>
+            <div className="text-2xs text-ink-500"><T message="Arrangement" /></div>
             <div className="mt-1 text-sm font-medium text-ink-100">{project.tracks.length} tracks</div>
             <div className="mt-1 font-mono text-2xs text-ink-500">{formatTime(duration)} timeline length</div>
           </div>
@@ -101,8 +104,8 @@ export default function Dashboard() {
       <section data-tour="dashboard-workflow" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-medium tracking-tight text-ink-100">From first upload to final export</h2>
-            <p className="mt-1 text-[13px] leading-5 text-ink-400">Follow the steps in order, or open a workspace whenever you’re ready.</p>
+            <h2 className="text-lg font-medium tracking-tight text-ink-100"><T message="From first upload to final export" /></h2>
+            <p className="mt-1 text-[13px] leading-5 text-ink-400"><T message="Follow the steps in order, or open a workspace whenever you’re ready." /></p>
           </div>
           <div className="flex items-center gap-2">
             <Badge>{completed}/4 steps started</Badge>
@@ -142,7 +145,7 @@ export default function Dashboard() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-medium text-ink-100">Choose what you want to work on</h2>
+              <h2 className="text-lg font-medium text-ink-100"><T message="Choose what you want to work on" /></h2>
             </div>
             <HelpTip title="Which workspace should I use?" steps={['Mixing Studio: balance multiple tracks, edit clips and build track effects.', 'Reference Match: compare your song with a professional release.', 'Mastering: process the complete mix and verify its final loudness.']}>
               Each workspace has a different job. You do not need to understand every control before getting started.
@@ -180,7 +183,7 @@ export default function Dashboard() {
                     <span className="shrink-0 font-mono text-2xs text-ink-500">{record.lufs !== null ? `${record.lufs.toFixed(1)} LUFS` : '—'}</span>
                   </div>
                 ))}
-                <Button size="sm" variant="ghost" onClick={() => go('export')}>Open export center</Button>
+                <Button size="sm" variant="ghost" onClick={() => go('export')}><T message="Open export center" /></Button>
               </div>
             )}
           </Panel>
@@ -190,7 +193,7 @@ export default function Dashboard() {
       <section className="grid gap-3 md:grid-cols-2">
         <div className="rounded-2xl border border-ink-700 bg-ink-900/60 p-5">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-xs font-semibold text-ink-100">New to mixing and mastering?</div>
+            <div className="text-xs font-semibold text-ink-100"><T message="New to mixing and mastering?" /></div>
             <Badge tone="info">{mode === 'beginner' ? 'Beginner mode' : 'Engineer mode'}</Badge>
           </div>
           <p className="mt-2 text-xs leading-5 text-ink-400">
@@ -198,7 +201,7 @@ export default function Dashboard() {
             Every suggestion can be auditioned, changed or rejected.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" variant="primary" title={!project ? 'Open a project first' : undefined} disabled={!project} onClick={() => go('reference')}>Start guided matching</Button>
+            <Button size="sm" variant="primary" title={!project ? 'Open a project first' : undefined} disabled={!project} onClick={() => go('reference')}><T message="Start guided matching" /></Button>
             <HelpTip title="What should I listen for?" steps={['Is the vocal clear and easy to understand?', 'Does the bass feel controlled rather than boomy?', 'Can you hear the kick and snare clearly?', 'Does the master stay clean when it gets loud?']}>
               Compare at a similar listening volume. A louder version is not automatically a better mix.
             </HelpTip>
@@ -212,7 +215,7 @@ export default function Dashboard() {
           </div>
           <div
             role="progressbar"
-            aria-label="Project progress"
+            aria-label={t('Project progress')}
             aria-valuemin={0}
             aria-valuemax={4}
             aria-valuenow={completed}

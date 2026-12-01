@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ScreenTransition } from '../ui/ScreenTransition';
 import { getAuthSession, isSupabaseAuthConfigured, subscribeToAuth, type AuthSession } from '../lib/auth';
 import { getBillingStatus, getEntitlements, openBillingPortal, startCheckout, startCreditCheckout, type BillingStatus, type Entitlements, type PlanKey } from '../lib/billing';
+import { T } from '../i18n';
 
 type Section = 'plans' | 'credits' | 'marketplace' | 'partners';
 
@@ -77,7 +78,7 @@ const COMPARISON = [
 
 const money = (value: number) => new Intl.NumberFormat('en-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(value);
 
-function SectionButton({ active, children, onClick }: { active: boolean; children: string; onClick: () => void }) {
+function SectionButton({ active, children, onClick }: { active: boolean; children: ReactNode; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -172,8 +173,8 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-col gap-4 border-b border-white/[.07] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
-          <p className="section-label">Sonora membership</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-[-.04em] text-white sm:text-3xl">Make room for your next record.</h1>
+          <p className="section-label"><T message="Sonora membership" /></p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-.04em] text-white sm:text-3xl"><T message="Make room for your next record." /></h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-ink-400">Choose your connected-AI allowance. Every plan keeps the full local audio workspace available; subscriptions currently scale the number of authenticated AI assistant requests.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -183,10 +184,10 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
-        <SectionButton active={section === 'plans'} onClick={() => setSection('plans')}>Plans & pricing</SectionButton>
-        <SectionButton active={section === 'credits'} onClick={() => setSection('credits')}>AI credits</SectionButton>
-        <SectionButton active={section === 'marketplace'} onClick={() => setSection('marketplace')}>Marketplace</SectionButton>
-        <SectionButton active={section === 'partners'} onClick={() => setSection('partners')}>Studios & partners</SectionButton>
+        <SectionButton active={section === 'plans'} onClick={() => setSection('plans')}><T message="Plans & pricing" /></SectionButton>
+        <SectionButton active={section === 'credits'} onClick={() => setSection('credits')}><T message="AI credits" /></SectionButton>
+        <SectionButton active={section === 'marketplace'} onClick={() => setSection('marketplace')}><T message="Marketplace" /></SectionButton>
+        <SectionButton active={section === 'partners'} onClick={() => setSection('partners')}><T message="Studios & partners" /></SectionButton>
       </div>
 
       <ScreenTransition transitionKey={section} className="min-h-0 sonora-pricing-panels-transition" enterDurationMs={260} exitDurationMs={180}>
@@ -194,12 +195,12 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
         <section className="space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-white">Straightforward plans</h2>
+              <h2 className="text-lg font-semibold text-white"><T message="Straightforward plans" /></h2>
               <p className="mt-1 text-xs text-ink-500">Illustrative launch pricing in euros. Final limits and VAT presentation should be confirmed before launch.</p>
             </div>
             <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-white/[.08] bg-black/20 p-1">
-              <button type="button" onClick={() => setAnnual(false)} className={`rounded-lg px-3 py-2 text-xs ${!annual ? 'bg-ink-700 text-white' : 'text-ink-500 hover:text-white'}`}>Monthly</button>
-              <button type="button" onClick={() => setAnnual(true)} className={`rounded-lg px-3 py-2 text-xs ${annual ? 'bg-accent text-[#10150a]' : 'text-ink-500 hover:text-white'}`}>Yearly · 2 months free</button>
+              <button type="button" onClick={() => setAnnual(false)} className={`rounded-lg px-3 py-2 text-xs ${!annual ? 'bg-ink-700 text-white' : 'text-ink-500 hover:text-white'}`}><T message="Monthly" /></button>
+              <button type="button" onClick={() => setAnnual(true)} className={`rounded-lg px-3 py-2 text-xs ${annual ? 'bg-accent text-[#10150a]' : 'text-ink-500 hover:text-white'}`}><T message="Yearly · 2 months free" /></button>
             </div>
           </div>
 
@@ -226,7 +227,7 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
                     )}
                   </div>
                   <div className="my-4 border-y border-white/[.07] py-3">
-                    <p className="font-mono text-[9px] uppercase tracking-[.14em] text-ink-500">Included monthly AI allowance</p>
+                    <p className="font-mono text-[9px] uppercase tracking-[.14em] text-ink-500"><T message="Included monthly AI allowance" /></p>
                     <p className="mt-1 text-sm font-medium text-white">{plan.credits}</p>
                   </div>
                   <ul className="mb-5 flex-1 space-y-2">
@@ -251,10 +252,10 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#101318]/80">
-            <div className="border-b border-white/[.07] px-4 py-3"><h3 className="text-sm font-semibold text-white">Plan comparison</h3></div>
+            <div className="border-b border-white/[.07] px-4 py-3"><h3 className="text-sm font-semibold text-white"><T message="Plan comparison" /></h3></div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                <thead><tr className="bg-white/[.025] text-ink-400"><th className="px-4 py-3 font-medium">Included</th><th className="px-3 py-3 font-medium">Free</th><th className="px-3 py-3 font-medium">Creator</th><th className="px-3 py-3 font-medium">Pro</th><th className="px-3 py-3 font-medium">Studio</th></tr></thead>
+                <thead><tr className="bg-white/[.025] text-ink-400"><th className="px-4 py-3 font-medium"><T message="Included" /></th><th className="px-3 py-3 font-medium"><T message="Free" /></th><th className="px-3 py-3 font-medium"><T message="Creator" /></th><th className="px-3 py-3 font-medium"><T message="Pro" /></th><th className="px-3 py-3 font-medium"><T message="Studio" /></th></tr></thead>
                 <tbody>{COMPARISON.map((row) => <tr key={row[0]} className="border-t border-white/[.055]"><th className="px-4 py-2.5 font-medium text-ink-300">{row[0]}</th>{row.slice(1).map((value, i) => <td key={i} className="px-3 py-2.5 text-ink-400">{value}</td>)}</tr>)}</tbody>
               </table>
             </div>
@@ -269,7 +270,7 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
 
       {section === 'credits' && (
         <section className="space-y-5">
-          <div className="max-w-2xl"><p className="section-label">Usage-based AI</p><h2 className="mt-2 text-xl font-semibold text-white">Keep expensive AI work predictable.</h2><p className="mt-2 text-sm leading-6 text-ink-400">One credit is charged for each authenticated connected-AI assistant request. Local audio analysis, playback, DSP processing and offline rendering do not consume AI credits.</p></div>
+          <div className="max-w-2xl"><p className="section-label">Usage-based AI</p><h2 className="mt-2 text-xl font-semibold text-white"><T message="Keep expensive AI work predictable." /></h2><p className="mt-2 text-sm leading-6 text-ink-400">One credit is charged for each authenticated connected-AI assistant request. Local audio analysis, playback, DSP processing and offline rendering do not consume AI credits.</p></div>
           <div className="grid gap-3 md:grid-cols-3">
             {CREDIT_PACKS.map((pack) => <article key={pack.credits} className="rounded-2xl border border-white/[.08] bg-[#101318] p-5"><p className="font-mono text-[9px] uppercase tracking-[.16em] text-ink-500">Top-up pack</p><div className="mt-3 flex items-baseline gap-2"><span className="text-3xl font-semibold text-white">{pack.credits}</span><span className="text-xs text-ink-500">credits</span></div><p className="mt-2 text-sm text-ink-300">{pack.price}</p><p className="mt-1 text-2xs text-ink-500">{pack.note}</p><button
             type="button"
@@ -279,8 +280,8 @@ export default function Monetization({ onOpenAccount }: { onOpenAccount: () => v
           >{busyCreditPack === pack.credits.replace(',', '') ? 'Opening checkout…' : billingStatus?.creditTopupsConfigured ? session ? 'Buy credits' : 'Sign in to buy' : 'Credit checkout setup required'}</button></article>)}
           </div>
           <div className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-2xl border border-white/[.08] bg-[#101318] p-4"><h3 className="text-sm font-semibold text-white">What consumes credits today?</h3><ul className="mt-3 space-y-2 text-xs text-ink-400"><li>• Each connected AI assistant request</li><li>• AI explanations and processor proposals returned by the assistant</li><li>• Follow-up assistant requests that use analysis or tool results</li></ul></div>
-            <div className="rounded-2xl border border-white/[.08] bg-[#101318] p-4"><h3 className="text-sm font-semibold text-white">What stays credit-free?</h3><ul className="mt-3 space-y-2 text-xs text-ink-400"><li>• Local audio import and playback</li><li>• Local analysis and Reference Match measurements</li><li>• Built-in DSP and processor editing</li><li>• Project editing and offline export</li></ul></div>
+            <div className="rounded-2xl border border-white/[.08] bg-[#101318] p-4"><h3 className="text-sm font-semibold text-white"><T message="What consumes credits today?" /></h3><ul className="mt-3 space-y-2 text-xs text-ink-400"><li>• Each connected AI assistant request</li><li>• AI explanations and processor proposals returned by the assistant</li><li>• Follow-up assistant requests that use analysis or tool results</li></ul></div>
+            <div className="rounded-2xl border border-white/[.08] bg-[#101318] p-4"><h3 className="text-sm font-semibold text-white"><T message="What stays credit-free?" /></h3><ul className="mt-3 space-y-2 text-xs text-ink-400"><li>• Local audio import and playback</li><li>• Local analysis and Reference Match measurements</li><li>• Built-in DSP and processor editing</li><li>• Project editing and offline export</li></ul></div>
           </div>
           <StatusNote>Included monthly allowances are tracked on the server. Credit packs are fulfilled only after a verified Stripe payment webhook; configure the three credit-pack Price IDs to enable purchases. Local playback, DSP processing and offline rendering never consume AI credits.</StatusNote>
         </section>

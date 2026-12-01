@@ -1,9 +1,12 @@
+import { useI18n } from '../i18n';
 import { useState } from 'react';
 import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, Panel, useFilePicker } from '../ui/Primitives';
 import { Icon } from '../ui/Icon';
+import { T } from '../i18n';
 
 export default function Projects() {
+  const { t } = useI18n();
   const projects = useApp((state) => state.projects);
   const createProject = useApp((state) => state.createProject);
   const openProject = useApp((state) => state.openProject);
@@ -26,12 +29,12 @@ export default function Projects() {
               <Icon name="audio-lines" size={26} />
             </div>
             <div className="max-w-lg">
-              <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100">Projects</h1>
+              <h1 className="text-2xl font-semibold tracking-[-.025em] text-ink-100"><T message="Projects" /></h1>
               <p className="mt-2 text-sm leading-6 text-ink-400">Start a new project by importing the song you want to improve, or create an empty workspace and add audio later. Your original audio stays untouched.</p>
             </div>
             <div data-tour="projects-create" className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <Button variant="primary" onClick={importSong}>Import a song</Button>
-              <Button onClick={() => void createProject()}>Create blank project</Button>
+              <Button onClick={() => void createProject()}><T message="Create blank project" /></Button>
             </div>
           </div>
           </Panel>
@@ -44,8 +47,8 @@ export default function Projects() {
     <div className="mx-auto max-w-[1400px] space-y-5 p-5 sm:p-6 lg:p-7">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-100">Projects</h1>
-          <p className="mt-1 text-sm text-ink-400">Stored locally in this browser, including the original audio files.</p>
+          <h1 className="text-2xl font-semibold text-ink-100"><T message="Projects" /></h1>
+          <p className="mt-1 text-sm text-ink-400"><T message="Stored locally in this browser, including the original audio files." /></p>
         </div>
         {projects.length > 0 && (
           <div data-tour="projects-create" className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
@@ -55,7 +58,7 @@ export default function Projects() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search projects…"
+              placeholder={t("Search projects…")}
               className="focus-ring min-h-11 min-w-0 flex-1 rounded-xl border border-ink-600 bg-ink-900 px-3 text-sm text-ink-100 placeholder:text-ink-500 sm:w-56 sm:flex-none"
             />
             <Button variant="primary" onClick={() => void createProject()}>
@@ -85,7 +88,7 @@ export default function Projects() {
                     Import a song
                   </Button>
                   <Button onClick={() => void createProject()}>
-                    Create blank project
+                    <T message="Create blank project" />
                   </Button>
                 </div>
               )
@@ -110,7 +113,7 @@ export default function Projects() {
                     Open
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => void duplicateProjectById(entry.id)}>
-                    Duplicate
+                    <T message="Duplicate" />
                   </Button>
                   {pendingDelete === entry.id ? (
                     <>
@@ -118,7 +121,7 @@ export default function Projects() {
                         Confirm delete
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => setPendingDelete(null)}>
-                        Cancel
+                        <T message="Cancel" />
                       </Button>
                     </>
                   ) : (

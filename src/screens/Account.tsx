@@ -1,9 +1,12 @@
+import { useI18n } from '../i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { getAuthSession, isSupabaseAuthConfigured, signInWithPassword, signOut, signUpWithPassword, requestPasswordReset, updatePassword, subscribeToAuth, type AuthSession } from '../lib/auth';
 import { getBillingStatus, getEntitlements, openBillingPortal, type BillingStatus, type Entitlements } from '../lib/billing';
 import { Badge, Button, Panel } from '../ui/Primitives';
+import { T } from '../i18n';
 
 export default function Account() {
+  const { t } = useI18n();
   const [session, setSession] = useState<AuthSession | null>(null);
   const [status, setStatus] = useState<BillingStatus | null>(null);
   const [entitlements, setEntitlements] = useState<Entitlements | null>(null);
@@ -110,8 +113,8 @@ export default function Account() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header>
-        <p className="section-label">Your Sonora identity</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-[-.04em] text-white sm:text-3xl">Account & membership</h1>
+        <p className="section-label"><T message="Your Sonora identity" /></p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-[-.04em] text-white sm:text-3xl"><T message="Account & membership" /></h1>
         <p className="mt-2 text-sm leading-6 text-ink-400">Sign in to manage your Sonora membership. Billing access is only enabled after the Supabase and Stripe environment is configured.</p>
       </header>
 
@@ -163,10 +166,10 @@ export default function Account() {
               </div>
             ) : (
               <form className="space-y-3" onSubmit={(event) => void submit(event)}>
-                {mode !== 'reset' && <label className="block"><span className="mb-1.5 block text-xs text-ink-400">Email address</span><input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-white/[.1] bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-accent/50" placeholder="you@example.com" /></label>}
+                {mode !== 'reset' && <label className="block"><span className="mb-1.5 block text-xs text-ink-400"><T message="Email address" /></span><input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-white/[.1] bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-accent/50" placeholder="you@example.com" /></label>}
                 {(mode === 'signin' || mode === 'signup' || mode === 'reset') && <label className="block"><span className="mb-1.5 block text-xs text-ink-400">{mode === 'reset' ? 'New password' : 'Password'}</span><input required minLength={8} type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-white/[.1] bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-accent/50" placeholder="At least 8 characters" /></label>}
                 {mode === 'reset' && <label className="block"><span className="mb-1.5 block text-xs text-ink-400">Confirm new password</span><input required minLength={8} type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="w-full rounded-lg border border-white/[.1] bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-accent/50" placeholder="Enter the new password again" /></label>}
-                {mode === 'signin' && <div className="-mt-1 text-right"><button type="button" className="text-xs text-accent hover:text-white" onClick={() => { setMode('recovery'); setError(null); setMessage(null); }}>Forgot password?</button></div>}
+                {mode === 'signin' && <div className="-mt-1 text-right"><button type="button" className="text-xs text-accent hover:text-white" onClick={() => { setMode('recovery'); setError(null); setMessage(null); }}><T message="Forgot password?" /></button></div>}
                 <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recovery' ? 'Send recovery link' : 'Update password'}</Button>
               </form>
             )}
@@ -175,7 +178,7 @@ export default function Account() {
               <button type="button" className="text-accent hover:text-white" onClick={() => { setMode(mode === 'signin' || mode === 'signup' ? (mode === 'signin' ? 'signup' : 'signin') : 'signin'); setError(null); setMessage(null); setPassword(''); }}>{mode === 'signin' ? 'Create an account' : 'Sign in'}</button>
             </div>
           </Panel>
-          <Panel title="Why create an account?">
+          <Panel title={t("Why create an account?")}>
             <ul className="space-y-3 text-xs leading-5 text-ink-400">
               <li><span className="text-accent">01</span> Keep your membership and billing status connected to one identity.</li>
               <li><span className="text-accent">02</span> Track monthly AI allowances and future usage-based services.</li>

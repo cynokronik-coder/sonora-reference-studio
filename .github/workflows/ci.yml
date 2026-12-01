@@ -30,3 +30,5 @@ jobs:
         run: npm test
       - name: Build production app
         run: npm run build
+      - name: Report static UI localization coverage
+        run: npm run i18n:coverage

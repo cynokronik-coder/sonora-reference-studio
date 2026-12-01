@@ -275,7 +275,7 @@ try {
   const disabledStudioLink = primaryNavigation.locator('button:disabled').filter({ hasText: 'Studio' });
   assert.equal(await disabledStudioLink.getAttribute('title'), 'Open a project first',
     'Disabled primary destinations should explain the missing project prerequisite');
-  assert.equal(await disabledStudioLink.getAttribute('aria-label'), 'Studio, open a project first',
+  assert.equal(await disabledStudioLink.getAttribute('aria-label'), 'Studio, Open a project first',
     'Disabled primary destinations should expose the prerequisite to assistive technology');
   const scrollableLinks = primaryNavigation.locator('.sonora-primary-nav');
   const primaryNavBounds = await scrollableLinks.boundingBox();
@@ -1056,6 +1056,39 @@ try {
   assert.equal(await projectSearch.inputValue(), '', 'Clear search should reset the current query');
   await touchPage.locator('main').getByText('Untitled project', { exact: true }).waitFor({ state: 'visible' });
   await touchPage.close();
+
+  // Verify manual locale persistence and CJK layout at the narrowest supported mobile width.
+  // This checks the actual app shell and core workspaces, not just the locale catalogue.
+  for (const locale of ['ja', 'zh-CN', 'ko']) {
+    await page.evaluate(() => { window.location.hash = 'settings'; });
+    const localeSelect = page.locator('main header select').first();
+    await localeSelect.waitFor({ state: 'visible' });
+    await localeSelect.selectOption(locale);
+    await page.waitForFunction((expected) => document.documentElement.lang === expected, locale);
+    const expectedLanguageLabels = { ja: '言語', 'zh-CN': '语言', ko: '언어' };
+    const expectedHeadings = {
+      dashboard: { ja: 'あなたのスタジオ', 'zh-CN': '你的工作室', ko: '내 스튜디오' },
+      projects: { ja: 'プロジェクト', 'zh-CN': '项目', ko: '프로젝트' },
+      settings: { ja: '設定', 'zh-CN': '设置', ko: '설정' },
+    };
+    assert.equal(await localeSelect.getAttribute('aria-label'), expectedLanguageLabels[locale],
+      `Language selector should be accessible in ${locale}`);
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem('sonora:language')),
+      locale,
+      `Manual locale selection should persist for ${locale}`,
+    );
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const route of ['dashboard', 'projects', 'studio', 'settings']) {
+      await page.evaluate((nextRoute) => { window.location.hash = nextRoute; }, route);
+      await page.waitForTimeout(320);
+      if (expectedHeadings[route]) {
+        await page.getByRole('heading', { name: expectedHeadings[route][locale] }).waitFor({ state: 'visible' });
+      }
+      await checkNoHorizontalOverflow(page, 360);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
 
   assert.deepEqual(pageErrors, [], `Browser page errors: ${pageErrors.join('; ')}`);
   assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);

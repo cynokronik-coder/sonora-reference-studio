@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state/store';
 import { AUDIO_ACCEPT, Badge, Button, EmptyState, HelpTip, InfoRow, Panel, ParamSlider, Select, Toggle, useFilePicker } from '../ui/Primitives';
@@ -11,6 +12,7 @@ import { computeMatchPreview } from '../audio/analysis/preview';
 import { formatTime } from '../audio/dsp/util';
 import { TransportBar } from '../ui/Mixer';
 import { realtimeHost, type AuditionPerformance } from '../audio/engine/realtime';
+import { T } from '../i18n';
 
 function sectionOptions(report: AnalysisReport | undefined, automaticLabel: string): { value: number; label: string }[] {
   const occurrences: Record<string, number> = {};
@@ -33,6 +35,7 @@ function automaticSectionLabel(section: MatchSettings['targetSection']): string 
 }
 
 export default function ReferenceMatch() {
+  const { t } = useI18n();
   const project = useApp((state) => state.project);
   const assets = useApp((state) => state.assets);
   const assetBuffers = useApp((state) => state.assetBuffers);
@@ -95,7 +98,7 @@ export default function ReferenceMatch() {
   const preview = useMemo(() => (project ? computeMatchPreview(project, analyses) : null), [project, analyses]);
 
   if (!project) {
-    return <div className="p-5"><Panel><EmptyState title="No project open" description="Open a project to start a reference match." /></Panel></div>;
+    return <div className="p-5"><Panel><EmptyState title={t("No project open")} description="Open a project to start a reference match." /></Panel></div>;
   }
 
   const setMatch = (patch: Partial<MatchSettings>) => updateMatchSettings(patch);
@@ -156,9 +159,9 @@ export default function ReferenceMatch() {
     <div className="mx-auto max-w-[1600px] space-y-5 p-5 sm:p-6 lg:p-7">
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[.06] pb-5">
         <div>
-          <p className="section-label">Reference Match Studio</p>
+          <p className="section-label"><T message="Reference Match Studio" /></p>
           <div className="mt-1 flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-[-.025em] text-white">Reference Match</h1>
+            <h1 className="text-2xl font-semibold tracking-[-.025em] text-white"><T message="Reference Match" /></h1>
             <HelpTip title="What is reference matching?" steps={['Upload the song you want to improve.', 'Add a professionally released song as a sonic reference.', 'Choose which sound qualities matter to you.', 'Generate a processing chain, listen and adjust it.']}>
               The engine measures frequency balance, loudness, dynamics and stereo behaviour. It creates editable processing suggestions; it does not copy the audio or guarantee an identical sound.
             </HelpTip>
@@ -167,7 +170,7 @@ export default function ReferenceMatch() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" className="!h-9 !min-h-9 !px-3 !text-[12px] !font-medium !leading-4" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'reference'))}>
-            <Icon name="upload" size={14} /> Upload reference
+            <Icon name="upload" size={14} /> <T message="Upload reference" />
           </Button>
           <Button size="sm" className="!h-9 !min-h-9 !px-3 !text-[12px] !font-medium !leading-4" onClick={() => void analyzeProjectAssets()} disabled={(!targetId && referenceIds.length === 0) || Boolean(busy)}>
             {hasStaleSectionReports ? 'Update analyses' : 'Analyse all'}
@@ -204,7 +207,7 @@ export default function ReferenceMatch() {
                   <p className="truncate text-xs font-semibold text-ink-100">{targetMeta.name}</p>
                   <p className="mt-0.5 text-2xs text-ink-500">{formatTime(targetMeta.duration)} · {targetMeta.sampleRate.toLocaleString()} Hz · {targetMeta.channels}ch</p>
                 </div>
-                {!targetReport && <Button size="sm" onClick={() => targetId && void useApp.getState().analyzeAsset(targetId)}>Analyse</Button>}
+                {!targetReport && <Button size="sm" onClick={() => targetId && void useApp.getState().analyzeAsset(targetId)}><T message="Analyse" /></Button>}
               </div>
               <div className="rounded-lg border border-white/[.06] bg-[#090914]/70 p-2">
                 <Waveform peaks={assetBuffers[targetMeta.id]?.peaks ?? null} duration={targetMeta.duration} position={0} height={68} color="#8957FF" faded={!targetReport} />
@@ -222,9 +225,9 @@ export default function ReferenceMatch() {
           ) : (
             <div className="flex min-h-[164px] flex-col items-center justify-center text-center">
               <Icon name="upload" size={24} className="mb-3 text-[#A77AFF]" />
-              <p className="text-xs font-semibold text-ink-100">Upload your mix</p>
+              <p className="text-xs font-semibold text-ink-100"><T message="Upload your mix" /></p>
               <p className="mt-1 max-w-xs text-2xs text-ink-500">Choose the finished mix you want to compare with a professional reference.</p>
-              <Button size="sm" variant="primary" className="mt-3" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'))}>Upload target track</Button>
+              <Button size="sm" variant="primary" className="mt-3" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'target'))}><T message="Upload target track" /></Button>
             </div>
           )}
         </Panel>
@@ -261,7 +264,7 @@ export default function ReferenceMatch() {
                   <p className="truncate text-xs font-semibold text-ink-100">{primaryReferenceMeta.name}</p>
                   <p className="mt-0.5 text-2xs text-ink-500">{formatTime(primaryReferenceMeta.duration)} · {primaryReferenceMeta.sampleRate.toLocaleString()} Hz · {primaryReferenceMeta.channels}ch</p>
                 </div>
-                {primaryReference.report ? <Badge tone="accent">Analysed</Badge> : <Button size="sm" onClick={() => void useApp.getState().analyzeAsset(primaryReference.id)}>Analyse</Button>}
+                {primaryReference.report ? <Badge tone="accent">Analysed</Badge> : <Button size="sm" onClick={() => void useApp.getState().analyzeAsset(primaryReference.id)}><T message="Analyse" /></Button>}
               </div>
               <div className="rounded-lg border border-white/[.06] bg-[#090914]/70 p-2">
                 <Waveform peaks={primaryReferencePeaks} duration={primaryReferenceMeta.duration} position={0} height={68} color="#80D66E" faded={!primaryReference.report} />
@@ -284,14 +287,14 @@ export default function ReferenceMatch() {
           ) : (
             <div className="flex min-h-[164px] flex-col items-center justify-center text-center">
               <Icon name="headphones" size={24} className="mb-3 text-signal-green" />
-              <p className="text-xs font-semibold text-ink-100">Add a reference track</p>
+              <p className="text-xs font-semibold text-ink-100"><T message="Add a reference track" /></p>
               <p className="mt-1 max-w-xs text-2xs text-ink-500">Choose a released song whose tonal balance, punch or stereo image you admire.</p>
-              <Button size="sm" className="mt-3" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'reference'))}>Upload reference</Button>
+              <Button size="sm" className="mt-3" onClick={() => picker.open(AUDIO_ACCEPT, true, (files) => void importFiles(files, 'reference'))}><T message="Upload reference" /></Button>
             </div>
           )}
           {references.length > 1 && (
             <div className="mt-3 border-t border-white/[.06] pt-2">
-              <p className="mb-2 text-xs font-medium text-ink-400">Additional references</p>
+              <p className="mb-2 text-xs font-medium text-ink-400"><T message="Additional references" /></p>
               <div className="space-y-1.5">
                 {references.filter((reference) => reference.id !== primaryReference?.id).map((reference) => (
                   <div key={reference.id} className="flex items-center gap-2 rounded-lg border border-white/[.06] bg-[#0D0D1B]/60 px-2 py-1.5">
@@ -332,7 +335,7 @@ export default function ReferenceMatch() {
           <div className="space-y-3">
             <div className="rounded-xl border border-[#A77AFF]/20 bg-[#8957FF]/[.07] p-3">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs text-ink-100">Global intensity <HelpTip title="Match intensity">This scales the strength of the suggested corrections. Start around 25–50%, listen, then increase only if the changes genuinely improve your mix.</HelpTip></span>
+                <span className="flex items-center gap-2 text-xs text-ink-100"><T message="Global intensity" /> <HelpTip title="Match intensity">This scales the strength of the suggested corrections. Start around 25–50%, listen, then increase only if the changes genuinely improve your mix.</HelpTip></span>
                 <span className="font-mono text-xs text-accent">{project.match.intensity}%</span>
               </div>
               <input
@@ -577,8 +580,8 @@ export default function ReferenceMatch() {
               >
                 Apply {matchPlan.proposals.length - excluded.size} processors to master
               </Button>
-              <Button onClick={() => void verifyMaster()} disabled={Boolean(busy)}>Render & measure master</Button>
-              <Button variant="ghost" onClick={() => useApp.getState().setScreen('mastering')}>Open mastering</Button>
+              <Button onClick={() => void verifyMaster()} disabled={Boolean(busy)}><T message="Render & measure master" /></Button>
+              <Button variant="ghost" onClick={() => useApp.getState().setScreen('mastering')}><T message="Open mastering" /></Button>
               <span className="ml-auto text-2xs text-ink-500">
                 Predicted pre-limiter: {matchPlan.predicted.integratedLufs.toFixed(1)} LUFS · {matchPlan.predicted.truePeakDb.toFixed(1)} dBTP
               </span>
@@ -589,7 +592,7 @@ export default function ReferenceMatch() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <Icon name="headphones" size={16} className="text-[#C4A2FF]" />
-                    <h3 className="text-sm font-semibold text-ink-100">Before / after audition</h3>
+                    <h3 className="text-sm font-semibold text-ink-100"><T message="Before / after audition" /></h3>
                     {matchAudition && <Badge tone="accent">Ready</Badge>}
                   </div>
                   <p className="mt-1 max-w-2xl text-2xs leading-relaxed text-ink-400">
@@ -665,7 +668,7 @@ export default function ReferenceMatch() {
                         <Stat label="Integrated" value={`${matchAudition.before.lufs.toFixed(1)} LUFS`} />
                         <Stat label="True peak" value={`${matchAudition.before.truePeakDb.toFixed(1)} dBTP`} />
                       </div>
-                      <Button size="md" variant={matchAudition.mode === 'before' ? 'primary' : 'secondary'} className="mt-3 w-full" onClick={() => setMatchAuditionMode('before')}>Listen to A</Button>
+                      <Button size="md" variant={matchAudition.mode === 'before' ? 'primary' : 'secondary'} className="mt-3 w-full" onClick={() => setMatchAuditionMode('before')}><T message="Listen to A" /></Button>
                     </div>
                     <div className={`rounded-xl border p-3 ${matchAudition.mode === 'after' ? 'border-[#A77AFF]/55 bg-[#8957FF]/[.12]' : 'border-white/[.07] bg-[#0D0D1B]/65'}`}>
                       <div className="flex items-center justify-between gap-2">
@@ -676,7 +679,7 @@ export default function ReferenceMatch() {
                         <Stat label="Integrated" value={`${matchAudition.after.lufs.toFixed(1)} LUFS`} />
                         <Stat label="True peak" value={`${matchAudition.after.truePeakDb.toFixed(1)} dBTP`} />
                       </div>
-                      <Button size="md" variant={matchAudition.mode === 'after' ? 'primary' : 'secondary'} className="mt-3 w-full" onClick={() => setMatchAuditionMode('after')}>Listen to B</Button>
+                      <Button size="md" variant={matchAudition.mode === 'after' ? 'primary' : 'secondary'} className="mt-3 w-full" onClick={() => setMatchAuditionMode('after')}><T message="Listen to B" /></Button>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.07] bg-[#0D0D1B]/60 px-3 py-2">
@@ -684,7 +687,7 @@ export default function ReferenceMatch() {
                       <Toggle checked={matchAudition.loudnessMatch} onChange={setMatchAuditionLoudnessMatch} label="Loudness-matched A/B" description="Uses the quieter measured render as the common reference. Attenuation only; monitor path, not export." />
                       <p className="mt-1 font-mono text-2xs text-ink-500">Monitor trim {matchAudition.comparisonDb >= 0 ? '+' : ''}{matchAudition.comparisonDb.toFixed(1)} dB · {formatTime(matchAudition.before.duration)} render</p>
                     </div>
-                    <Button size="sm" variant="ghost" onClick={clearMatchAudition}>Exit audition</Button>
+                    <Button size="sm" variant="ghost" onClick={clearMatchAudition}><T message="Exit audition" /></Button>
                   </div>
                   <p className="text-2xs leading-relaxed text-ink-500">Use the transport above to play, pause, seek or loop. A/B switching follows the same playhead and crossfades over 8 ms. If you change the project or matching settings, prepare a fresh comparison.</p>
                 </div>

@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useState } from 'react';
 import { useApp } from '../state/store';
 import type { ExportSettings } from '../state/store';
@@ -7,8 +8,10 @@ import { FlyoutMenu } from '../ui/FlyoutMenu';
 import { formatBytes } from '../audio/dsp/util';
 import * as db from '../lib/db';
 import { verifyEncodedBlob } from '../state/store';
+import { T } from '../i18n';
 
 export default function Export() {
+  const { t } = useI18n();
   const project = useApp((state) => state.project);
   const exports = useApp((state) => state.exports);
   const exportMix = useApp((state) => state.exportMix);
@@ -31,7 +34,7 @@ export default function Export() {
   });
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [rangeMode, setRangeMode] = useState<'full' | 'custom'>('full');
-  if (!project) return <div className="p-5"><Panel><EmptyState title="No project open" description="Open a project to render and export." /></Panel></div>;
+  if (!project) return <div className="p-5"><Panel><EmptyState title={t("No project open")} description="Open a project to render and export." /></Panel></div>;
 
   const duration = Math.max(0, ...project.tracks.flatMap((t) => t.clips.map((c) => c.start + c.duration)));
   const audioTracks = project.tracks.filter((t) => t.clips.length > 0 && t.kind !== 'reference');
@@ -79,8 +82,8 @@ export default function Export() {
     <div className="mx-auto max-w-[1500px] space-y-5 p-5 sm:p-6 lg:p-7">
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[.06] pb-5">
         <div>
-          <p className="section-label">Delivery</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-[-.025em] text-white">Export</h1>
+          <p className="section-label"><T message="Delivery" /></p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-.025em] text-white"><T message="Export" /></h1>
           <p className="mt-1 text-xs text-ink-400">
             Offline, deterministic rendering at the session rate or higher. WAV/AIFF can be saved directly to a chosen file in supported browsers; MP3 and unsupported browsers use the standard download flow.
           </p>
@@ -89,7 +92,7 @@ export default function Export() {
       </header>
 
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
-        <Panel dataTour="export-format" title="Render settings">
+        <Panel dataTour="export-format" title={t("Render settings")}>
           <div className="grid gap-2 sm:grid-cols-2">
             <Select
               label="Format"
@@ -178,7 +181,7 @@ export default function Export() {
             <div data-tour="export-advanced"><FlyoutMenu
               label="Advanced options"
               icon="sliders"
-              title="Advanced export options"
+              title={t("Advanced export options")}
               description="Dithering, final true-peak normalisation and file metadata."
               placement="bottom-end"
               width="lg"
@@ -186,17 +189,17 @@ export default function Export() {
               <Toggle checked={settings.dither} onChange={(value) => setSettings((current) => ({ ...current, dither: value }))} label="TPDF dither when reducing bit depth" description="Only applied for 16/24-bit PCM. It is never applied to 32-bit float." />
               <Toggle checked={settings.normalize} onChange={(value) => setSettings((current) => ({ ...current, normalize: value }))} label={`Normalise true peak to ${targetTp.toFixed(1)} dBTP`} description="Applies a common gain to the final PCM after sample-rate conversion using Annex 2 FIR true-peak measurement. The encoded file is measured again after decoding; lossy encoding can change the result." />
               <div className="space-y-2 border-t border-white/[.07] pt-3">
-                <p className="text-[9px] font-semibold uppercase tracking-[.12em] text-ink-500">Metadata</p>
+                <p className="text-[9px] font-semibold uppercase tracking-[.12em] text-ink-500"><T message="Metadata" /></p>
                 <label className="block">
-                  <span className="mb-1 block text-2xs text-ink-400">Title</span>
+                  <span className="mb-1 block text-2xs text-ink-400"><T message="Title" /></span>
                   <input value={settings.metadata.title} placeholder={project.name} onChange={(event) => setSettings((current) => ({ ...current, metadata: { ...current.metadata, title: event.target.value } }))} className="focus-ring w-full rounded-control border border-white/[.09] bg-[#0D0D1B] px-3 py-2 text-xs text-ink-100" />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-2xs text-ink-400">Artist</span>
+                  <span className="mb-1 block text-2xs text-ink-400"><T message="Artist" /></span>
                   <input value={settings.metadata.artist} onChange={(event) => setSettings((current) => ({ ...current, metadata: { ...current.metadata, artist: event.target.value } }))} className="focus-ring w-full rounded-control border border-white/[.09] bg-[#0D0D1B] px-3 py-2 text-xs text-ink-100" />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-2xs text-ink-400">Comment</span>
+                  <span className="mb-1 block text-2xs text-ink-400"><T message="Comment" /></span>
                   <input value={settings.metadata.comment} onChange={(event) => setSettings((current) => ({ ...current, metadata: { ...current.metadata, comment: event.target.value } }))} className="focus-ring w-full rounded-control border border-white/[.09] bg-[#0D0D1B] px-3 py-2 text-xs text-ink-100" />
                 </label>
               </div>
@@ -251,7 +254,7 @@ export default function Export() {
 
       <Panel dataTour="export-history" title={`Export history (${exports.length})`} right={<Button size="sm" variant="ghost" onClick={() => void refreshExports()}>Refresh</Button>}>
         {exports.length === 0 ? (
-          <p className="text-2xs text-ink-500">No exports yet.</p>
+          <p className="text-2xs text-ink-500"><T message="No exports yet." /></p>
         ) : (
           <div className="space-y-2">
             {exports.map((record) => (
@@ -274,7 +277,7 @@ export default function Export() {
                   <span className="font-mono text-2xs text-ink-400">
                     {record.lufs !== null ? `${record.lufs.toFixed(1)} LUFS` : '—'} · {record.truePeak !== null ? `${record.truePeak.toFixed(1)} dBTP` : '—'}
                   </span>
-                  <Button size="sm" onClick={() => void downloadExport(record.id)}>Download</Button>
+                  <Button size="sm" onClick={() => void downloadExport(record.id)}><T message="Download" /></Button>
                   <Button size="sm" variant="ghost" disabled={verifyingId === record.id} onClick={() => void verify(record.id)}>
                     {verifyingId === record.id ? 'Verifying…' : 'Verify'}
                   </Button>

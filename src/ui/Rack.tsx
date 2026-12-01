@@ -17,6 +17,7 @@ import { CLIPPER_PRESETS, LIMITER_PRESETS } from '../audio/dsp/processors/limite
 import { STEREO_PRESETS } from '../audio/dsp/processors/stereo';
 import { REVERB_PRESETS } from '../audio/dsp/processors/reverb';
 import { DELAY_PRESETS } from '../audio/dsp/processors/delay';
+import { T, useI18n } from '../i18n';
 
 const CATEGORY_ORDER: ProcessorCategory[] = ['eq', 'dynamics', 'saturation', 'stereo', 'time', 'vocal', 'mastering', 'utility'];
 const CATEGORY_LABELS: Record<ProcessorCategory, string> = {
@@ -49,6 +50,7 @@ export function Rack({
   emptyHint?: string;
   filterCategory?: ProcessorCategory | 'effects' | null;
 }) {
+  const { t } = useI18n();
   const [addOpen, setAddOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -81,7 +83,7 @@ export function Rack({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-white/[.07] px-4 py-3">
         <div>
-          <div className="flex items-center gap-2"><div className="section-label">Processing chain</div><HelpTip title="What is a processing chain?">Audio flows through processors in order. Each processor changes the signal before it reaches the next one. Drag processors to reorder them, bypass one to compare, or select it to edit its settings.</HelpTip></div>
+          <div className="flex items-center gap-2"><div className="section-label"><T message="Processing chain" /></div><HelpTip title="What is a processing chain?">Audio flows through processors in order. Each processor changes the signal before it reaches the next one. Drag processors to reorder them, bypass one to compare, or select it to edit its settings.</HelpTip></div>
           <div className="mt-0.5 text-2xs text-ink-500">
             {processors.filter((p) => p.enabled).length} active · {processors.length} total
           </div>
@@ -96,7 +98,7 @@ export function Rack({
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {processors.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-            <p className="text-xs text-ink-300">No processors on this chain.</p>
+            <p className="text-xs text-ink-300"><T message="No processors on this chain." /></p>
             <p className="max-w-xs text-2xs leading-relaxed text-ink-500">
               {emptyHint ?? 'Add a processor, load a preset, or generate a chain from a reference track.'}
             </p>
@@ -108,7 +110,7 @@ export function Rack({
           <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
             <p className="text-xs text-ink-300">No {filterCategory === 'effects' ? 'effects' : filterCategory} processors on this chain.</p>
             <p className="max-w-xs text-2xs leading-relaxed text-ink-500">Choose another processing view or add a compatible processor.</p>
-            <Button size="sm" onClick={() => setAddOpen(true)}>Browse processors</Button>
+            <Button size="sm" onClick={() => setAddOpen(true)}><T message="Browse processors" /></Button>
           </div>
         ) : null}
         {visibleProcessors.map(({ node, index, definition: def }) => {
@@ -169,7 +171,7 @@ export function Rack({
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-start gap-2"><p className="max-w-[70%] text-2xs leading-relaxed text-ink-400">{def.description}</p><HelpTip title={def.name}>{def.description} Start with small adjustments, bypass the processor to compare, and keep the change only if it improves the result.</HelpTip></div>
                     <div className="flex gap-1">
-                      <IconButton title="Duplicate" onClick={() => useApp.getState().duplicateProcessor(scope, trackId, node.id)}>
+                      <IconButton title={t('Duplicate')} onClick={() => useApp.getState().duplicateProcessor(scope, trackId, node.id)}>
                         dup
                       </IconButton>
                       <IconButton title="Reset parameters" onClick={() => useApp.getState().resetProcessor(scope, trackId, node.id)}>
@@ -339,7 +341,7 @@ export function Rack({
           autoFocus
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search processors…"
+          placeholder={t('Search processors…')}
           className="focus-ring mb-3 w-full rounded border border-ink-600 bg-ink-900 px-2 py-1.5 text-xs text-ink-100 placeholder:text-ink-500"
         />
         <div className="max-h-[55vh] space-y-3 overflow-y-auto pr-1">

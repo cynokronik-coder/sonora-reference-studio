@@ -6,6 +6,7 @@ import type { ClipState, ProjectState } from '../audio/model/types';
 import { moveClipTo, snapTimelineTime, trimClipEnd, trimClipStart } from '../audio/model/timeline';
 import { Button, HelpTip, IconButton } from './Primitives';
 import { Icon } from './Icon';
+import { T } from '../i18n';
 
 type EditMode = 'move' | 'trim-start' | 'trim-end';
 interface ClipGesture {
@@ -317,7 +318,7 @@ export function Timeline({
       <div className="relative z-[120] shrink-0 border-b border-ink-700 px-3 py-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="section-label text-ink-300">Arrangement</span>
+            <span className="section-label text-ink-300"><T message="Arrangement" /></span>
             <HelpTip title="Edit your arrangement" steps={['Drag a clip to move it in time or onto another track.', 'Drag a clip edge to trim it.', 'Select a clip to edit gain and fades below the timeline.', 'Use the playhead and Split tool to divide a clip.']}>
               The arrangement is non-destructive. You can move, trim, split and duplicate clips without changing the original audio file.
             </HelpTip>
@@ -372,8 +373,8 @@ export function Timeline({
                   </label>
                   <div className="flex items-center justify-between rounded-lg border border-ink-700 bg-ink-900/70 px-2 py-2">
                     <div>
-                      <p className="text-2xs text-ink-200">Snap to grid</p>
-                      <p className="text-[9px] text-ink-600">Align edits to the grid</p>
+                      <p className="text-2xs text-ink-200"><T message="Snap to grid" /></p>
+                      <p className="text-[9px] text-ink-600"><T message="Align edits to the grid" /></p>
                     </div>
                     <IconButton active={snapEnabled} title="Toggle snap to grid" onClick={() => setSnapEnabled((value) => !value)}>{snapEnabled ? 'On' : 'Off'}</IconButton>
                   </div>
@@ -386,15 +387,15 @@ export function Timeline({
                   <Button size="sm" variant="ghost" onClick={() => {
                     const availableWidth = Math.max(320, (contentRef.current?.clientWidth ?? 640) - trackHeaderWidth);
                     setPixelsPerSecond(Math.max(24, Math.min(180, availableWidth / Math.max(1, duration))));
-                  }}>Fit timeline</Button>
+                  }}><T message="Fit timeline" /></Button>
                   <Button size="sm" onClick={() => {
                     useApp.getState().addTrack('audio', 'Audio ' + (project.tracks.length + 1));
                     const nextTrack = useApp.getState().project?.tracks.at(-1);
                     if (nextTrack) activateTrack(nextTrack.id);
                     setToolsOpen(false);
                   }}>＋ Track</Button>
-                  <Button size="sm" variant="ghost" disabled={!selectedClip} onClick={() => { duplicateSelected(); setToolsOpen(false); }}>Duplicate</Button>
-                  <Button size="sm" variant="ghost" disabled={!selectedClip} onClick={() => { splitSelected(); setToolsOpen(false); }}>Split</Button>
+                  <Button size="sm" variant="ghost" disabled={!selectedClip} onClick={() => { duplicateSelected(); setToolsOpen(false); }}><T message="Duplicate" /></Button>
+                  <Button size="sm" variant="ghost" disabled={!selectedClip} onClick={() => { splitSelected(); setToolsOpen(false); }}><T message="Split" /></Button>
                   <Button size="sm" variant="danger" disabled={!selectedClip} onClick={() => { deleteSelected(); setToolsOpen(false); }}>Delete</Button>
                 </div>
               </div>

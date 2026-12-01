@@ -7,8 +7,10 @@ import { clamp, formatTime, gainToDb } from '../audio/dsp/util';
 import { Badge, Button, HelpTip, IconButton, ParamSlider, Select } from './Primitives';
 import { Icon } from './Icon';
 import { LevelMeter, useMeters } from './viz';
+import { T, useI18n } from '../i18n';
 
 export function TransportBar({ showMoreTools = true, compactTopPadding = false }: { showMoreTools?: boolean; compactTopPadding?: boolean } = {}) {
+  const { t } = useI18n();
   const transport = useApp((state) => state.transport);
   const togglePlay = useApp((state) => state.togglePlay);
   const stop = useApp((state) => state.stop);
@@ -101,7 +103,7 @@ export function TransportBar({ showMoreTools = true, compactTopPadding = false }
               </div>
               <div className="mt-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-2xs font-medium text-ink-300">Loop playback</span>
+                  <span className="text-2xs font-medium text-ink-300"><T message="Loop playback" /></span>
                   <IconButton active={transport.loopEnabled} title="Toggle loop" onClick={() => setLoop(!transport.loopEnabled)}> {transport.loopEnabled ? 'On' : 'Off'} </IconButton>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
@@ -146,13 +148,13 @@ export function TransportBar({ showMoreTools = true, compactTopPadding = false }
               <div className="mt-3 border-t border-ink-700 pt-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-2xs font-medium text-ink-300">Monitor level</p>
+                    <p className="text-2xs font-medium text-ink-300"><T message="Monitor level" /></p>
                     <p className="mt-0.5 text-2xs text-ink-500">Listening volume only — does not affect the mix or export.</p>
                   </div>
                   <span className="font-mono text-2xs text-ink-200">{monitorDb.toFixed(1)} dB</span>
                 </div>
                 <input
-                  aria-label="Monitor level"
+                  aria-label={t('Monitor level')}
                   type="range"
                   min={-30}
                   max={12}
@@ -485,15 +487,15 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           {track ? (
             <div className="inline-flex min-w-0 items-center gap-1 rounded-lg border border-white/[.08] bg-black/20 p-0.5">
-              <button type="button" aria-pressed={assistantScope === 'master'} onClick={() => setAssistantScope('master')} className={assistantScope === 'master' ? "rounded-md px-2 py-1 text-[9px] font-medium transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "rounded-md px-2 py-1 text-[9px] font-medium transition-colors text-ink-500 hover:text-ink-200"}>Full mix</button>
-              <button type="button" aria-pressed={assistantScope === 'track'} onClick={() => setAssistantScope('track')} className={assistantScope === 'track' ? "max-w-[130px] truncate rounded-md px-2 py-1 text-[9px] font-medium transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "max-w-[130px] truncate rounded-md px-2 py-1 text-[9px] font-medium transition-colors text-ink-500 hover:text-ink-200"}>Selected track</button>
+              <button type="button" aria-pressed={assistantScope === 'master'} onClick={() => setAssistantScope('master')} className={assistantScope === 'master' ? "rounded-md px-2 py-1 text-[9px] font-medium transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "rounded-md px-2 py-1 text-[9px] font-medium transition-colors text-ink-500 hover:text-ink-200"}><T message="Full mix" /></button>
+              <button type="button" aria-pressed={assistantScope === 'track'} onClick={() => setAssistantScope('track')} className={assistantScope === 'track' ? "max-w-[130px] truncate rounded-md px-2 py-1 text-[9px] font-medium transition-colors bg-[#8957FF]/20 text-[#C4A2FF]" : "max-w-[130px] truncate rounded-md px-2 py-1 text-[9px] font-medium transition-colors text-ink-500 hover:text-ink-200"}><T message="Selected track" /></button>
             </div>
           ) : <span className="min-w-0 flex-1" />}
           <div className="flex shrink-0 items-center gap-1">
             {aiStatus?.configured ? (
               <Badge tone="accent">{draggable ? 'Online' : 'AI online'}</Badge>
             ) : (
-              <Badge tone="neutral">Offline mode</Badge>
+              <Badge tone="neutral"><T message="Offline mode" /></Badge>
             )}
             <HelpTip title="How Sonora AI works" steps={['The AI receives project metadata and measured analysis, not the raw audio file.', 'It can request local audio analysis when a report is missing.', 'It proposes real processors and parameter changes from the DSP registry.', 'Nothing is changed until you accept the proposal.']}>
               The connected model reasons about your project. If the API is not configured, Sonora uses its built-in offline command interpreter.
@@ -524,7 +526,7 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#A77AFF]/25 bg-[#8957FF]/10 px-3 py-1 font-mono text-[9px] uppercase tracking-[.16em] text-[#C4A2FF]">
                 <Icon name="sparkles" size={12} /> Studio copilot
               </div>
-              <h2 className="text-lg font-semibold tracking-[-.02em] text-white sm:text-xl">What would you like to improve?</h2>
+              <h2 className="text-lg font-semibold tracking-[-.02em] text-white sm:text-xl"><T message="What would you like to improve?" /></h2>
               <p className="mt-2 max-w-2xl text-xs leading-6 text-ink-300 sm:text-sm">
                 Ask about your mix, get a focused analysis, or prepare processing changes. Sonora explains each suggestion before anything is applied.
               </p>
@@ -535,8 +537,8 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
             </div>
             <div className="min-w-0">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-ink-400">Start with a task</p>
-                <span className="text-[10px] text-ink-600">Choose one to begin</span>
+                <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-ink-400"><T message="Start with a task" /></p>
+                <span className="text-[10px] text-ink-600"><T message="Choose one to begin" /></span>
               </div>
               <div className="grid min-w-0 gap-2 sm:grid-cols-2">
                 {[
@@ -612,7 +614,7 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
         {assistantProposal && assistantProposal.operations.length > 0 && (
           <div className="min-w-0 max-w-full break-words [overflow-wrap:anywhere] rounded-2xl border border-[#A77AFF]/30 bg-[#8957FF]/[.08] p-4 shadow-violet-soft sm:p-6">
             <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-accent">Preview · proposed changes</span>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-accent"><T message="Preview · proposed changes" /></span>
               <Badge tone="accent">{Math.round(assistantProposal.confidence * 100)}% confidence</Badge>
             </div>
             <p className="mb-4 break-words text-sm leading-6 text-ink-100 sm:text-base">{assistantProposal.message}</p>
@@ -642,7 +644,7 @@ export function AssistantPanel({ onClose, onExpand, draggable = false }: { onClo
               <Button size="md" onClick={rejectAssistantProposal}>
                 Reject
               </Button>
-              <span className="self-center text-xs text-ink-400 sm:text-sm">Nothing changes until accepted.</span>
+              <span className="self-center text-xs text-ink-400 sm:text-sm"><T message="Nothing changes until accepted." /></span>
             </div>
           </div>
         )}

@@ -20,6 +20,7 @@ import { AssistantPanel } from './ui/Mixer';
 import { CommandPalette } from './ui/CommandPalette';
 import { realtimeHost } from './audio/engine/realtime';
 import { ScreenTransition } from './ui/ScreenTransition';
+import { useI18n } from './i18n';
 
 const NAV: { screen: Screen; requiresProject?: boolean }[] = [
   { screen: 'dashboard' },
@@ -39,6 +40,7 @@ const NAV: { screen: Screen; requiresProject?: boolean }[] = [
 
 
 export default function App() {
+  const { t } = useI18n();
   const screen = useApp((state) => state.screen);
   const setScreen = useApp((state) => state.setScreen);
   const project = useApp((state) => state.project);
@@ -200,14 +202,14 @@ export default function App() {
         {storageError && (
           <div className="flex items-center justify-between gap-2 border-b border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-2xs text-amber-200">
             <span>{storageError}</span>
-            <button type="button" className="underline" onClick={() => useApp.setState({ storageError: null })}>dismiss</button>
+            <button type="button" className="underline" onClick={() => useApp.setState({ storageError: null })}>{t('Dismiss')}</button>
           </div>
         )}
 
         {engineError && (
           <div className="flex items-center justify-between gap-2 border-b border-signal-red/30 bg-signal-red/10 px-3 py-1.5 text-2xs text-signal-red">
-            <span>Audio engine: {engineError}</span>
-            <button type="button" className="underline" onClick={() => useApp.setState({ engineError: null })}>dismiss</button>
+            <span>{t('Audio engine')}: {engineError}</span>
+            <button type="button" className="underline" onClick={() => useApp.setState({ engineError: null })}>{t('Dismiss')}</button>
           </div>
         )}
 
@@ -250,10 +252,10 @@ export default function App() {
           </div>
           <ProgressBar value={busy.progress} />
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-2xs text-ink-500">Processing in background</span>
+            <span className="text-2xs text-ink-500">{t('Processing in background')}</span>
             {busy.cancel && (
               <button type="button" className="text-2xs text-ink-400 underline hover:text-signal-red" onClick={busy.cancel}>
-                cancel
+                {t('Cancel')}
               </button>
             )}
           </div>
@@ -275,7 +277,7 @@ export default function App() {
       {toast && (
         <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-4 left-1/2 z-50 max-w-xl -translate-x-1/2 rounded-xl border border-white/[.10] bg-[#151426]/95 px-4 py-2.5 text-xs text-ink-100 shadow-floating backdrop-blur-xl">
           {toast}
-          <button type="button" aria-label="Dismiss notification" className="ml-3 text-ink-500 hover:text-ink-100" onClick={() => setToast(null)}>×</button>
+          <button type="button" aria-label={t('Dismiss notification')} className="ml-3 text-ink-500 hover:text-ink-100" onClick={() => setToast(null)}>×</button>
         </div>
       )}
     </div>
