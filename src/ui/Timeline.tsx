@@ -5,6 +5,7 @@ import { uid } from '../audio/model/defaults';
 import type { ClipState, ProjectState } from '../audio/model/types';
 import { moveClipTo, snapTimelineTime, trimClipEnd, trimClipStart } from '../audio/model/timeline';
 import { Button, HelpTip, IconButton } from './Primitives';
+import { Icon } from './Icon';
 
 type EditMode = 'move' | 'trim-start' | 'trim-end';
 interface ClipGesture {
@@ -312,8 +313,8 @@ export function Timeline({
   };
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-ink-950">
-      <div className="relative z-20 shrink-0 border-b border-ink-700 px-3 py-2">
+    <section className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col bg-ink-950">
+      <div className="relative z-[120] shrink-0 border-b border-ink-700 px-3 py-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="section-label text-ink-300">Arrangement</span>
@@ -324,7 +325,7 @@ export function Timeline({
           </div>
           <div className="relative">
             <Button size="sm" variant={toolsOpen ? 'secondary' : 'ghost'} onClick={() => setToolsOpen((open) => !open)}>
-              Timeline tools {toolsOpen ? '↑' : '↓'}
+              <Icon name="sliders" size={14} /> Timeline tools
             </Button>
             {toolsOpen && (
               <div className="absolute right-0 top-full z-50 mt-2 w-[min(390px,calc(100vw-24px))] rounded-xl border border-ink-600 bg-[#11151b] p-3 shadow-2xl shadow-black/60">
