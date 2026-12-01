@@ -223,7 +223,7 @@ export default function Studio({ onStartTour, onExpandAssistant, onOpenAccount, 
 
       <div ref={assistantStageRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="grid h-[52px] shrink-0 grid-cols-1 border-b border-white/[.07] bg-[#11111F] lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)]">
-          <div className="hidden h-full min-w-0 items-center justify-between gap-2 border-r border-white/[.07] px-3 lg:flex">
+          <div data-tour="studio-tracks" className="hidden h-full min-w-0 items-center justify-between gap-2 border-r border-white/[.07] px-3 lg:flex">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-ink-100">Tracks</span>
               <span className="font-mono text-[9px] text-ink-500">{project.tracks.length}</span>
