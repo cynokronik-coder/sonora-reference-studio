@@ -37,6 +37,14 @@ describe('Sonora locale catalogue', () => {
     );
   });
 
+  it('keeps every requested locale above 90% translated catalogue coverage', () => {
+    for (const language of SUPPORTED_LANGUAGES.filter((item) => item.code !== 'en')) {
+      const coverage = getTranslationCoverage(language.code);
+      expect(coverage.missing ?? 0).toBe(0);
+      expect(coverage.percent).toBeGreaterThan(90);
+    }
+  });
+
   it('reports the actual non-English catalogue coverage without counting English as translated', () => {
     const english = getTranslationCoverage('en');
     const french = getTranslationCoverage('fr');
