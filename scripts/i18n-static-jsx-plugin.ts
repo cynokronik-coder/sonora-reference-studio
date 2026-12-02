@@ -2,7 +2,7 @@ import ts from 'typescript';
 import type { Plugin } from 'vite';
 
 const TEXT_ATTRIBUTES = new Set([
-  'aria-label', 'alt', 'description', 'emptyLabel', 'label',
+  'aria-label', 'ariaLabel', 'alt', 'description', 'emptyLabel', 'label',
   'placeholder', 'subtitle', 'title', 'tooltip', 'badge',
 ]);
 const ARRAY_TEXT_ATTRIBUTES = new Set(['steps', 'examples', 'tips']);
