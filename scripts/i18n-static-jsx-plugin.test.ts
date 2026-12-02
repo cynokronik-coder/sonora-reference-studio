@@ -32,7 +32,7 @@ describe('static JSX localization transform', () => {
     expect(output).toContain('open ? (globalThis.__sonoraTranslateStatic?.("Close menu" ) ?? "Close menu")');
     expect(output).toContain(': (globalThis.__sonoraTranslateStatic?.("Open menu" ) ?? "Open menu")');
     expect(output).not.toContain('globalThis.__sonoraTranslateStatic?.("open")');
-    expect(output.match(/globalThis\\.__sonoraTranslateStatic/g)?.length).toBe(3);
+    expect(output.match(/globalThis\.__sonoraTranslateStatic/g)?.length).toBe(3);
   });
 
   it('translates interpolated JSX template strings with placeholder-aware catalogue keys', () => {
