@@ -132,11 +132,13 @@ export default function Settings() {
     try {
       await restoreCloudProjectToDevice(projectId, setCloudProgress);
       await useApp.getState().init();
-      await useApp.getState().openProject(projectId);
-      useApp.getState().setScreen('settings');
       setPendingRestoreId(null);
-      setCloudNotice(t('Restore complete.'));
-      await refreshCloudProjects();
+      setCloudBusy(null);
+      setCloudProgress(null);
+      useApp.getState().setToast(t('Restore complete.'));
+      // Load the restored project into the audio engine. Sonora then opens Studio.
+      void useApp.getState().openProject(projectId);
+      return;
     } catch (error) {
       setCloudError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -337,7 +339,7 @@ export default function Settings() {
       {section === 'storage' && (
         <div className="grid gap-3 lg:grid-cols-2">
           <Panel title={t('Local data')} subtitle="Projects and audio are stored in this browser profile.">
-            <p className="text-xs leading-relaxed text-ink-400">Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.</p>
+            <p className="text-xs leading-relaxed text-ink-400"><T message="Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup." /></p>
             {storageError && <p className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-2 text-2xs text-signal-amber">{storageError}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {confirmClear ? (
@@ -427,7 +429,7 @@ export default function Settings() {
             {cloudError && <p role="alert" className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-2.5 text-2xs leading-relaxed text-signal-amber">{cloudError}</p>}
           </Panel>
           <Panel title={t('Accounts and privacy')} subtitle="Account and billing services are separate from local project storage.">
-            <p className="text-xs leading-relaxed text-ink-400">Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.</p>
+            <p className="text-xs leading-relaxed text-ink-400"><T message="Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included." /></p>
             <div className="mt-3 flex items-center gap-2"><Icon name="check" size={16} className="text-signal-green" /><span className="text-2xs text-ink-400">Original audio remains local unless you explicitly export it or configure a connected service.</span></div>
           </Panel>
         </div>
