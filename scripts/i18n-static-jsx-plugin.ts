@@ -7,7 +7,7 @@ const TEXT_ATTRIBUTES = new Set([
 ]);
 const ARRAY_TEXT_ATTRIBUTES = new Set(['steps', 'examples', 'tips']);
 const VERBATIM_TAGS = new Set(['code', 'pre', 'script', 'style', 'textarea']);
-const LETTERS = /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/;
+const LETTERS = /\p{L}/u;
 
 type Edit = { start: number; end: number; text: string };
 
