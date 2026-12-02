@@ -194,7 +194,7 @@ for (const file of sourceFiles) {
   const sourceFile = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const visit = (node) => {
     if (ts.isJsxText(node) && !isVerbatim(node)) {
-      const value = node.text.replace(/\\s+/g, ' ').trim();
+      const value = node.text.replace(/\s+/g, ' ').trim();
       if (value && hasLetters(value)) {
         if (englishKeys.has(value)) localizedPrimitiveChildren += 1;
         else {
