@@ -254,6 +254,7 @@ const en = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "Original audio remains local unless you explicitly back it up or send it to a connected processing service.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -326,6 +327,7 @@ const fr: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "Les projets, fichiers audio d’origine, analyses, presets et exports sont stockés dans l’IndexedDB de ce navigateur. Les sauvegardes cloud sont des copies distinctes dans votre compte Sonora privé. Effacer les données du site supprime la copie locale, pas la sauvegarde cloud.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "La connexion et la facturation utilisent les services de compte connectés. Les sauvegardes cloud sont privées à votre compte Sonora et incluent le projet, l’audio, les analyses et les exports. Les espaces partagés et la collaboration en temps réel ne sont pas inclus.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "L’audio d’origine reste local, sauf si vous le sauvegardez explicitement ou l’envoyez à un service de traitement connecté.",
 };
 
 const es: Record<TranslationKey, string> = {
@@ -396,6 +398,7 @@ const es: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "Los proyectos, archivos de audio originales, análisis, presets y archivos exportados se guardan en IndexedDB de este navegador. Las copias en la nube son copias independientes en tu cuenta privada de Sonora. Borrar los datos del sitio elimina la copia local, no la copia en la nube.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "El inicio de sesión y la facturación utilizan los servicios de cuenta conectados. Las copias en la nube son privadas de tu cuenta de Sonora e incluyen el proyecto, el audio, los análisis y las exportaciones. No se incluyen espacios compartidos ni colaboración en tiempo real.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "El audio original permanece en tu dispositivo, salvo que lo guardes expresamente en la nube o lo envíes a un servicio de procesamiento conectado.",
 };
 
 const de: Record<TranslationKey, string> = {
@@ -466,6 +469,7 @@ const de: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "Projekte, Original-Audiodateien, Analysen, Presets und gerenderte Dateien werden in der IndexedDB dieses Browsers gespeichert. Cloud-Backups sind separate Kopien in deinem privaten Sonora-Konto. Beim Löschen der Websitedaten wird nur die lokale Kopie gelöscht, nicht das Cloud-Backup.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "Anmeldung und Abrechnung verwenden die verbundenen Kontodienste. Cloud-Backups sind privat in deinem Sonora-Konto und enthalten das Projekt, Audio, Analysen und Exporte. Gemeinsame Arbeitsbereiche und Zusammenarbeit in Echtzeit sind nicht enthalten.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "Das Originalaudio bleibt lokal, sofern du es nicht ausdrücklich sicherst oder an einen verbundenen Verarbeitungsdienst sendest.",
 };
 
 const it: Record<TranslationKey, string> = {
@@ -536,6 +540,7 @@ const it: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "Progetti, file audio originali, analisi, preset ed esportazioni vengono conservati nell’IndexedDB di questo browser. I backup cloud sono copie separate nel tuo account Sonora privato. La cancellazione dei dati del sito elimina la copia locale, non il backup cloud.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "Accesso e fatturazione usano i servizi account collegati. I backup cloud sono privati del tuo account Sonora e includono progetto, audio, analisi ed esportazioni. Gli spazi condivisi e la collaborazione in tempo reale non sono inclusi.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "L’audio originale rimane locale, a meno che tu non scelga esplicitamente di eseguirne il backup o inviarlo a un servizio di elaborazione collegato.",
 };
 
 const nl: Record<TranslationKey, string> = {
@@ -606,6 +611,7 @@ const nl: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "Projecten, originele audiobestanden, analyses, presets en gerenderde bestanden worden opgeslagen in de IndexedDB van deze browser. Cloudback-ups zijn afzonderlijke kopieën in je privé-Sonora-account. Als je sitegegevens wist, wordt de lokale kopie verwijderd, niet de cloudback-up.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "Aanmelden en facturering gebruiken de gekoppelde accountdiensten. Cloudback-ups zijn privé voor je Sonora-account en bevatten het project, audio, analyses en exports. Gedeelde werkruimten en realtime samenwerking zijn niet inbegrepen.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "De originele audio blijft lokaal, tenzij je er expliciet een back-up van maakt of deze naar een verbonden verwerkingsdienst stuurt.",
 };
 
 const ptBR: Record<TranslationKey, string> = {
@@ -676,6 +682,7 @@ const ptBR: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "Projetos, arquivos de áudio originais, análises, presets e arquivos renderizados ficam armazenados no IndexedDB deste navegador. Os backups na nuvem são cópias separadas na sua conta privada do Sonora. Limpar os dados do site remove a cópia local, não o backup na nuvem.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "O login e o faturamento usam os serviços de conta conectados. Os backups na nuvem são privados da sua conta Sonora e incluem o projeto, áudio, análises e exportações. Espaços compartilhados e colaboração em tempo real não estão incluídos.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "O áudio original permanece local, a menos que você faça explicitamente um backup ou o envie para um serviço de processamento conectado.",
 };
 
 const ja: Record<TranslationKey, string> = {
@@ -746,6 +753,7 @@ const ja: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "プロジェクト、元のオーディオファイル、解析データ、プリセット、レンダリング済みファイルは、このブラウザーのIndexedDBに保存されます。クラウドバックアップはSonoraのプライベートアカウントに保存される別コピーです。サイトデータを消去してもクラウドバックアップは削除されません。",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "サインインと請求には接続済みのアカウントサービスを使用します。クラウドバックアップはSonoraアカウント内で非公開となり、プロジェクト、オーディオ、解析データ、書き出しファイルが含まれます。共有ワークスペースやリアルタイム共同編集には対応していません。",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "元のオーディオは、明示的にバックアップするか、接続された処理サービスに送信しない限り、ローカルに保存されます。",
 };
 
 const zhCN: Record<TranslationKey, string> = {
@@ -816,6 +824,7 @@ const zhCN: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "项目、原始音频、分析数据、预设和渲染文件都存储在此浏览器的 IndexedDB 中。云端备份是保存在你的 Sonora 私人账户中的独立副本。清除网站数据只会删除本地副本，不会删除云端备份。",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "登录和账单使用已连接的账户服务。云端备份仅对你的 Sonora 账户开放，包含项目、音频、分析数据和导出文件。不包括共享工作区和实时协作功能。",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "原始音频会保留在本地，除非你明确选择备份，或将其发送到已连接的处理服务。",
 };
 
 const ko: Record<TranslationKey, string> = {
@@ -886,6 +895,7 @@ const ko: Record<TranslationKey, string> = {
   "Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup.": "프로젝트, 원본 오디오 파일, 분석 데이터, 프리셋 및 렌더링 파일은 이 브라우저의 IndexedDB에 저장됩니다. 클라우드 백업은 Sonora 개인 계정에 별도로 저장되는 사본입니다. 사이트 데이터를 지워도 로컬 사본만 삭제되며 클라우드 백업은 유지됩니다.",
   "Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included.": "로그인 및 결제에는 연결된 계정 서비스가 사용됩니다. 클라우드 백업은 Sonora 계정에서 비공개이며 프로젝트, 오디오, 분석 데이터 및 내보낸 파일을 포함합니다. 공유 작업 공간과 실시간 공동 작업은 포함되지 않습니다.",
 
+  "Original audio remains local unless you explicitly back it up or send it to a connected processing service.": "원본 오디오는 명시적으로 백업하거나 연결된 처리 서비스로 보내지 않는 한 로컬에 유지됩니다.",
 };
 
 const dictionaries: Record<LanguageCode, Record<TranslationKey, string>> = {
