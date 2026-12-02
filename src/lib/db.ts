@@ -15,11 +15,22 @@ interface StoredExport {
   blob: Blob;
 }
 
+export interface ProjectSnapshotAsset {
+  meta: AudioAssetMeta;
+  blob: Blob;
+}
+
+export interface ProjectSnapshotExport {
+  record: ExportRecord;
+  blob: Blob;
+}
+
 interface Store {
   listProjects(): Promise<ProjectSummary[]>;
   saveProject(project: ProjectState): Promise<void>;
   getProject(id: string): Promise<ProjectState | null>;
   deleteProject(id: string): Promise<void>;
+  replaceProjectSnapshot(project: ProjectState, assets: ProjectSnapshotAsset[], analyses: Record<string, AnalysisReport>, exports: ProjectSnapshotExport[]): Promise<void>;
   saveAsset(meta: AudioAssetMeta, blob: Blob): Promise<void>;
   listAssets(projectId: string): Promise<AudioAssetMeta[]>;
   getAssetBlob(assetId: string): Promise<Blob | null>;
@@ -167,6 +178,31 @@ async function openIdbStore(): Promise<Store> {
         tx.onerror = () => reject(tx.error);
       });
     },
+    async replaceProjectSnapshot(project, restoredAssets, restoredAnalyses, restoredExports) {
+      await transaction(['projects', 'assets', 'analyses', 'exports'], 'readwrite', async (tx) => {
+        const assetStore = tx.objectStore('assets');
+        const analysisStore = tx.objectStore('analyses');
+        const exportStore = tx.objectStore('exports');
+        const oldAssets = (await requestToPromise(assetStore.index('projectId').getAll(project.id))) as StoredAsset[];
+        const oldExports = (await requestToPromise(exportStore.index('projectId').getAll(project.id))) as StoredExport[];
+        for (const asset of oldAssets) {
+          assetStore.delete(asset.meta.id);
+          analysisStore.delete(asset.meta.id);
+        }
+        for (const record of oldExports) exportStore.delete(record.record.id);
+
+        tx.objectStore('projects').put(project);
+        for (const asset of restoredAssets) {
+          assetStore.put({ meta: asset.meta, blob: asset.blob } satisfies StoredAsset);
+        }
+        for (const [assetId, report] of Object.entries(restoredAnalyses)) {
+          analysisStore.put({ assetId, report });
+        }
+        for (const record of restoredExports) {
+          exportStore.put({ record: record.record, blob: record.blob } satisfies StoredExport);
+        }
+      });
+    },
     async saveAsset(meta, blob) {
       await transaction('assets', 'readwrite', (tx) => {
         tx.objectStore('assets').put({ meta, blob } satisfies StoredAsset);
@@ -271,6 +307,28 @@ function createMemoryStore(): Store {
       for (const [key, asset] of assets) if (asset.meta.projectId === id) assets.delete(key);
       for (const [key, record] of exports) if (record.record.projectId === id) exports.delete(key);
     },
+    async replaceProjectSnapshot(project, restoredAssets, restoredAnalyses, restoredExports) {
+      for (const [key, asset] of assets) {
+        if (asset.meta.projectId === project.id) assets.delete(key);
+      }
+      for (const asset of restoredAssets) {
+        assets.set(asset.meta.id, { meta: structuredClone(asset.meta), blob: asset.blob });
+      }
+      for (const [assetId] of analyses) {
+        const currentAsset = assets.get(assetId);
+        if (!currentAsset || currentAsset.meta.projectId === project.id) analyses.delete(assetId);
+      }
+      for (const [assetId, report] of Object.entries(restoredAnalyses)) {
+        analyses.set(assetId, structuredClone(report));
+      }
+      for (const [key, record] of exports) {
+        if (record.record.projectId === project.id) exports.delete(key);
+      }
+      for (const record of restoredExports) {
+        exports.set(record.record.id, { record: structuredClone(record.record), blob: record.blob });
+      }
+      projects.set(project.id, structuredClone(project));
+    },
     async saveAsset(meta, blob) {
       assets.set(meta.id, { meta: structuredClone(meta), blob });
     },
@@ -344,6 +402,10 @@ export async function getProject(id: string): Promise<ProjectState | null> {
 
 export async function deleteProject(id: string): Promise<void> {
   return (await getStore()).deleteProject(id);
+}
+
+export async function replaceProjectSnapshot(project: ProjectState, assets: ProjectSnapshotAsset[], analyses: Record<string, AnalysisReport>, exports: ProjectSnapshotExport[]): Promise<void> {
+  return (await getStore()).replaceProjectSnapshot(project, assets, analyses, exports);
 }
 
 export async function duplicateProject(project: ProjectState, newId: string): Promise<ProjectState> {

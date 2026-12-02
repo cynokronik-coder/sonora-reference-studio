@@ -7,6 +7,9 @@ import { realtimeHost } from '../audio/engine/realtime';
 import { ScreenTransition } from '../ui/ScreenTransition';
 import { SUPPORTED_LANGUAGES, type LanguageCode, useI18n } from '../i18n';
 import { T } from '../i18n';
+import { getAuthSession, subscribeToAuth } from '../lib/auth';
+import { getSupabaseConfig } from '../lib/auth';
+import { backupProjectToCloud, listCloudProjects, restoreCloudProjectToDevice, type CloudProjectSummary, type CloudSyncProgress } from '../lib/cloud-sync';
 
 type SettingsSection = 'ai' | 'interface' | 'audio' | 'project' | 'storage' | 'about';
 
@@ -14,7 +17,7 @@ const NOT_IMPLEMENTED = [
   ['AI stem separation', 'Separating a stereo mix into vocals/drums/bass/other requires a source-separation model. Not included.'],
   ['Instrumental / vocal-only export', 'Depends on stem separation, so it is deliberately disabled rather than faked.'],
   ['Batch mastering', 'The export pipeline is single-project. A queue is not implemented.'],
-  ['Cloud project sync and collaboration', 'Projects, audio assets and exports remain local to this browser. Shared workspaces and multi-user editing are not included.'],
+  ['Real-time collaboration', 'Shared workspaces and simultaneous multi-user editing are not included.'],
   ['DAW session import', 'Only WAV/AIFF/FLAC/MP3/AAC/OGG imports and individual stems are supported.'],
   ['Hardware inserts', 'Not possible in a browser engine.'],
 ];
@@ -37,6 +40,14 @@ export default function Settings() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [aiStatus, setAiStatus] = useState<SonoraAiStatus | null>(null);
   const [aiStatusError, setAiStatusError] = useState<string | null>(null);
+  const [cloudConfigured, setCloudConfigured] = useState(false);
+  const [cloudUser, setCloudUser] = useState<string | null>(null);
+  const [cloudProjects, setCloudProjects] = useState<CloudProjectSummary[]>([]);
+  const [cloudBusy, setCloudBusy] = useState<'backup' | 'restore' | null>(null);
+  const [cloudProgress, setCloudProgress] = useState<CloudSyncProgress | null>(null);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [cloudNotice, setCloudNotice] = useState<string | null>(null);
+  const [pendingRestoreId, setPendingRestoreId] = useState<string | null>(null);
 
   const refreshAiStatus = () => {
     void getSonoraAiStatus()
@@ -47,6 +58,98 @@ export default function Settings() {
   useEffect(() => {
     refreshAiStatus();
   }, []);
+
+
+  const refreshCloudProjects = async () => {
+    const config = getSupabaseConfig();
+    setCloudConfigured(config.configured);
+    if (!config.configured) {
+      setCloudUser(null);
+      setCloudProjects([]);
+      setCloudError(null);
+      return;
+    }
+    const session = await getAuthSession();
+    setCloudUser(session?.user?.email || null);
+    if (!session) {
+      setCloudProjects([]);
+      setCloudError(null);
+      return;
+    }
+    try {
+      const remote = await listCloudProjects();
+      setCloudProjects(remote);
+      setCloudError(null);
+    } catch (error) {
+      setCloudProjects([]);
+      setCloudError(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        await refreshCloudProjects();
+      } catch (error) {
+        if (active) setCloudError(error instanceof Error ? error.message : String(error));
+      }
+    };
+    void refresh();
+    const unsubscribe = subscribeToAuth(() => { void refresh(); });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [project?.id]);
+
+  const handleCloudBackup = async () => {
+    if (!project || cloudBusy) return;
+    setCloudBusy('backup');
+    setCloudError(null);
+    setCloudNotice(null);
+    setPendingRestoreId(null);
+    setCloudProgress({ phase: 'upload', completedFiles: 0, totalFiles: 0 });
+    try {
+      await saveNow();
+      await backupProjectToCloud(project.id, setCloudProgress);
+      setCloudNotice(t('Backup complete.'));
+      await refreshCloudProjects();
+    } catch (error) {
+      setCloudError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setCloudBusy(null);
+      setCloudProgress(null);
+    }
+  };
+
+  const handleCloudRestore = async (projectId: string) => {
+    if (cloudBusy) return;
+    setCloudBusy('restore');
+    setCloudError(null);
+    setCloudNotice(null);
+    setCloudProgress({ phase: 'download', completedFiles: 0, totalFiles: 0 });
+    try {
+      if (useApp.getState().project?.id === projectId) {
+        // Flush the current local editor queue before replacing its IndexedDB snapshot.
+        await saveNow();
+      }
+      await restoreCloudProjectToDevice(projectId, setCloudProgress);
+      await useApp.getState().init();
+      setPendingRestoreId(null);
+      setCloudBusy(null);
+      setCloudProgress(null);
+      useApp.getState().setToast(t('Restore complete.'));
+      // Load the restored project into the audio engine. Sonora then opens Studio.
+      void useApp.getState().openProject(projectId);
+      return;
+    } catch (error) {
+      setCloudError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setCloudBusy(null);
+      setCloudProgress(null);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-[1350px] space-y-5 p-5 sm:p-6 lg:p-7">
@@ -240,7 +343,7 @@ export default function Settings() {
       {section === 'storage' && (
         <div className="grid gap-3 lg:grid-cols-2">
           <Panel title={t('Local data')} subtitle="Projects and audio are stored in this browser profile.">
-            <p className="text-xs leading-relaxed text-ink-400">Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Clearing site data or using the button below removes them permanently. Export anything you want to keep.</p>
+            <p className="text-xs leading-relaxed text-ink-400"><T message="Projects, original audio blobs, analyses, presets and rendered files are stored in this browser's IndexedDB. Cloud backups are separate copies in your private Sonora account. Clearing site data removes the local copy, not a cloud backup." /></p>
             {storageError && <p className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-2 text-2xs text-signal-amber">{storageError}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {confirmClear ? (
@@ -251,9 +354,87 @@ export default function Settings() {
               ) : <Button variant="danger" onClick={() => setConfirmClear(true)}><T message="Delete all local data" /></Button>}
             </div>
           </Panel>
+
+          <Panel title={t('Cloud project sync')} subtitle={t('Back up your projects, audio, analyses and exports to your private Sonora account.')}>
+            <p className="text-xs leading-relaxed text-ink-400"><T message="This is a private backup. Other users cannot view or download it." /></p>
+            {!cloudConfigured ? (
+              <p className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-3 text-2xs leading-relaxed text-signal-amber">
+                <T message="Cloud storage is not configured for this deployment." />
+              </p>
+            ) : !cloudUser ? (
+              <p className="mt-3 rounded-lg border border-white/[.07] bg-[#0D0D1B]/65 p-3 text-2xs leading-relaxed text-ink-400">
+                <T message="Sign in to Sonora to enable cloud backup." />
+              </p>
+            ) : (
+              <>
+                <p className="mt-2 text-2xs text-ink-500">{cloudUser}</p>
+                {project ? (
+                  <div className="mt-3 rounded-xl border border-white/[.07] bg-[#0D0D1B]/65 p-3">
+                    <p className="text-2xs font-medium text-ink-300"><T message="Current project" /></p>
+                    <p className="mt-1 truncate text-sm font-semibold text-ink-100">{project.name}</p>
+                    <Button className="mt-3 w-full" variant="primary" disabled={Boolean(cloudBusy)} onClick={() => void handleCloudBackup()}>
+                      {cloudBusy === 'backup' ? <T message="Backing up…" /> : <T message="Back up current project" />}
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-2xs text-ink-500"><T message="No project is open. Open a project to back it up." /></p>
+                )}
+                {cloudProgress && (
+                  <p role="status" aria-live="polite" className="mt-3 text-2xs text-accent">
+                    {cloudProgress.phase === 'download'
+                      ? t('Downloading cloud files…')
+                      : cloudProgress.phase === 'commit'
+                        ? t('Saving cloud project version…')
+                        : t('Uploading project files…')}
+                    {cloudProgress.totalFiles > 0 ? ' ' + cloudProgress.completedFiles + '/' + cloudProgress.totalFiles : ''}
+                    {cloudProgress.currentFile ? ' · ' + cloudProgress.currentFile : ''}
+                  </p>
+                )}
+                {cloudNotice && <p role="status" className="mt-3 rounded-lg border border-signal-green/20 bg-signal-green/5 p-2.5 text-2xs text-signal-green">{cloudNotice}</p>}
+                {!cloudError && cloudProjects.length > 0 ? (
+                  <div className="mt-4 space-y-2">
+                    <p className="section-label"><T message="Cloud backups" /> · {cloudProjects.length}</p>
+                    {cloudProjects.map((item) => {
+                      const existsLocally = projects.some((entry) => entry.id === item.projectId);
+                      const confirming = pendingRestoreId === item.projectId;
+                      return (
+                        <div key={item.projectId} className="rounded-xl border border-white/[.07] bg-[#0D0D1B]/55 p-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium text-ink-100">{item.projectName}</p>
+                              <p className="mt-1 text-2xs text-ink-500">{new Date(item.updatedAt).toLocaleString()} · v{item.revision}</p>
+                              {existsLocally && <p className="mt-1 text-2xs text-ink-500"><T message="A local copy already exists on this device." /></p>}
+                            </div>
+                            <Button size="sm" disabled={Boolean(cloudBusy)} onClick={() => {
+                              if (existsLocally) setPendingRestoreId(confirming ? null : item.projectId);
+                              else void handleCloudRestore(item.projectId);
+                            }}>
+                              {cloudBusy === 'restore' && confirming ? <T message="Restoring…" /> : existsLocally ? <T message="Restore cloud version" /> : <T message="Download to this device" />}
+                            </Button>
+                          </div>
+                          {confirming && (
+                            <div className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-3">
+                              <p className="text-2xs leading-relaxed text-ink-300"><T message="Restore this version? The local copy will be replaced." /></p>
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                <Button size="sm" variant="primary" disabled={Boolean(cloudBusy)} onClick={() => void handleCloudRestore(item.projectId)}><T message="Confirm restore" /></Button>
+                                <Button size="sm" variant="ghost" disabled={Boolean(cloudBusy)} onClick={() => setPendingRestoreId(null)}><T message="Cancel" /></Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : !cloudError ? (
+                  <p className="mt-4 rounded-lg border border-white/[.07] bg-[#0D0D1B]/55 p-3 text-2xs text-ink-500"><T message="No cloud projects yet. Back up your first project." /></p>
+                ) : null}
+              </>
+            )}
+            {cloudError && <p role="alert" className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-2.5 text-2xs leading-relaxed text-signal-amber">{cloudError}</p>}
+          </Panel>
           <Panel title={t('Accounts and privacy')} subtitle="Account and billing services are separate from local project storage.">
-            <p className="text-xs leading-relaxed text-ink-400">Sign-in, subscription management and billing are implemented when Supabase and Stripe are configured. Project files, original audio, analyses and exports remain stored in this browser profile. Cloud project sync, collaboration and shared workspaces are not enabled.</p>
-            <div className="mt-3 flex items-center gap-2"><Icon name="check" size={16} className="text-signal-green" /><span className="text-2xs text-ink-400">Original audio remains local unless you explicitly export it or configure a connected service.</span></div>
+            <p className="text-xs leading-relaxed text-ink-400"><T message="Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included." /></p>
+            <div className="mt-3 flex items-center gap-2"><Icon name="check" size={16} className="text-signal-green" /><span className="text-2xs text-ink-400"><T message="Original audio remains local unless you explicitly back it up or send it to a connected processing service." /></span></div>
           </Panel>
         </div>
       )}
