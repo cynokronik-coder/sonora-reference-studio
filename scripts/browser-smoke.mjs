@@ -674,6 +674,21 @@ try {
   await page.getByRole('button', { name: 'Studio', exact: true }).click();
   await page.waitForURL('**/#studio');
 
+  // Cloud backup is visible and clearly disabled unless Supabase and Sonora sign-in are configured.
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Storage & privacy', exact: true }).click();
+  const cloudSyncHeading = page.getByRole('heading', { name: 'Cloud project sync', exact: true });
+  await cloudSyncHeading.waitFor({ state: 'visible' });
+  assert.equal(await page.getByText('This is a private backup. Other users cannot view or download it.', { exact: true }).count(), 1,
+    'Cloud backups must be described as private to the Sonora account');
+  const cloudSetupOrSignIn = page.getByText(/Cloud storage is not configured for this deployment\\.|Sign in to Sonora to enable cloud backup\\./);
+  await cloudSetupOrSignIn.waitFor({ state: 'visible' });
+  assert.equal(await page.getByText(/service.role.key|service.role secret/i).count(), 0,
+    'Cloud project sync must never ask a user for a service-role key');
+  await page.getByRole('button', { name: 'Studio', exact: true }).click();
+  await page.waitForURL('**/#studio');
+
   await page.locator('header.sonora-toolbar-shell').hover();
   await page.waitForFunction(() => Number.parseFloat(getComputedStyle(document.querySelector('.sonora-toolbar-actions')).opacity) > 0.95, undefined, { timeout: 3_000 });
   const addAudioButton = page.getByRole('button', { name: 'Add audio', exact: true });
