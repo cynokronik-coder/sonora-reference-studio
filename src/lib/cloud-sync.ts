@@ -345,9 +345,18 @@ function validateManifest(row: CloudProjectRow, context: SupabaseContext): Cloud
   ];
   for (const object of objects) {
     if (!object || typeof object.path !== 'string' || !isOwnedCloudObjectPath(object.path, context.userId, row.project_id) ||
-        !Number.isSafeInteger(object.size) || object.size < 0) {
+        !Number.isSafeInteger(object.size) || object.size <= 0 ||
+        typeof object.contentType !== 'string') {
       throw new Error('A cloud project file has invalid ownership or metadata.');
     }
+  }
+  if (manifest.assets.some((item) => !item.meta || item.meta.projectId !== row.project_id || !item.meta.id) ||
+      manifest.exports.some((item) => !item.record || item.record.projectId !== row.project_id || !item.record.id)) {
+    throw new Error('A cloud project contains file metadata for another project.');
+  }
+  const assetIds = new Set(manifest.assets.map((item) => item.meta.id));
+  if (Object.keys(manifest.analyses).some((assetId) => !assetIds.has(assetId))) {
+    throw new Error('A cloud project contains analysis data for an unknown audio asset.');
   }
   return manifest;
 }
@@ -477,24 +486,13 @@ export async function restoreCloudProjectToDevice(
     onProgress?.({ phase: 'download', completedFiles, totalFiles, currentFile: item.record.name });
   }
 
-  // Download and validate every object before changing local data.
-  const existingAssets = await db.listAssets(projectId);
-  const existingExports = await db.listExports(projectId);
-  await db.saveProject(manifest.project);
-  for (const item of downloadedAssets) await db.saveAsset(item.meta, item.blob);
-  for (const [assetId, report] of Object.entries(manifest.analyses)) {
-    await db.saveAnalysis(assetId, report);
-  }
-  for (const item of downloadedExports) await db.saveExport(item.record, item.blob);
-
-  const keepAssetIds = new Set(downloadedAssets.map((item) => item.meta.id));
-  const keepExportIds = new Set(downloadedExports.map((item) => item.record.id));
-  for (const asset of existingAssets) {
-    if (!keepAssetIds.has(asset.id)) await db.deleteAsset(asset.id);
-  }
-  for (const record of existingExports) {
-    if (!keepExportIds.has(record.id)) await db.deleteExport(record.id);
-  }
+  // Every cloud object is downloaded and validated before this single IndexedDB transaction.
+  await db.replaceProjectSnapshot(
+    manifest.project,
+    downloadedAssets,
+    manifest.analyses,
+    downloadedExports,
+  );
 
   writeCheckpoint(projectId, Number(row.revision));
 }
