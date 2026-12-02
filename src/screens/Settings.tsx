@@ -130,6 +130,10 @@ export default function Settings() {
     setCloudNotice(null);
     setCloudProgress({ phase: 'download', completedFiles: 0, totalFiles: 0 });
     try {
+      if (useApp.getState().project?.id === projectId) {
+        // Flush the current local editor queue before replacing its IndexedDB snapshot.
+        await saveNow();
+      }
       await restoreCloudProjectToDevice(projectId, setCloudProgress);
       await useApp.getState().init();
       setPendingRestoreId(null);

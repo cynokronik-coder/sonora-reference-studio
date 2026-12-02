@@ -14,7 +14,7 @@ The snapshot RPC is the only write path for project manifests. It obtains the us
 
 ## Version and conflict behaviour
 
-Every cloud snapshot increments a revision. The client remembers the revision it last downloaded or uploaded on that device. A write succeeds only if the expected revision is still current. Two devices cannot silently overwrite one another: if a newer cloud revision exists, the older device is asked to restore it before backing up.
+Each backup replaces the current cloud manifest and increments its revision. The client remembers the revision it last downloaded or uploaded on that device. A write succeeds only if the expected revision is still current. Two devices cannot silently overwrite one another: if a newer cloud revision exists, the older device is asked to restore it before backing up. This task keeps one current manifest per project; it does not yet expose a browsable historical version list.
 
 Restoring a cloud project requires an explicit confirmation when a local project with the same id already exists. Sonora downloads and validates every file before replacing local project data. Other local projects remain untouched.
 
@@ -33,7 +33,7 @@ No Render environment variable, service-role key, Stripe setting, billing entitl
 ## Known boundaries
 
 - Backup and restore are user-initiated; autosave remains local and does not upload audio in the background.
-- Each backup stores a full new snapshot. Old file objects are retained so previous manifests remain valid; a future retention policy should prune old snapshots through the Storage API after a safe retention window.
+- Each backup uploads a full new snapshot and switches the current manifest after the revision check succeeds. File objects from older snapshots are not automatically pruned in this task, so storage usage can grow until a future retention/cleanup policy is added.
 - Storage plan quotas, upload limits and egress costs are controlled by the Supabase project.
 - A failed upload can leave unreferenced objects from its incomplete snapshot; the manifest is not advanced, so those objects are never shown as a completed backup. Cleanup is a future maintenance task.
 - This is account-private backup/restore, not real-time collaboration.
