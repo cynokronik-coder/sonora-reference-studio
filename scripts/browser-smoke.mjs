@@ -682,7 +682,7 @@ try {
   await cloudSyncHeading.waitFor({ state: 'visible' });
   assert.equal(await page.getByText('This is a private backup. Other users cannot view or download it.', { exact: true }).count(), 1,
     'Cloud backups must be described as private to the Sonora account');
-  const cloudSetupOrSignIn = page.getByText(/Cloud storage is not configured for this deployment\\.|Sign in to Sonora to enable cloud backup\\./);
+  const cloudSetupOrSignIn = page.getByText(/Cloud storage is not configured for this deployment|Sign in to Sonora to enable cloud backup/);
   await cloudSetupOrSignIn.waitFor({ state: 'visible' });
   assert.equal(await page.getByText(/service.role.key|service.role secret/i).count(), 0,
     'Cloud project sync must never ask a user for a service-role key');
