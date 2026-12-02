@@ -53,13 +53,16 @@ const invariantUnits = new Set([
 ]);
 
 function isInvariantUnitLabel(value) {
+  if (/^\\.env(?:\\.[a-z0-9_-]+)?$/i.test(value)) return true;
   const words = value
     .replace(/\\{\\d+\\}/g, ' ')
     .replace(/[0-9.,%+\\-–—/·()[\\]]/g, ' ')
     .split(/\\s+/)
     .map((word) => word.trim().toLowerCase())
     .filter(Boolean);
-  return words.length > 0 && words.every((word) => invariantUnits.has(word));
+  if (!words.length) return true;
+  if (words.length === 1 && words[0].length === 1) return true;
+  return words.every((word) => invariantUnits.has(word));
 }
 
 function decodeJsxText(value) {
