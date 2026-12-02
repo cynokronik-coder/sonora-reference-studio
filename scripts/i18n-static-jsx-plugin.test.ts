@@ -27,10 +27,11 @@ describe('static JSX localization transform', () => {
   });
 
   it('localizes user-facing native attributes and shared component props', () => {
-    const output = transform('<input aria-label="Search projects" placeholder="Find a project" title="Search" />');
+    const output = transform('<input aria-label="Search projects" ariaLabel="Search projects" placeholder="Find a project" title="Search" />');
     expect(output).toContain('aria-label={(globalThis.__sonoraTranslateStatic');
     expect(output).toContain('placeholder={(globalThis.__sonoraTranslateStatic');
     expect(output).toContain('title={(globalThis.__sonoraTranslateStatic');
+    expect(output).toContain('ariaLabel={(globalThis.__sonoraTranslateStatic');
   });
 
   it('localizes each visible branch of a conditional label without translating its condition', () => {
