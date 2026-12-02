@@ -67,23 +67,40 @@ if (staticRowsDeclaration && ts.isArrayLiteralExpression(staticRowsDeclaration))
   }
 }
 
+const invariantExactStrings = new Set([
+  '.env.example',
+  '.env.local',
+  '⌘K',
+  'ESC',
+  'OPENAI_API_KEY',
+  'npm run dev',
+  'v0.1',
+  'AIFF (PCM)',
+  'MP3 320 kbps',
+  'WAV (PCM / float)',
+  '{0} (⌘K / Ctrl+K)',
+]);
+
 const invariantUnits = new Set([
-  'api', 'bpm', 'cpu', 'db', 'dbfs', 'dbtp', 'eq', 'fft', 'hz', 'id',
-  'khz', 'lu', 'lufs', 'mb', 'mhz', 'mp3', 'ms', 'pcm', 'ram', 's',
-  'wav', 'vst', 'vsti', 'xml', 'url', 'utf',
+  'api', 'bpm', 'cpu', 'db', 'dbfs', 'dbtp', 'eq', 'fft', 'fx', 'hz',
+  'id', 'khz', 'kbps', 'lu', 'lufs', 'mb', 'mhz', 'min', 'mp3', 'ms',
+  'pcm', 'ram', 's', 'sec', 'side', 'vst', 'vsti', 'wav', 'xml', 'url',
+  'utf', 'bit', 'aiff', 'float',
 ]);
 
 function isInvariantUnitLabel(value) {
+  if (invariantExactStrings.has(value)) return true;
   if (/^\\.env(?:\\.[a-z0-9_-]+)?$/i.test(value)) return true;
+  if (/^npm run [a-z0-9:_-]+$/i.test(value)) return true;
+  if (/^v?\\d+(?:\\.\\d+)+$/i.test(value)) return true;
+  if (/^\\{0\\}\\s*\\(⌘K \/ Ctrl\\+K\\)$/.test(value)) return true;
+
   const words = value
     .replace(/\\{\\d+\\}/g, ' ')
-    .replace(/[0-9.,%+\\-–—/·()[\\]]/g, ' ')
-    .split(/\\s+/)
-    .map((word) => word.trim().toLowerCase())
-    .filter(Boolean);
+    .match(/\\p{L}+/gu) ?? [];
   if (!words.length) return true;
   if (words.length === 1 && words[0].length === 1) return true;
-  return words.every((word) => invariantUnits.has(word));
+  return words.every((word) => invariantUnits.has(word.toLowerCase()));
 }
 
 function decodeJsxText(value) {
@@ -99,11 +116,16 @@ function decodeJsxText(value) {
 
 const found = new Map();
 const scannedFiles = [];
+let invariantOccurrences = 0;
 
 function add(value, file, node, kind) {
   const normalized = value.replace(/\s+/g, ' ').trim();
   if (!normalized || !/[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(normalized)) return;
-  if (englishKeys.has(normalized) || isInvariantUnitLabel(normalized)) return;
+  if (englishKeys.has(normalized)) return;
+  if (isInvariantUnitLabel(normalized)) {
+    invariantOccurrences += 1;
+    return;
+  }
   const position = node.getStart ? node.getStart() : 0;
   const line = node.getSourceFile ? node.getSourceFile().getLineAndCharacterOfPosition(position).line + 1 : null;
   const record = found.get(normalized) ?? { key: normalized, occurrences: 0, sources: [] };
@@ -253,6 +275,7 @@ console.log(JSON.stringify({
   audit: 'sonora-static-ui-missing-catalogue-keys',
   filesScanned: scannedFiles.length,
   existingCatalogueKeys: englishKeys.size,
+  intentionallyInvariantOccurrences: invariantOccurrences,
   missingUniqueKeys: missingStrings.length,
   missingOccurrences: missingStrings.reduce((total, item) => total + item.occurrences, 0),
   truncated: limit < missingStrings.length,
