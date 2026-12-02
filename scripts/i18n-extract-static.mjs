@@ -17,14 +17,26 @@ function propertyName(node) {
   return ts.isIdentifier(node) || ts.isStringLiteral(node) ? node.text : null;
 }
 
+function unwrap(node) {
+  while (node && (
+    ts.isParenthesizedExpression(node)
+    || ts.isAsExpression(node)
+    || ts.isTypeAssertionExpression(node)
+    || ts.isSatisfiesExpression(node)
+  )) node = node.expression;
+  return node;
+}
+
 function readEnglishCatalogue() {
   const visit = (node) => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'en'
-        && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
-      for (const property of node.initializer.properties) {
-        if (ts.isPropertyAssignment(property)) {
-          const key = propertyName(property.name);
-          if (key !== null) englishKeys.add(key);
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'en') {
+      const object = unwrap(node.initializer);
+      if (object && ts.isObjectLiteralExpression(object)) {
+        for (const property of object.properties) {
+          if (ts.isPropertyAssignment(property)) {
+            const key = propertyName(property.name);
+            if (key !== null) englishKeys.add(key);
+          }
         }
       }
     }
@@ -33,6 +45,22 @@ function readEnglishCatalogue() {
   visit(englishAst);
 }
 readEnglishCatalogue();
+
+const invariantUnits = new Set([
+  'api', 'bpm', 'cpu', 'db', 'dbfs', 'dbtp', 'eq', 'fft', 'hz', 'id',
+  'khz', 'lu', 'lufs', 'mb', 'mhz', 'mp3', 'ms', 'pcm', 'ram', 's',
+  'wav', 'vst', 'vsti', 'xml', 'url', 'utf',
+]);
+
+function isInvariantUnitLabel(value) {
+  const words = value
+    .replace(/\\{\\d+\\}/g, ' ')
+    .replace(/[0-9.,%+\\-–—/·()[\\]]/g, ' ')
+    .split(/\\s+/)
+    .map((word) => word.trim().toLowerCase())
+    .filter(Boolean);
+  return words.length > 0 && words.every((word) => invariantUnits.has(word));
+}
 
 function decodeJsxText(value) {
   return value
@@ -51,7 +79,7 @@ const scannedFiles = [];
 function add(value, file, node, kind) {
   const normalized = value.replace(/\s+/g, ' ').trim();
   if (!normalized || !/[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(normalized)) return;
-  if (englishKeys.has(normalized)) return;
+  if (englishKeys.has(normalized) || isInvariantUnitLabel(normalized)) return;
   const position = node.getStart ? node.getStart() : 0;
   const line = node.getSourceFile ? node.getSourceFile().getLineAndCharacterOfPosition(position).line + 1 : null;
   const record = found.get(normalized) ?? { key: normalized, occurrences: 0, sources: [] };
