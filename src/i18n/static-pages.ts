@@ -150,7 +150,14 @@ const staticRows: StaticRow[] = [
   ["The mix you want to improve.", "The mix you want to improve.", "Le mix que vous souhaitez améliorer.", "La mezcla que quieres mejorar.", "Der Mix, den du verbessern möchtest.", "Il mix che vuoi migliorare.", "De mix die je wilt verbeteren.", "A mixagem que deseja melhorar.", "改善したいミックス。", "你想要改进的混音。", "개선하려는 믹스."],
   ["The production characteristics you want to study.", "The production characteristics you want to study.", "Les caractéristiques de production que vous souhaitez étudier.", "Las características de producción que quieres estudiar.", "Die Produktionsmerkmale, die du untersuchen möchtest.", "Le caratteristiche di produzione che vuoi studiare.", "De productie-eigenschappen die je wilt bestuderen.", "As características de produção que deseja estudar.", "調べたい制作上の特徴。", "你想研究的制作特征。", "살펴보고 싶은 프로덕션 특성."],
   ["Use each characteristic from", "Use each characteristic from", "Utiliser chaque caractéristique de", "Usar cada característica de", "Jede Eigenschaft übernehmen von", "Usa ogni caratteristica da", "Elke eigenschap gebruiken van", "Usar cada característica de", "各特性の参照元", "每项特征取自", "각 특성의 출처"],
-  ["Verse only", "Verse only", "Couplet uniquement", "Solo estrofa", "Nur Strophe", "Solo strofa", "Alleen couplet", "Apenas verso", "Aメロのみ", "仅主歌", "벌스만"]];
+  ["Verse only", "Verse only", "Couplet uniquement", "Solo estrofa", "Nur Strophe", "Solo strofa", "Alleen couplet", "Apenas verso", "Aメロのみ", "仅主歌", "벌스만"],
+  ["Add", "Add", "Ajouter", "Añadir", "Hinzufügen", "Aggiungi", "Toevoegen", "Adicionar", "追加", "添加", "추가"],
+  ["ch", "ch", "canal", "canal", "Kan.", "canale", "kanaal", "canal", "チャンネル", "声道", "채널"],
+  ["Expected:", "Expected:", "Valeur attendue :", "Esperado:", "Erwartet:", "Previsto:", "Verwacht:", "Esperado:", "予想値：", "预期值：", "예상:"],
+  ["render", "render", "rendu", "renderizado", "Render", "render", "render", "renderização", "レンダー", "渲染", "렌더"],
+  ["target", "target", "cible", "objetivo", "Ziel", "obiettivo", "doel", "alvo", "ターゲット", "目标", "대상"],
+  ["Target buildup", "Target buildup", "Accumulation de la cible", "Acumulación del objetivo", "Ziel-Aufbau", "Accumulo dell’obiettivo", "Opbouw van doeltrack", "Acumulação do alvo", "ターゲットの蓄積", "目标音轨累积", "대상 축적"],
+  ["Target section class", "Target section class", "Type de section cible", "Tipo de sección objetivo", "Ziel-Abschnittsklasse", "Tipo di sezione obiettivo", "Doelsectieklasse", "Classe da seção-alvo", "ターゲットのセクション種別", "目标片段类型", "대상 구간 유형"]];
 
 function buildLocale(index: number): Record<string, string> {
   return Object.fromEntries(staticRows.map((row) => [row[0], row[index]]));
