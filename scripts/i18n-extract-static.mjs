@@ -79,6 +79,9 @@ const invariantExactStrings = new Set([
   'MP3 320 kbps',
   'WAV (PCM / float)',
   '{0} (⌘K / Ctrl+K)',
+  'Sonora AI',
+  'Supabase Auth',
+  'you@example.com',
 ]);
 
 const invariantUnits = new Set([
@@ -280,3 +283,10 @@ console.log(JSON.stringify({
   truncated: limit < missingStrings.length,
   missingStrings: missingStrings.slice(0, limit),
 }, null, 2));
+
+if (missingStrings.length > 0) {
+  console.error(
+    `Static UI localization audit failed: ${missingStrings.length} untranslated key(s) across ${missingStrings.reduce((total, item) => total + item.occurrences, 0)} occurrence(s).`,
+  );
+  process.exitCode = 1;
+}
