@@ -195,6 +195,14 @@ export async function listCloudProjects(): Promise<CloudProjectSummary[]> {
   return rows.map(toSummary);
 }
 
+export function isOwnedCloudObjectPath(path: string, userId: string, projectId: string): boolean {
+  const segments = path.split('/');
+  return segments.length === 5
+    && segments[0] === userId
+    && segments[1] === projectId
+    && segments.every((segment) => Boolean(segment) && segment !== '.' && segment !== '..' && !/[\\/\\\\]/.test(segment));
+}
+
 function safeSegment(value: string): string {
   if (!value || value.length > 180 || value === '.' || value === '..' || /[\\/\\\\]/.test(value)) {
     throw new Error('The project contains an invalid cloud storage identifier.');
@@ -337,7 +345,7 @@ function validateManifest(row: CloudProjectRow, context: SupabaseContext): Cloud
     ...manifest.exports.map((item) => item.object),
   ];
   for (const object of objects) {
-    if (!object || typeof object.path !== 'string' || !object.path.startsWith(prefix) ||
+    if (!object || typeof object.path !== 'string' || !isOwnedCloudObjectPath(object.path, context.userId, row.project_id) ||
         !Number.isSafeInteger(object.size) || object.size < 0) {
       throw new Error('A cloud project file has invalid ownership or metadata.');
     }
