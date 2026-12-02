@@ -200,11 +200,11 @@ export function isOwnedCloudObjectPath(path: string, userId: string, projectId: 
   return segments.length === 5
     && segments[0] === userId
     && segments[1] === projectId
-    && segments.every((segment) => Boolean(segment) && segment !== '.' && segment !== '..' && !segment.includes('/') && !segment.includes('\\\\'));
+    && segments.every((segment) => Boolean(segment) && segment !== '.' && segment !== '..' && !segment.includes('/') && !segment.includes('\\'));
 }
 
 function safeSegment(value: string): string {
-  if (!value || value.length > 180 || value === '.' || value === '..' || value.includes('/') || value.includes('\\\\')) {
+  if (!value || value.length > 180 || value === '.' || value === '..' || value.includes('/') || value.includes('\\')) {
     throw new Error('The project contains an invalid cloud storage identifier.');
   }
   return value;
