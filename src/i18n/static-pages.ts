@@ -1093,7 +1093,8 @@ const staticRows: StaticRow[] = [
   ["Your project overview and next steps","Your project overview and next steps","Vue d’ensemble de votre projet et prochaines étapes","Resumen de tu proyecto y próximos pasos","Projektübersicht und nächste Schritte","Panoramica del progetto e passaggi successivi","Projectoverzicht en volgende stappen","Visão geral do projeto e próximas etapas","プロジェクトの概要と次のステップ","项目概览和后续步骤","프로젝트 개요 및 다음 단계"],
   ["Your subscription is scheduled to end at the current period boundary.","Your subscription is scheduled to end at the current period boundary.","La fin de votre abonnement est prévue à la fin de la période en cours.","Tu suscripción está programada para finalizar al terminar el periodo actual.","Dein Abonnement endet voraussichtlich zum Ende des aktuellen Abrechnungszeitraums.","Il tuo abbonamento terminerà alla fine del periodo corrente.","Je abonnement is gepland om te eindigen aan het einde van de huidige periode.","Sua assinatura está programada para terminar no fim do período atual.","サブスクリプションは現在の期間終了時に解約される予定です。","你的订阅计划在当前周期结束时终止。","구독은 현재 기간이 끝날 때 종료되도록 예약되어 있습니다."],
   ["Zoom","Zoom","Zoom","Zoom","Zoom","Zoom","Zoom","Zoom","ズーム","缩放","확대/축소"]
-];
+,
+  ["Render", "Render", "Rendu", "Renderizar", "Rendern", "Rendering", "Renderen", "Renderizar", "レンダリング", "渲染", "렌더링"]];
 
 function buildLocale(index: number): Record<string, string> {
   return Object.fromEntries(staticRows.map((row) => [row[0], row[index]]));
