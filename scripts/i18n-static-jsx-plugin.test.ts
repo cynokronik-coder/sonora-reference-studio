@@ -37,7 +37,7 @@ describe('static JSX localization transform', () => {
 
   it('translates interpolated JSX template strings with placeholder-aware catalogue keys', () => {
     const output = transform('<span>{`Gain: ${gain} dB`}</span>');
-    expect(output).toContain('globalThis.__sonoraTranslateTemplate?.(["Gain: ", " dB"], [gain])');
+    expect(output).toContain('globalThis.__sonoraTranslateTemplate?.(["Gain: "," dB"], [gain])');
   });
 
   it('defers static object-label translation until the value is read', () => {
