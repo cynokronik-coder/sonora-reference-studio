@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { staticLocaleTranslations } from './static-pages';
 
 declare global {
   var __sonoraTranslateStatic: ((value: string) => string) | undefined;
@@ -940,6 +941,8 @@ export function translateMessage(language: LanguageCode, key: TranslationKey): s
 }
 
 export function translateText(language: LanguageCode, value: string): string {
+  const staticValue = staticLocaleTranslations[language]?.[value];
+  if (staticValue) return staticValue;
   if (!Object.prototype.hasOwnProperty.call(en, value)) return value;
   return dictionaries[language][value as TranslationKey] || en[value as TranslationKey] || value;
 }

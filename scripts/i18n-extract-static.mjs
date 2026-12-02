@@ -46,6 +46,27 @@ function readEnglishCatalogue() {
 }
 readEnglishCatalogue();
 
+const staticSourceText = await readFile('src/i18n/static-pages.ts', 'utf8');
+const staticAst = ts.createSourceFile('src/i18n/static-pages.ts', staticSourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const staticRowsDeclaration = (() => {
+  let found = null;
+  const visit = (node) => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'staticRows') {
+      found = unwrap(node.initializer);
+    }
+    if (!found) ts.forEachChild(node, visit);
+  };
+  visit(staticAst);
+  return found;
+})();
+if (staticRowsDeclaration && ts.isArrayLiteralExpression(staticRowsDeclaration)) {
+  for (const row of staticRowsDeclaration.elements) {
+    if (!ts.isArrayLiteralExpression(row) || !row.elements.length) continue;
+    const key = row.elements[0];
+    if (ts.isStringLiteral(key) || ts.isNoSubstitutionTemplateLiteral(key)) englishKeys.add(key.text);
+  }
+}
+
 const invariantUnits = new Set([
   'api', 'bpm', 'cpu', 'db', 'dbfs', 'dbtp', 'eq', 'fft', 'hz', 'id',
   'khz', 'lu', 'lufs', 'mb', 'mhz', 'mp3', 'ms', 'pcm', 'ram', 's',
