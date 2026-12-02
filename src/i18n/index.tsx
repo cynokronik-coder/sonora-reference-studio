@@ -950,7 +950,7 @@ export function translateTemplate(
   values: readonly unknown[],
 ): string {
   const key = parts.reduce((result, part, index) => result + (index > 0 ? `{${index - 1}}` : '') + part, '');
-  return values.reduce(
+  return values.reduce<string>(
     (result, value, index) => result.replaceAll(`{${index}}`, String(value ?? '')),
     translateText(language, key),
   );
