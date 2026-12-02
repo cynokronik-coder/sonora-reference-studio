@@ -4,7 +4,7 @@ import ts from 'typescript';
 
 const roots = ['src/App.tsx', 'src/screens', 'src/ui'];
 const userFacingAttributes = new Set([
-  'aria-label', 'alt', 'description', 'emptyLabel', 'label',
+  'aria-label', 'ariaLabel', 'alt', 'description', 'emptyLabel', 'label', 'badge',
   'placeholder', 'subtitle', 'title', 'tooltip',
 ]);
 const arrayTextAttributes = new Set(['steps', 'examples', 'tips']);
