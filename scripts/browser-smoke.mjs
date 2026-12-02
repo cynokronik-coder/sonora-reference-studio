@@ -720,19 +720,19 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 0, 'Studio toolbar should not show a global Undo button');
   assert.equal(await page.getByRole('button', { name: 'Redo', exact: true }).count(), 0, 'Studio toolbar should not show a global Redo button');
 
-  // Settings must be reachable from Studio, and app-level navigation should use the short cross-fade.
+  // Settings must be reachable from Studio, and app-level navigation must preserve the requested global opacity fade.
   const studioSearchClass = await page.getByRole('button', { name: 'Search Sonora', exact: true }).getAttribute('class');
   const studioExit = page.locator('main > .sonora-transition-exit');
   const navigateToSettings = studioSettingsButton.click();
   await Promise.all([navigateToSettings, studioExit.waitFor({ state: 'visible' })]);
   const studioExitDuration = await studioExit.evaluate((element) => getComputedStyle(element).animationDuration);
   const studioExitSeconds = Number.parseFloat(studioExitDuration) * (studioExitDuration.endsWith('ms') ? 0.001 : 1);
-  assert.ok(Math.abs(studioExitSeconds - 0.18) < 0.002, `Studio page exit should use a 180ms fade; got ${studioExitDuration}`);
+  assert.ok(Math.abs(studioExitSeconds - 1.3) < 0.002, `Studio page exit should use a 1300ms fade; got ${studioExitDuration}`);
   await page.getByRole('heading', { name: 'Settings', exact: true, level: 1 }).waitFor({ state: 'visible' });
   const settingsEnter = page.locator('main > .sonora-transition-enter');
   const settingsEnterDuration = await settingsEnter.evaluate((element) => getComputedStyle(element).animationDuration);
   const settingsEnterSeconds = Number.parseFloat(settingsEnterDuration) * (settingsEnterDuration.endsWith('ms') ? 0.001 : 1);
-  assert.ok(Math.abs(settingsEnterSeconds - 0.26) < 0.002, `Settings page entry should use a 260ms fade; got ${settingsEnterDuration}`);
+  assert.ok(Math.abs(settingsEnterSeconds - 2.1) < 0.002, `Settings page entry should use a 2100ms fade; got ${settingsEnterDuration}`);
   const settingsSearchClass = await page.getByRole('button', { name: 'Search Sonora', exact: true }).getAttribute('class');
   assert.equal(settingsSearchClass, studioSearchClass, 'Search must use the exact same shared visual control on Studio and global pages');
   assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 0, 'Global toolbar should not show Undo on Settings');
