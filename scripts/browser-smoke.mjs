@@ -591,6 +591,10 @@ try {
   const ratioExactInput = page.locator('[data-dsp-value-input="ratio"]');
   await ratioExactInput.fill('4.2');
   await ratioExactInput.press('Enter');
+  await page.waitForFunction(() => {
+    const control = document.querySelector('[data-dsp-control="knob"][data-dsp-param="ratio"]');
+    return Boolean(control && Number(control.getAttribute('aria-valuenow')) === 4.2);
+  }, undefined, { timeout: 3_000 });
   assert.equal(Number(await compressorRatio.getAttribute('aria-valuenow')), 4.2,
     'Exact numeric entry should update the controlled DSP parameter');
   const makeupFader = page.locator('[data-dsp-control="fader"][data-dsp-param="makeup"]');
