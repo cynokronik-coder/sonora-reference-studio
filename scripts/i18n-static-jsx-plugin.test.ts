@@ -19,6 +19,12 @@ describe('static JSX localization transform', () => {
     expect(output).toContain("{' '}");
     expect(output.match(/__sonoraTranslateStatic/g)?.length).toBe(3);
   });
+  it('preserves a trailing space before inline elements across JSX line indentation', () => {
+    const output = transform('<h1>\n  Mix with a reference. <span>Stay in control.</span>\n</h1>');
+    expect(output).toContain("Mix with a reference.");
+    expect(output).toContain("{' '}");
+    expect(output).toContain("Stay in control.");
+  });
 
   it('localizes user-facing native attributes and shared component props', () => {
     const output = transform('<input aria-label="Search projects" placeholder="Find a project" title="Search" />');

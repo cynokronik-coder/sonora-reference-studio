@@ -110,9 +110,11 @@ export function createStaticJsxI18nPlugin(): Plugin {
           const raw = node.text;
           const value = decodeJsxText(raw.replace(/\s+/g, ' ').trim());
           if (value && LETTERS.test(value)) {
-            const preserveEdges = !/[\r\n]/.test(raw);
-            const leading = preserveEdges && /^\s/.test(raw);
-            const trailing = preserveEdges && /\s$/.test(raw);
+            const hasLineBreak = /[\r\n]/.test(raw);
+            const leading = !hasLineBreak && /^\s/.test(raw);
+            // JSX discards line indentation, but a literal trailing space before an
+            // inline element is meaningful (e.g. "Reference. <strong>Match</strong>").
+            const trailing = /[ \t]$/.test(raw);
             const replacement = `${leading ? "{' '}" : ''}{${staticCall(value)}}${trailing ? "{' '}" : ''}`;
             edits.push({ start: node.getStart(source), end: node.getEnd(), text: replacement });
           }
