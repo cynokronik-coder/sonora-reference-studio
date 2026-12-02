@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createStaticJsxI18nPlugin } from './scripts/i18n-static-jsx-plugin';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [createStaticJsxI18nPlugin(), react()],
   worker: { format: 'es' },
   server: {
     host: '0.0.0.0',
