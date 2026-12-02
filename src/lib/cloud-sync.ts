@@ -339,7 +339,6 @@ function validateManifest(row: CloudProjectRow, context: SupabaseContext): Cloud
       !manifest.analyses || typeof manifest.analyses !== 'object') {
     throw new Error('This cloud project snapshot is incomplete or uses an unsupported format.');
   }
-  const prefix = `${context.userId}/${safeSegment(row.project_id)}/`;
   const objects = [
     ...manifest.assets.map((item) => item.object),
     ...manifest.exports.map((item) => item.object),
