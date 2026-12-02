@@ -59,6 +59,13 @@ describe('static JSX localization transform', () => {
     expect(output).toContain('<pre>const gain = 1;</pre>');
   });
 
+  it('does not translate class names or internal JSX attribute values', () => {
+    const output = transform('<div className={`absolute inset-0 ${active ? "visible" : "hidden"}`} data-tour="studio-step" role="region" />');
+    expect(output).not.toContain('__sonoraTranslateTemplate');
+    expect(output).not.toContain('__sonoraTranslateStatic');
+    expect(output).toContain('className={`absolute inset-0 ${active ? "visible" : "hidden"}`}');
+  });
+
   it('ignores source files outside the visible Sonora UI', () => {
     const plugin = createStaticJsxI18nPlugin();
     const hook = plugin.transform as (code: string, id: string) => { code: string } | null;

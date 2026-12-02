@@ -121,13 +121,19 @@ export function createStaticJsxI18nPlugin(): Plugin {
         }
 
         if (ts.isJsxExpression(node) && node.expression && !isInsideVerbatimTag(node)) {
-          const replacement = transformTextExpression(node.expression, source);
-          if (replacement !== null) {
-            edits.push({
-              start: node.expression.getStart(source),
-              end: node.expression.getEnd(),
-              text: replacement,
-            });
+          const parent = node.parent;
+          const isVisibleChild = ts.isJsxElement(parent) || ts.isJsxFragment(parent);
+          const isVisibleAttribute = ts.isJsxAttribute(parent)
+            && (TEXT_ATTRIBUTES.has(parent.name.getText(source)) || ARRAY_TEXT_ATTRIBUTES.has(parent.name.getText(source)));
+          if (isVisibleChild || isVisibleAttribute) {
+            const replacement = transformTextExpression(node.expression, source);
+            if (replacement !== null) {
+              edits.push({
+                start: node.expression.getStart(source),
+                end: node.expression.getEnd(),
+                text: replacement,
+              });
+            }
           }
         }
 
@@ -166,6 +172,8 @@ export function createStaticJsxI18nPlugin(): Plugin {
                 text: `get ${JSON.stringify(name)}() { return ${staticCall(value)}; }`,
               });
             }
+          } else if (name && ARRAY_TEXT_ATTRIBUTES.has(name) && ts.isArrayLiteralExpression(node.initializer)) {
+            collectArrayStringEdits(node.initializer, source, edits);
           }
         }
 

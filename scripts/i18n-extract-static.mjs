@@ -5,7 +5,7 @@ import ts from 'typescript';
 const roots = ['src/App.tsx', 'src/screens', 'src/ui'];
 const userFacingAttributes = new Set([
   'aria-label', 'alt', 'description', 'emptyLabel', 'label',
-  'placeholder', 'subtitle', 'title', 'tooltip', 'category', 'type',
+  'placeholder', 'subtitle', 'title', 'tooltip',
 ]);
 const arrayTextAttributes = new Set(['steps', 'examples', 'tips']);
 const verbatimTags = new Set(['code', 'pre', 'script', 'style', 'textarea']);
@@ -179,7 +179,13 @@ for (const file of scannedFiles) {
     }
 
     if (ts.isJsxExpression(node) && node.expression && !isInsideVerbatimTag(node)) {
-      extractStaticStrings(node.expression, (value, origin) => addValue(value, origin ?? node, 'jsx-expression'), source);
+      const parent = node.parent;
+      const isVisibleChild = ts.isJsxElement(parent) || ts.isJsxFragment(parent);
+      const isVisibleAttribute = ts.isJsxAttribute(parent)
+        && (userFacingAttributes.has(propertyName(parent.name)) || arrayTextAttributes.has(propertyName(parent.name)));
+      if (isVisibleChild || isVisibleAttribute) {
+        extractStaticStrings(node.expression, (value, origin) => addValue(value, origin ?? node, 'jsx-expression'), source);
+      }
     }
 
     if (ts.isJsxAttribute(node)) {
