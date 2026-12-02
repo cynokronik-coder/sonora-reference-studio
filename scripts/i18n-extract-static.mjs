@@ -90,19 +90,18 @@ const invariantUnits = new Set([
 
 function isInvariantUnitLabel(value) {
   if (invariantExactStrings.has(value)) return true;
-  if (/^\\.env(?:\\.[a-z0-9_-]+)?$/i.test(value)) return true;
+  if (/^[.]env(?:[.][a-z0-9_-]+)?$/i.test(value)) return true;
   if (/^npm run [a-z0-9:_-]+$/i.test(value)) return true;
-  if (/^v?\\d+(?:\\.\\d+)+$/i.test(value)) return true;
-  if (/^\\{0\\}\\s*\\(⌘K \/ Ctrl\\+K\\)$/.test(value)) return true;
+  if (/^v?[0-9]+(?:[.][0-9]+)+$/i.test(value)) return true;
+  if (/^[{]0[}][ ]*[(]⌘K [/] Ctrl[+]K[)]$/.test(value)) return true;
 
   const words = value
-    .replace(/\\{\\d+\\}/g, ' ')
-    .match(/\\p{L}+/gu) ?? [];
+    .replace(/[{}][0-9]+[{}]/g, ' ')
+    .match(/[A-Za-zÀ-ž]+/g) ?? [];
   if (!words.length) return true;
   if (words.length === 1 && words[0].length === 1) return true;
   return words.every((word) => invariantUnits.has(word.toLowerCase()));
 }
-
 function decodeJsxText(value) {
   return value
     .replace(/&nbsp;/g, ' ')
