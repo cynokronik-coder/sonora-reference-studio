@@ -391,7 +391,7 @@ export default function Settings() {
                   </p>
                 )}
                 {cloudNotice && <p role="status" className="mt-3 rounded-lg border border-signal-green/20 bg-signal-green/5 p-2.5 text-2xs text-signal-green">{cloudNotice}</p>}
-                {cloudProjects.length > 0 ? (
+                {!cloudError && cloudProjects.length > 0 ? (
                   <div className="mt-4 space-y-2">
                     <p className="section-label"><T message="Cloud backups" /> · {cloudProjects.length}</p>
                     {cloudProjects.map((item) => {
@@ -425,16 +425,16 @@ export default function Settings() {
                       );
                     })}
                   </div>
-                ) : (
+                ) : !cloudError ? (
                   <p className="mt-4 rounded-lg border border-white/[.07] bg-[#0D0D1B]/55 p-3 text-2xs text-ink-500"><T message="No cloud projects yet. Back up your first project." /></p>
-                )}
+                ) : null}
               </>
             )}
             {cloudError && <p role="alert" className="mt-3 rounded-lg border border-signal-amber/20 bg-signal-amber/5 p-2.5 text-2xs leading-relaxed text-signal-amber">{cloudError}</p>}
           </Panel>
           <Panel title={t('Accounts and privacy')} subtitle="Account and billing services are separate from local project storage.">
             <p className="text-xs leading-relaxed text-ink-400"><T message="Sign-in and billing use the connected account services. Cloud backups are private to your Sonora account and include the project, audio, analyses and exports. Shared workspaces and real-time collaboration are not included." /></p>
-            <div className="mt-3 flex items-center gap-2"><Icon name="check" size={16} className="text-signal-green" /><span className="text-2xs text-ink-400">Original audio remains local unless you explicitly export it or configure a connected service.</span></div>
+            <div className="mt-3 flex items-center gap-2"><Icon name="check" size={16} className="text-signal-green" /><span className="text-2xs text-ink-400"><T message="Original audio remains local unless you explicitly back it up or send it to a connected processing service." /></span></div>
           </Panel>
         </div>
       )}
