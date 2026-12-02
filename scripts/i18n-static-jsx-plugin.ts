@@ -141,15 +141,6 @@ export function createStaticJsxI18nPlugin(): Plugin {
                   text: `{${staticCall(initializer.text)}}`,
                 });
               }
-            } else if (ts.isJsxExpression(initializer) && initializer.expression) {
-              const replacement = transformTextExpression(initializer.expression, source);
-              if (replacement !== null) {
-                edits.push({
-                  start: initializer.expression.getStart(source),
-                  end: initializer.expression.getEnd(),
-                  text: replacement,
-                });
-              }
             }
           } else if (ARRAY_TEXT_ATTRIBUTES.has(attribute)
             && initializer

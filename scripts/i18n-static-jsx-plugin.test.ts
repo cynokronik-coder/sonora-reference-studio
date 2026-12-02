@@ -11,7 +11,7 @@ function transform(source: string): string {
 describe('static JSX localization transform', () => {
   it('routes static JSX text through the active Sonora locale', () => {
     const output = transform('export const Example = () => <div>Hello Sonora</div>;');
-    expect(output).toContain('globalThis.__sonoraTranslateStatic?.("Hello Sonora")');
+    expect(output).toContain('globalThis.__sonoraTranslateStatic?.("Hello Sonora" ) ?? "Hello Sonora"');
   });
 
   it('preserves explicit spaces around inline JSX elements', () => {
@@ -29,14 +29,15 @@ describe('static JSX localization transform', () => {
 
   it('localizes each visible branch of a conditional label without translating its condition', () => {
     const output = transform("<button aria-label={open ? 'Close menu' : 'Open menu'}>Open</button>");
-    expect(output).toContain('open ? (globalThis.__sonoraTranslateStatic?.("Close menu")');
-    expect(output).toContain(': (globalThis.__sonoraTranslateStatic?.("Open menu")');
+    expect(output).toContain('open ? (globalThis.__sonoraTranslateStatic?.("Close menu" ) ?? "Close menu")');
+    expect(output).toContain(': (globalThis.__sonoraTranslateStatic?.("Open menu" ) ?? "Open menu")');
     expect(output).not.toContain('globalThis.__sonoraTranslateStatic?.("open")');
+    expect(output.match(/globalThis\\.__sonoraTranslateStatic/g)?.length).toBe(3);
   });
 
   it('translates interpolated JSX template strings with placeholder-aware catalogue keys', () => {
     const output = transform('<span>{`Gain: ${gain} dB`}</span>');
-    expect(output).toContain('__sonoraTranslateTemplate?.(["Gain: ", " dB"], [gain])');
+    expect(output).toContain('globalThis.__sonoraTranslateTemplate?.(["Gain: ", " dB"], [gain])');
   });
 
   it('defers static object-label translation until the value is read', () => {
@@ -47,8 +48,8 @@ describe('static JSX localization transform', () => {
 
   it('translates static step arrays and leaves code examples untouched', () => {
     const output = transform('<HelpTip steps={["Choose a track", "Listen again"]}><pre>const gain = 1;</pre></HelpTip>');
-    expect(output).toContain('globalThis.__sonoraTranslateStatic?.("Choose a track")');
-    expect(output).toContain('globalThis.__sonoraTranslateStatic?.("Listen again")');
+    expect(output).toContain('globalThis.__sonoraTranslateStatic?.("Choose a track" ) ?? "Choose a track"');
+    expect(output).toContain('globalThis.__sonoraTranslateStatic?.("Listen again" ) ?? "Listen again"');
     expect(output).toContain('<pre>const gain = 1;</pre>');
   });
 
