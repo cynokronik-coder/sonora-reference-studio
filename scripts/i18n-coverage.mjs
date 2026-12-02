@@ -83,7 +83,7 @@ function readDictionary(sourceFile, name) {
 function isTranslationCall(node) {
   return ts.isCallExpression(node)
     && ts.isIdentifier(node.expression)
-    && (node.expression.text === 't' || node.expression.text === 'translate');
+    && ['t', 'translate', 'translateText', 'translateMessage'].includes(node.expression.text);
 }
 function expressionStrings(node) {
   if (!node) return [];
