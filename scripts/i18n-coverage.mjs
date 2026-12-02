@@ -6,7 +6,7 @@ const roots = ['src/App.tsx', 'src/screens', 'src/ui'];
 const sourceFiles = [];
 const uiPropertyNames = new Set([
   'aria-label', 'ariaLabel', 'alt', 'description', 'emptyLabel',
-  'label', 'placeholder', 'subtitle', 'title', 'tooltip',
+  'label', 'placeholder', 'subtitle', 'title', 'tooltip', 'badge',
 ]);
 const translatedProps = {
   Panel: new Set(['title', 'subtitle']),
