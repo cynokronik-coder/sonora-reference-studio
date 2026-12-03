@@ -214,7 +214,7 @@ export default function App() {
         )}
 
         <main className="relative z-0 min-h-0 flex-1 overflow-hidden rounded-b-[26px]">
-          <ScreenTransition transitionKey={displayScreen} resetScrollOnChange className="sonora-screen-scroll h-full min-h-0">
+          <ScreenTransition transitionKey={displayScreen} resetScrollOnChange enterDurationMs={260} exitDurationMs={180} className="sonora-screen-scroll h-full min-h-0">
           {displayScreen === 'dashboard' ? (
             <Dashboard />
           ) : displayScreen === 'projects' ? (
