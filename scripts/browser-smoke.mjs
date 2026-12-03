@@ -720,7 +720,7 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 0, 'Studio toolbar should not show a global Undo button');
   assert.equal(await page.getByRole('button', { name: 'Redo', exact: true }).count(), 0, 'Studio toolbar should not show a global Redo button');
 
-  // Settings must be reachable from Studio, and app-level navigation should use the short cross-fade.
+  // Settings must be reachable from Studio, and app-level navigation should use the validated short cross-fade.
   const studioSearchClass = await page.getByRole('button', { name: 'Search Sonora', exact: true }).getAttribute('class');
   const studioExit = page.locator('main > .sonora-transition-exit');
   const navigateToSettings = studioSettingsButton.click();

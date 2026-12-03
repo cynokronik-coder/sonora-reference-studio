@@ -6,7 +6,7 @@ const roots = ['src/App.tsx', 'src/screens', 'src/ui'];
 const sourceFiles = [];
 const uiPropertyNames = new Set([
   'aria-label', 'ariaLabel', 'alt', 'description', 'emptyLabel',
-  'label', 'placeholder', 'subtitle', 'title', 'tooltip',
+  'label', 'placeholder', 'subtitle', 'title', 'tooltip', 'badge',
 ]);
 const translatedProps = {
   Panel: new Set(['title', 'subtitle']),
@@ -83,8 +83,35 @@ function readDictionary(sourceFile, name) {
 function isTranslationCall(node) {
   return ts.isCallExpression(node)
     && ts.isIdentifier(node.expression)
-    && (node.expression.text === 't' || node.expression.text === 'translate');
+    && ['t', 'translate', 'translateText', 'translateMessage'].includes(node.expression.text);
 }
+function expressionStrings(node) {
+  if (!node) return [];
+  const value = stringValue(node);
+  if (value !== null) return [value];
+  if (ts.isTemplateExpression(node)) {
+    const parts = [node.head.text, ...node.templateSpans.map((span) => span.literal.text)];
+    return [parts.reduce((result, part, index) => result + (index > 0 ? `{${index - 1}}` : '') + part, '')];
+  }
+  if (ts.isConditionalExpression(node)) {
+    return [...expressionStrings(node.whenTrue), ...expressionStrings(node.whenFalse)];
+  }
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+    return [...expressionStrings(node.left), ...expressionStrings(node.right)];
+  }
+  return [];
+}
+function hasLetters(value) {
+  return /[A-Za-zÀ-ž]/.test(value);
+}
+function isVerbatim(node) {
+  for (let current = node.parent; current; current = current.parent) {
+    if (ts.isJsxElement(current) && ['code', 'pre', 'script', 'style', 'textarea'].includes(jsxTagName(current.openingElement.tagName))) return true;
+    if (ts.isJsxSelfClosingElement(current) && ['code', 'pre', 'script', 'style', 'textarea'].includes(jsxTagName(current.tagName))) return true;
+  }
+  return false;
+}
+
 function jsxTagName(node) {
   return node && ts.isIdentifier(node) ? node.text : null;
 }
@@ -120,6 +147,36 @@ const i18nSource = ts.createSourceFile(
   ts.ScriptKind.TSX,
 );
 const english = readDictionary(i18nSource, 'en');
+const staticSource = ts.createSourceFile(
+  'src/i18n/static-pages.ts',
+  await readFile('src/i18n/static-pages.ts', 'utf8'),
+  ts.ScriptTarget.Latest,
+  true,
+  ts.ScriptKind.TS,
+);
+const staticRowsDeclaration = findVariable(staticSource, 'staticRows');
+const staticLocaleColumns = new Map([
+  ['fr', 2], ['es', 3], ['de', 4], ['it', 5], ['nl', 6],
+  ['ptBR', 7], ['ja', 8], ['zhCN', 9], ['ko', 10],
+]);
+const combinedDictionaries = new Map(
+  locales.map((locale) => [locale, readDictionary(i18nSource, locale)]),
+);
+let staticCatalogueEntries = 0;
+if (staticRowsDeclaration && ts.isArrayLiteralExpression(staticRowsDeclaration)) {
+  for (const row of staticRowsDeclaration.elements) {
+    if (!ts.isArrayLiteralExpression(row) || row.elements.length < 11) continue;
+    const values = row.elements.map(stringValue);
+    if (values.some((value) => value === null)) continue;
+    const [key, englishValue] = values;
+    if (!key || englishValue === null) continue;
+    english.set(key, englishValue);
+    staticCatalogueEntries += 1;
+    for (const [locale, column] of staticLocaleColumns) {
+      combinedDictionaries.get(locale)?.set(key, values[column]);
+    }
+  }
+}
 const englishKeys = new Set(english.keys());
 
 const remainingExamples = [];
@@ -136,10 +193,10 @@ for (const file of sourceFiles) {
   const content = await readFile(file, 'utf8');
   const sourceFile = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const visit = (node) => {
-    if (ts.isJsxText(node)) {
+    if (ts.isJsxText(node) && !isVerbatim(node)) {
       const value = node.text.replace(/\s+/g, ' ').trim();
-      if (value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
-        if (hasTranslatedChildAncestor(node) && englishKeys.has(value)) localizedPrimitiveChildren += 1;
+      if (value && hasLetters(value)) {
+        if (englishKeys.has(value)) localizedPrimitiveChildren += 1;
         else {
           rawTextNodes += 1;
           if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'text', value: value.slice(0, 120) });
@@ -147,13 +204,16 @@ for (const file of sourceFiles) {
       }
     }
 
-    if (ts.isJsxExpression(node) && node.expression) {
-      const value = stringValue(node.expression);
-      if (value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
-        if (hasTranslatedChildAncestor(node) && englishKeys.has(value)) localizedPrimitiveChildren += 1;
-        else {
+    if (ts.isJsxExpression(node) && node.expression && !isVerbatim(node)) {
+      const values = expressionStrings(node.expression).filter(hasLetters);
+      if (values.length) {
+        const localizedCount = values.filter((value) => englishKeys.has(value)).length;
+        localizedPrimitiveChildren += localizedCount;
+        if (localizedCount !== values.length) {
           rawTextNodes += 1;
-          if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'expression-text', value: value.slice(0, 120) });
+          if (remainingExamples.length < 100) remainingExamples.push({
+            file, kind: 'expression-text', value: values.filter((value) => !englishKeys.has(value)).join(' | ').slice(0, 120),
+          });
         }
       }
     }
@@ -164,20 +224,26 @@ for (const file of sourceFiles) {
       const parentTag = element && (ts.isJsxOpeningElement(element) || ts.isJsxSelfClosingElement(element))
         ? jsxTagName(element.tagName)
         : null;
-      const value = node.initializer && ts.isStringLiteral(node.initializer)
-        ? node.initializer.text
+      const values = node.initializer && ts.isStringLiteral(node.initializer)
+        ? [node.initializer.text]
         : node.initializer && ts.isJsxExpression(node.initializer)
-          ? stringValue(node.initializer.expression)
-          : null;
+          ? (ts.isArrayLiteralExpression(node.initializer.expression)
+            ? node.initializer.expression.elements.flatMap((element) => expressionStrings(element))
+            : expressionStrings(node.initializer.expression))
+          : [];
 
       if (parentTag === 'T' && name === 'message') localizedMessageProps += 1;
-      else if (translatedProps[parentTag]?.has(name) && value !== null && englishKeys.has(value)) localizedPrimitiveAttributes += 1;
-      else if (uiPropertyNames.has(name)) {
-        if (value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
+      else if (uiPropertyNames.has(name) || name === 'badge' || ['steps', 'examples', 'tips'].includes(name)) {
+        const meaningful = values.filter(hasLetters);
+        const localizedCount = meaningful.filter((value) => englishKeys.has(value)).length;
+        localizedPrimitiveAttributes += localizedCount;
+        if (meaningful.length && localizedCount !== meaningful.length) {
           rawUiAttributes += 1;
-          if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'attribute', value: value.slice(0, 120) });
-        } else if (node.initializer && ts.isJsxExpression(node.initializer) && node.initializer.expression
-          && !isTranslationCall(node.initializer.expression)) {
+          if (remainingExamples.length < 100) remainingExamples.push({
+            file, kind: 'attribute', value: meaningful.filter((value) => !englishKeys.has(value)).join(' | ').slice(0, 120),
+          });
+        } else if (!meaningful.length && node.initializer && ts.isJsxExpression(node.initializer)
+          && node.initializer.expression && !isTranslationCall(node.initializer.expression)) {
           dynamicUiAttributes += 1;
         }
       }
@@ -185,13 +251,18 @@ for (const file of sourceFiles) {
 
     if (ts.isPropertyAssignment(node)) {
       const name = propertyName(node.name);
-      const value = stringValue(node.initializer);
-      if (uiPropertyNames.has(name) && value && /[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]/.test(value)) {
-        if (hasTranslatedCollectionAncestor(node) && (name === 'label' || name === 'badge') && englishKeys.has(value)) {
-          localizedPrimitiveProperties += 1;
-        } else {
+      if (uiPropertyNames.has(name) || name === 'badge' || ['steps', 'examples', 'tips'].includes(name)) {
+        const values = ts.isArrayLiteralExpression(node.initializer)
+          ? node.initializer.elements.flatMap((element) => expressionStrings(element))
+          : expressionStrings(node.initializer);
+        const meaningful = values.filter(hasLetters);
+        const localizedCount = meaningful.filter((value) => englishKeys.has(value)).length;
+        localizedPrimitiveProperties += localizedCount;
+        if (meaningful.length && localizedCount !== meaningful.length) {
           rawUiAttributes += 1;
-          if (remainingExamples.length < 100) remainingExamples.push({ file, kind: 'property', value: value.slice(0, 120) });
+          if (remainingExamples.length < 100) remainingExamples.push({
+            file, kind: 'property', value: meaningful.filter((value) => !englishKeys.has(value)).join(' | ').slice(0, 120),
+          });
         }
       }
     }
@@ -203,7 +274,7 @@ for (const file of sourceFiles) {
 }
 
 const dictionaryCoverage = locales.map((locale) => {
-  const dictionary = readDictionary(i18nSource, locale);
+  const dictionary = combinedDictionaries.get(locale) ?? new Map();
   const total = english.size;
   const translated = [...english].filter(([key, value]) => dictionary.has(key) && dictionary.get(key) !== value).length;
   const sameAsEnglish = [...english].filter(([key, value]) => dictionary.has(key) && dictionary.get(key) === value).length;
@@ -225,6 +296,8 @@ const totalOccurrences = localizedOccurrences + remainingOccurrences;
 console.log(JSON.stringify({
   audit: 'typescript-ast-static-jsx-ui',
   filesScanned: sourceFiles.length,
+  staticCatalogueEntries,
+  englishCatalogueEntries: english.size,
   localizedMessageProps,
   localizedTranslationCalls,
   localizedPrimitiveChildren,
@@ -241,7 +314,7 @@ console.log(JSON.stringify({
   dictionaryCoverage,
   coverageNotes: [
     'Static JSX text and UI attributes are counted from the TypeScript AST.',
-    'Text and props are counted as localized when a shared primitive translates an exact catalogue key at render time.',
+    'Visible JSX text and user-facing attributes are counted as localized when the Vite static-UI transform resolves an exact legacy or static-page catalogue key at render time.',
     'Dynamic API errors, server responses, processor metadata and runtime-generated strings are not included in the static UI percentage.',
     'The dictionary percentage measures translated catalogue values; identical English brand/product terms remain counted as untranslated.',
     'Machine-drafted translations have not received native-speaker review.',

@@ -32,3 +32,5 @@ jobs:
         run: npm run build
       - name: Report static UI localization coverage
         run: npm run i18n:coverage
+      - name: Extract static UI strings missing from the locale catalogue
+        run: npm run i18n:extract

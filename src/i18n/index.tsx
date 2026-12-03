@@ -1,4 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { staticLocaleTranslations } from './static-pages';
+
+declare global {
+  var __sonoraTranslateStatic: ((value: string) => string) | undefined;
+  var __sonoraTranslateTemplate: ((parts: readonly string[], values: readonly unknown[]) => string) | undefined;
+}
+
 
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', name: 'English', locale: 'en-US' },
@@ -934,8 +941,23 @@ export function translateMessage(language: LanguageCode, key: TranslationKey): s
 }
 
 export function translateText(language: LanguageCode, value: string): string {
+  const staticLocale = language === 'pt-BR' ? 'ptBR' : language === 'zh-CN' ? 'zhCN' : language;
+  const staticValue = staticLocaleTranslations[staticLocale]?.[value];
+  if (staticValue) return staticValue;
   if (!Object.prototype.hasOwnProperty.call(en, value)) return value;
   return dictionaries[language][value as TranslationKey] || en[value as TranslationKey] || value;
+}
+
+export function translateTemplate(
+  language: LanguageCode,
+  parts: readonly string[],
+  values: readonly unknown[],
+): string {
+  const key = parts.reduce((result, part, index) => result + (index > 0 ? `{${index - 1}}` : '') + part, '');
+  return values.reduce<string>(
+    (result, value, index) => result.replaceAll(`{${index}}`, String(value ?? '')),
+    translateText(language, key),
+  );
 }
 
 export function formatNumberForLocale(value: number, locale: string, options?: Intl.NumberFormatOptions): string {
@@ -987,6 +1009,12 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<LanguageCode>(initialLanguage);
+
+  // The Vite JSX localization transform calls these lazily from rendered UI.
+  // Updating the helpers during render ensures the selected locale is active
+  // before the child application renders and avoids per-component hooks.
+  globalThis.__sonoraTranslateStatic = (value) => translateText(language, value);
+  globalThis.__sonoraTranslateTemplate = (parts, values) => translateTemplate(language, parts, values);
 
   const setLanguage = useCallback((next: LanguageCode) => {
     setLanguageState(next);
